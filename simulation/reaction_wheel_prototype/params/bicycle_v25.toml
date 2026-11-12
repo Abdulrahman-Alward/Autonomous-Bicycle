@@ -1,0 +1,133 @@
+# REGRESSION-ONLY parameter set: the full bicycle from the completed #28 model.
+#
+# These are NOT prototype parameters. They exist only so the tests can check
+# that this simulator reduces exactly to the validated #28 Simulink model.
+# Values are copied from simulation/reduced_order_lean/params_v25.m
+# (V2.5 schematic, CAD-derived; motor values provisional).
+#
+# Motor mapping: #28 specifies the motor only by peak torque 4.96 N m and
+# no-load speed 441 rad/s. Here K_t = 1 N m/A is a normalised choice, and V_s, R
+# and I_max are derived so that stall torque = 4.96 N m, no-load speed =
+# 441 rad/s and the current limit equals the stall current. The electrical
+# values are therefore NOT the real ODrive/D6374 values.
+
+[meta]
+name = "bicycle_v25"
+role = "regression-only"
+description = "Full bicycle (#28, V2.5 schematic) for regression tests only; NOT the prototype"
+
+[params.g]
+value = 9.81
+unit = "m/s^2"
+status = "model"
+source = "params_v25.m"
+
+[params.m]
+value = 29.209
+unit = "kg"
+status = "CAD"
+source = "params_v25.m: sum of the sheet 7 link masses"
+
+[params.h]
+value = 0.5563310965798214
+unit = "m"
+status = "CAD"
+source = "params_v25.m: CoM height from the sheet 7 link table"
+
+[params.y_c]
+value = 0.0024486938957170735
+unit = "m"
+status = "CAD"
+source = "params_v25.m: CoM lateral offset from the sheet 7 link table (+ = left)"
+
+[params.J_pivot]
+value = 10.372719457369998
+unit = "kg m^2"
+status = "calc"
+source = "params_v25.m J_ground: parallel-axis sum of the sheet 7 link table"
+
+[params.I_w]
+value = 0.05951
+unit = "kg m^2"
+status = "CAD"
+source = "params_v25.m Iw (sheets 7, 8)"
+
+[params.I_m]
+value = 0.00044
+unit = "kg m^2"
+status = "CAD"
+source = "params_v25.m Im (sheet 7, upper bound)"
+
+[params.N]
+value = 4.0
+unit = "-"
+status = "CAD"
+source = "params_v25.m N (18T:72T belt)"
+
+[params.V_s]
+value = 441.0
+unit = "V"
+status = "regression"
+source = "Normalised mapping: V_s = w_nl * K_t (not a real voltage)"
+
+[params.K_t]
+value = 1.0
+unit = "N m/A"
+status = "regression"
+source = "Normalised mapping (not the real D6374 torque constant)"
+
+[params.R]
+value = 88.91129032258064
+unit = "ohm"
+status = "regression"
+source = "Normalised mapping: R = K_t * V_s / tau_pk with tau_pk = 4.96 N m (provisional, sheet 5)"
+
+[params.I_max]
+value = 4.96
+unit = "A"
+status = "regression"
+source = "Normalised mapping: equals the stall current, so the torque limit is tau_pk as in #28"
+
+[params.b_w]
+value = 0.0
+unit = "N m s/rad"
+status = "model"
+source = "#28 model has no friction"
+
+[params.tau_c]
+value = 0.0
+unit = "N m"
+status = "model"
+source = "#28 model has no friction"
+
+[params.eps_c]
+value = 1.0
+unit = "rad/s"
+status = "model"
+source = "Unused (tau_c = 0)"
+
+[params.b_p]
+value = 0.0
+unit = "N m s/rad"
+status = "model"
+source = "#28 model has no friction"
+
+[params.theta_max]
+value = 30.0
+unit = "deg"
+status = "CAD"
+source = "params_v25.m theta_stop (sheet 4 Roll_Lean joint)"
+
+# Data used only by the parameter regression test (copied from params_v25.m).
+[regression_reference]
+# columns: mass [kg], CoM y [mm], CoM z [mm], Ixx [kg m^2]  (sheet 7 link table)
+links = [
+  [11.603, -0.4, 608.4, 0.45097], [6.936, 0.0, 578.0, 0.05951], [2.684, 5.0, 723.3, 0.22518],
+  [2.449, -5.3, 350.0, 0.06567], [1.898, 1.1, 350.0, 0.06416], [0.907, 90.0, 578.0, 0.00044],
+  [0.886, 0.0, 662.5, 0.00062], [0.605, -14.6, 285.0, 0.00287], [0.523, -146.4, 285.0, 0.00046],
+  [0.523, 146.4, 285.0, 0.00046], [0.168, 5.0, 676.1, 0.00041], [0.027, 0.0, 869.4, 0.0],
+]
+# values quoted on the schematic (params_v25.m P.quoted)
+quoted = { m = 29.209, h = 0.5563, yc = 0.0025, J_ground = 10.4, mgh = 159.4 }
+tau_pk = 4.96
+w_nl = 441.0

@@ -1,0 +1,117 @@
+# ILLUSTRATIVE parameter set for the reaction-wheel balancing prototype.
+#
+# No prototype specification has been confirmed yet (motor, driver, CAD mass
+# properties and bumper angle are all open). These numbers describe a plausible
+# small 3D-printed rig (about 0.8 kg, CoM 10 cm above the pivot, 12 V brushed DC
+# motor driving the wheel directly). They are chosen only to be self-consistent
+# so the simulator can be developed and tested.
+#
+# They are NOT prototype data. Replace each entry and change its status to
+# CAD / datasheet / measured as real values become available.
+
+[meta]
+name = "illustrative_v0"
+role = "prototype-illustrative"
+description = "Illustrative small reaction-wheel pendulum; no value is confirmed prototype data"
+
+[params.g]
+value = 9.81
+unit = "m/s^2"
+status = "model"
+source = "Standard gravity (same value as the #28 model)"
+
+[params.m]
+value = 0.80
+unit = "kg"
+status = "illustrative"
+source = "Placeholder. Needs: prototype CAD (#42) mass, then a scale measurement"
+
+[params.h]
+value = 0.100
+unit = "m"
+status = "illustrative"
+source = "Placeholder pivot-to-CoM distance. Needs: CAD (#42), then a balance-point measurement"
+
+[params.y_c]
+value = 0.0
+unit = "m"
+status = "illustrative"
+source = "Placeholder CoM offset perpendicular to the upright line. Needs: CAD or measurement"
+
+[params.J_pivot]
+value = 0.0105
+unit = "kg m^2"
+status = "illustrative"
+source = "Placeholder inertia of the whole assembly about the pivot axis (wheel and rotor counted as rigid). Needs: CAD, then a pendulum-period test"
+
+[params.I_w]
+value = 6.0e-4
+unit = "kg m^2"
+status = "illustrative"
+source = "Placeholder wheel spin inertia (about 0.2 kg at 6 cm radius). Needs: flywheel CAD (#30/#44)"
+
+[params.I_m]
+value = 1.0e-5
+unit = "kg m^2"
+status = "illustrative"
+source = "Placeholder motor rotor inertia. Needs: motor datasheet (#29/#31)"
+
+[params.N]
+value = 1.0
+unit = "-"
+status = "illustrative"
+source = "Assumed direct drive (shaft coupler, #40). Needs: confirmation of the drive arrangement"
+
+[params.V_s]
+value = 12.0
+unit = "V"
+status = "illustrative"
+source = "Placeholder supply voltage. Needs: battery/supply and driver choice"
+
+[params.K_t]
+value = 0.0286
+unit = "N m/A"
+status = "illustrative"
+source = "Placeholder torque constant (= back-EMF constant in SI); gives about 4000 rpm no-load at 12 V. Needs: motor datasheet"
+
+[params.R]
+value = 2.0
+unit = "ohm"
+status = "illustrative"
+source = "Placeholder terminal resistance (stall current 6 A at 12 V). Needs: motor datasheet or measurement"
+
+[params.I_max]
+value = 3.0
+unit = "A"
+status = "illustrative"
+source = "Placeholder driver current limit. Needs: driver choice; use inf if the driver has no current limit"
+
+[params.b_w]
+value = 2.0e-5
+unit = "N m s/rad"
+status = "illustrative"
+source = "Placeholder viscous wheel/motor friction. Needs: spin-down test"
+
+[params.tau_c]
+value = 2.0e-3
+unit = "N m"
+status = "illustrative"
+source = "Placeholder Coulomb wheel/motor friction (at the wheel). Needs: spin-down test"
+
+[params.eps_c]
+value = 0.5
+unit = "rad/s"
+status = "model"
+source = "Smoothing scale of tanh() Coulomb friction (numerical choice, not a physical property)"
+
+[params.b_p]
+value = 1.0e-3
+unit = "N m s/rad"
+status = "illustrative"
+source = "Placeholder viscous pivot friction. Needs: free-swing decay test with the wheel locked"
+
+[params.theta_max]
+value = 15.0
+unit = "deg"
+status = "illustrative"
+source = "Placeholder lean limit where the bumpers would stop the body. Needs: bumper design (#37)"
