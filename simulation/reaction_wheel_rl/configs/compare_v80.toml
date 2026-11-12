@@ -1,0 +1,242 @@
+# Held-out controller comparison (#80, Sprint 3): PPO v1, PPO v2, tuned LQR and LQG.
+#
+# PROVISIONAL, SIMULATION ONLY, ILLUSTRATIVE PROTOTYPE PARAMETERS. No result of this evaluation is a
+# prototype measurement; final conclusions need the calibrated simulator (#65) and hardware validation
+# only through a team-approved, protected procedure (#89).
+#
+# PRE-REGISTERED. Scenarios, seeds, labels, metrics, hypotheses, test statistics and thresholds below are
+# fixed before any held-out run. scripts/eval_controllers_v80.py --freeze records a hash of this file and of
+# every model, code file, configuration and library version; the run refuses to start if anything changed
+# since, runs once (the output folder must not exist), and never selects, tunes or retrains a model.
+#
+# Primary data use HELD-OUT seeds (4,000,100-4,420,099) that were not used for any training, selection, tuning,
+# development comparison or analysis decision. They are NOT completely untouched: an early version of the #80
+# test file simulated or reset 60 of them before the tests were corrected. No value from those episodes was
+# printed, stored or used. Every case is listed in [exposure], and a pre-registered sensitivity analysis
+# repeats every decision without those seeds. The original E1-E9, robustness and QA seeds influenced the v2
+# design (#77 -> #78/#79) and are SECONDARY only: they run last, are labelled "seen during v2 design", and
+# never enter a confirmatory test or threshold check.
+
+[meta]
+status = "illustrative"
+stage = "provisional"
+simulation_only = true
+issue = 80
+version = "v80.2"
+frozen = "2026-11-10"
+description = "Held-out comparison of PPO v1 (5 inputs), PPO v2 (6 inputs), tuned LQR and LQG on identical simulated episodes"
+changes_from_v80_1 = "exposure disclosure and sensitivity analysis; T3/T4 per-seed criterion made binding; chatter evaluability minimum and duration-restricted matrices; guards, re-analysis and run-log rules; wording corrections (final independent review, before any held-out run)"
+
+[controllers]
+seeds = [0, 1, 2, 3, 4]
+v1_run = "main_rewardB"         # frozen by configs/selection_frozen.toml (#52)
+v1_file = "best.zip"            # return-only checkpoint selection (#52)
+v2_run = "v2_main"              # frozen by configs/retrain_v2.toml (#79)
+v2_file = "selected.zip"        # gate-based checkpoint selection (#79); the v1/v2 contrast mixes training conditions and selection rule
+baselines = ["lqr_tuned", "lqg"] # rwrl.registry.baseline_specs(); LQR weights tuned on training seeds 0-19, LQG filter on seeds 900,000-900,099; design delay 1
+# PPO runs through the exported numpy actor. Each policy gets its scenario environment with
+# action_history = n_inputs - 3; this changes only the observation (every random draw is identical).
+# LQR/LQG design delay = actuator.delay_steps = 1 in every block; they read at most 2 history entries.
+# As in the frozen E1-E9 suite, LQR/LQG are designed from each scenario's environment: the LQG Kalman gain uses
+# that scenario's configured sensor-noise level, which is oracle information in E7 and G4 (descriptive only).
+
+[seeds]
+fresh_eval_base = 4_000_000     # F-E: seed = 4_000_000 + (frozen E1-E9 seed - 1_000_000) -> 4,000,100-4,000,929
+delay_sweep_base = 4_100_000    # D: 4,100,000 + episode index (the same episodes at every delay and lag arm)
+fresh_robust_base = 4_200_000   # F-R: seed = 4_200_000 + (frozen robustness seed - 2_000_000)
+chatter_base = 4_400_000        # C: 4,400,000 + episode index; push sets 4,410,000 and 4,420,000 + index
+smoke_shift = 4_000_000         # smoke tests only: every seed + 4,000,000 (8,xxx,xxx), never a held-out episode
+heldout_range = [4_000_000, 4_500_000]   # guard: run_job, every unauthorized worker process and the test session refuse
+# any seed in [lo, hi) outside an authorized, freeze-checked run; a separate script calling env.reset directly is NOT
+# stopped by this guard (procedural rule: no such script is run before the full evaluation)
+
+[exposure]
+# Held-out episodes touched by the FIRST version of tests/test_compare_v80.py (2026-11-10), before any freeze.
+# That version was executed several times by the implementer and once by the independent advisor (exact count
+# not recorded). Every test only asserted equality; no metric, success flag, energy or trajectory value was
+# printed, logged or stored. Confirmed line by line against the recovered pre-fix test file by the independent
+# advisor. After the fix, a seed-recording hook in every process over the #80 test module logged 2,163 resets in 8
+# processes, none in heldout_range (reproduced independently by the advisor; the whole test folder: 3,232 resets in
+# 12 processes, none in heldout_range).
+closed_loop = [
+  { seed = 4_100_000, block = "D", scenario = "D_delay2_lag_drawn", episode = 0, controllers = ["lqr_tuned", "lqg"], action_history = [2, 3], steps = 300, of_steps = 1000, observed = "only equality of the two action arrays per controller was asserted" },
+]
+open_loop = [
+  { seed = 4_000_100, block = "FE", scenario = "E1_initial_lean", episode = 0, steps = 100, command = 0.2, observed = "only equality with the seen original episode was asserted; E1 has no randomness, so the episode is a replay of a seen one" },
+  { seed = 4_000_500, block = "FE", scenario = "E5_motor_saturation", episode = 0, steps = 100, command = 0.2, observed = "only equality with the seen original episode was asserted; E5 has no randomness, so the episode is a replay of a seen one" },
+]
+reset_only = "env.reset (no step, no controller) with 5- and 6-input observation layouts on episodes 0 and 1 of every primary scenario: 90 scenario-episodes, 60 distinct seeds; only the drawn episode conditions were compared for equality"
+# Every touched seed (the union of the three cases). Some F-E seeds also appear in OTHER F-E scenarios under a
+# different configuration (the frozen E1-E9 suite reuses seeds across scenarios); exclusion is by seed value, so
+# those rows are excluded too.
+exposed_seeds = [
+  4_000_100, 4_000_101, 4_000_200, 4_000_201, 4_000_300, 4_000_301, 4_000_400, 4_000_401, 4_000_500, 4_000_501,
+  4_000_600, 4_000_601, 4_000_700, 4_000_701, 4_000_800, 4_000_801, 4_000_900, 4_000_901,
+  4_100_000, 4_100_001,
+  4_200_000, 4_200_001, 4_201_000, 4_201_001, 4_202_000, 4_202_001, 4_203_000, 4_203_001, 4_204_000, 4_204_001,
+  4_205_000, 4_205_001, 4_206_000, 4_206_001, 4_207_000, 4_207_001, 4_208_000, 4_208_001, 4_209_000, 4_209_001,
+  4_210_000, 4_210_001, 4_211_000, 4_211_001, 4_212_000, 4_212_001, 4_213_000, 4_213_001, 4_214_000, 4_214_001,
+  4_215_000, 4_215_001, 4_216_000, 4_216_001,
+  4_400_000, 4_400_001, 4_410_000, 4_410_001, 4_420_000, 4_420_001,
+]
+# Handling (pre-registered): every episode stays in the PRIMARY analysis. A SENSITIVITY analysis removes every
+# row whose seed is in exposed_seeds, in every primary block, and recomputes the block summaries, T1-T4 (Holm
+# within the reduced set), P1b, P3 and the chatter criteria. Both are reported side by side; any decision that
+# differs is flagged "exposure-sensitive". The primary result is the one reported as the outcome. These episodes
+# are never described as untouched or blind.
+handling = "keep in primary; sensitivity analysis without exposed_seeds in every block; report side by side; flag every changed decision"
+
+[blocks.FE]
+# New-seed replica of the frozen E1-E9 suite (rwrl/scenarios.py, unchanged).
+deterministic_replays = ["E1_initial_lean", "E5_motor_saturation"]   # clean, no randomness: identical to the seen episodes
+noise_only = ["E3_imu_bias", "E8_push"]                               # options fixed; only sensor noise / gyro bias change
+# success non-inferiority set: episodes of these scenarios (plus E4 at the listed delays) that rwrl.rl.heldout.
+# distribution_label marks in-distribution for BOTH compared controllers (E3 |bias| > 1 deg and E8 pushes > 6 mNms
+# are excluded). The set has 359 episodes with 359 distinct seeds (checked at analysis time).
+in_distribution_set = ["E2_sensor_noise", "E3_imu_bias", "E6_param_uncertainty", "E8_push", "E9_long_run_energy"]
+in_distribution_E4_delays = [1]                                       # plus the E4 episodes with delay 1
+reported_separately = ["E7_out_of_distribution"]                      # 2-step delay and wider ranges: OOD for v1
+
+[blocks.D]
+# Delay sweep on the v2 training distribution (configs/train_ppo_v2.toml environment: randomised parameters,
+# sensors, deadband and pushes), 10 s episodes, forced delay; two actuator-lag arms on the same episodes.
+episodes = 200
+delays = [0, 1, 2, 3, 4, 5]
+arms = [
+  { name = "lag0",      lag_tau = 0.0 },     # actuator lag forced to 0
+  { name = "lag_drawn" },                    # lag drawn from the v2 range U(0, 5 ms)
+]
+
+[blocks.FR]
+# New-seed replica of the frozen robustness suite (rwrl/robustness.py, unchanged): long runs R1/R2 and one-factor
+# G0-G7 blocks. In/out-of-distribution labels per controller follow [labels]. Descriptive only.
+
+[blocks.C]
+# Independent check of the PROVISIONAL chatter diagnostic (safety plan section 3a). env_default training
+# distribution with pushes (as in the #77 QA), 10 s, forced delay; plus a push-recovery set at delay 1.
+episodes = 100
+delays = [1, 2, 3, 4, 5]
+push_set = [
+  { name = "push9_delay1",  push_max = 0.009, episodes = 100 },
+  { name = "push12_delay1", push_max = 0.012, episodes = 100 },
+]
+# Ground truth from the PLANT (motor current), never from the command the rule reads:
+#   hazard = some window of `window_s` in which |i| >= near_limit_frac * I_max in >= near_limit_share of samples
+#            AND the motor current changes sign >= min_current_reversals times between samples with
+#            |i| >= reversal_level_frac * I_max (I_max = that episode's driver current limit).
+window_s = 2.0
+near_limit_frac = 0.9
+near_limit_share = 0.25
+reversal_level_frac = 0.5
+min_current_reversals = 8
+# Secondary label (the #77 QA definition, for comparison only): copper energy > 3 x the median tuned-LQR
+# copper energy at delay 1 in this block.
+energy_label_factor = 3.0
+# Pre-stated reporting criteria (informed by the #77 QA result of 85/105 detected and 4/180 false trips, so
+# NOT blind): "consistent with QA" if the lower end of the 95 % episode-cluster bootstrap interval of sensitivity
+# (episode seeds resampled with all their rows: every controller and every delay scenario reusing the seed) >= 0.6
+# AND the upper end of the same interval of the false-trip rate on delay-1 episodes (including the push sets)
+# <= 0.05. Reported for all rows and per family.
+sensitivity_lower_bound_min = 0.6
+false_trip_upper_bound_max = 0.05
+# Evaluability: a criterion is "not evaluable" (no verdict) unless its interval rests on at least
+# min_clusters_for_verdict distinct episode seeds with at least one row in its denominator (hazard rows for
+# sensitivity; rows without hazard for the false-trip rate). The number of clusters is reported next to every interval.
+min_clusters_for_verdict = 20
+# The plant label needs a full window, but the rule can trip from 1 s: episodes shorter than window_s can never be
+# labelled hazardous (a trip on them counts as a false trip; an early fall without trip counts as a true negative).
+# The confusion matrices are therefore ALSO reported on rows with duration >= window_s (descriptive).
+# Limitations: in voltage mode the motor current is close to a clipped function of the command, so the plant
+# label is not fully independent of the rule; its thresholds are not validated; a reversal is counted at its
+# later sample.
+
+[blocks.S]
+# SECONDARY, seen during v2 design: the frozen E1-E9 suite with its ORIGINAL seeds. Runs last. Never used in
+# any test or threshold below.
+enabled = true
+
+[labels]
+# in-distribution conditions per controller family (everything else is out-of-distribution / off-design)
+v1 = "delay 1, actuator lag 0, ranges of env_default (params +-20 %, friction 0-2x, CoM 2 mm, bias 1 deg, pushes <= 6 mNms)"
+v2 = "delays 1-3, actuator lag 0-5 ms, same ranges as v1; delays 4-5 also exceed the 3-command observation history"
+lqr_tuned = "design point: delay 1, no lag, nominal parameters; labelled 'in' on the same env_default ranges as v1 (delay 1, no lag)"
+lqg = "design point: delay 1, no lag, nominal parameters; labelled 'in' on the same env_default ranges as v1 (delay 1, no lag)"
+
+[statistics]
+alpha = 0.05
+bootstrap_resamples = 10000
+bootstrap_seed = 80
+# Within one scenario, episodes are the independent units; the frozen E1-E9 suite reuses seeds ACROSS F-E
+# scenarios (556 F-E episodes use 388 distinct seeds), so F-E tables of different scenarios are not independent.
+# PPO seeds are never pooled as if independent: confirmatory tests use per-seed means (exact permutation over
+# seeds) or per-episode averages over seeds (episode bootstrap). Seed-cluster bootstrap intervals (resample PPO
+# seeds, then one common episode resample) are reported for the PPO-minus-baseline differences in success and in
+# copper energy per episode. Per-seed exact McNemar tests vs LQR and vs LQG are reported as "k of 5 seeds with
+# p < 0.05" (descriptive). Every statistical input must be finite; a non-finite value stops the analysis.
+
+[confirmatory]
+# Holm-adjusted family (one-sided, alpha 0.05) over T1-T4. A hypothesis is supported only if its Holm-adjusted
+# p < alpha AND every point criterion holds. T3/T4 have two point criteria (see below); the per-seed criterion is
+# an additional AND condition and can only make the decision stricter.
+T1 = "D, lag0, delay 3: v2 per-seed copper power (total energy / total episode time, failed episodes included) < 0.5 x v1 (exact one-sided permutation test over the 5 + 5 seed means on log scale, i.e. log v2 vs log 0.5 + log v1); point criterion: median v2 seed <= 0.5 x median v1 seed"
+T2 = "D, lag0, delay 3: v2 per-seed mean strong reversals per second (mean of per-episode values over all episodes, failed included) < v1 (exact one-sided permutation test over seed means); point criterion: median v2 seed < median v1 seed"
+T3 = "F-E in-distribution episodes: v2 success non-inferior to v1 with margin 0.02. (i) per-episode success averaged over the 5 seeds of each family; one-sided percentile bootstrap over episodes of mean(v2 - v1) > -0.02; p = (number of bootstrap means <= -0.02 + 1) / (resamples + 1). Point criteria: (a) one-sided 95 % bootstrap lower bound > -0.02 AND (b) at least 4 of 5 v2 seeds non-inferior individually: v2 seed k is compared with EACH v1 seed j on the same episodes (Newcombe method-10 paired interval for p(v2 seed k) - p(v1 seed j), continuity-corrected phi, one-sided 95 % lower bound with z = 1.645) and is non-inferior if the bound > -0.02 against at least 3 of the 5 v1 seeds"
+T4 = "F-E in-distribution episodes: v2 success non-inferior to tuned LQR with margin 0.02 (same method; the reference is LQR's success on each episode; each v2 seed is compared with LQR, 1 of 1 pairing required)"
+T34_error_rate_note = "No nominal 5 % error rate is claimed for T3/T4. The percentile bootstrap alone is anti-conservative for rare failures (about 12 % false 'non-inferior' at nominal 5 % when the extra v2 failures are shared by all seeds; independent advisor, synthetic). The combined rule (a AND b, plus Holm p < alpha) is described by its error rate observed on simulated null cases at the margin, not by a nominal value. Observed false-support rates at the margin (independent advisor, synthetic, 3,000 repetitions, 10,000 resamples, T3-like and T4-like cases): 0-2.8 % when all seeds of a family behave alike (extra failures shared, independent or intermediate); 5-8 % at alpha 0.05 and 2-2.5 % at alpha 0.0125 when criterion (b) is not binding, i.e. the whole deficit sits in one v2 seed or the v1 seeds are unequal, where the rule reduces to the bootstrap alone. The upper limit is the bootstrap-alone rate (about 12 %). A supported T3/T4 is reported with this range, never as a 5 % test."
+T34_power_note = "The combined rule is conservative and has limited power. Synthetic checks before the run (359 episodes, 3 % shared hard episodes, controllers truly EQUAL): probability of support at the strictest Holm step about 0.9 when each seed has 0.5 % failures of its own, 0.7 at 1 %, 0.35 at 2 % and 0.2 at 3 %. The figures hold for T3 and T4 (confirmed independently); criterion (b) alone drives the power, and 3 failures of a v2 seed out of 359 that the reference does not have already make that seed fail. A T3/T4 that is not supported is therefore not evidence of inferiority; the success rates and per-seed bounds are reported either way."
+# Every pairing (5 x 5) is used so that relabelling the seeds of either family cannot change criterion (b); a single
+# v2 seed is never compared with a pooled or majority v1 reference, which would be biased against it when v1 failures
+# are spread over different seeds.
+reference_pairs_required = 3            # T3: of the 5 v1 seeds; for T4 the single LQR reference (1 of 1)
+energy_metric = "power_ratio_of_sums"   # copper energy per second of episode = total copper energy / total episode time per seed
+# (per-episode totals favour failing, short episodes; a mean of per-episode ratios is dominated by failed episodes of
+#  about 0.5 s at about 16 J/s. This definition was chosen after an independent review, checked only on the SEEN
+#  development data of #79, before any held-out run. Residual bias: failed episodes still add about 0.5 s at about
+#  15-17 J/s, so the metric rises with the number of failures; this is conservative for T1 when v1 fails more, and
+#  slightly favours v2 in P1b when LQR fails more. Power over successful episodes only is reported alongside.)
+condition_T1_T2 = "D_delay3_lag0"
+T1_energy_factor = 0.5
+noninferiority_margin = 0.02
+# Known fragility: with 5 seeds per family the smallest exact p is 1/252 = 0.004. With four tests, Holm's first step
+# needs raw p < 0.0125, i.e. raw p <= 3/252 (at most 2 of the 252 relabelings at least as extreme besides the
+# observed one); a test at the last step needs raw p < 0.05, i.e. raw p <= 12/252. A near-miss is reported, never rescued.
+seeds_required_k_of_5 = 4      # T3/T4 point criterion (b): at least 4 of 5 v2 seeds with per-seed lower bound > -0.02
+
+[thresholds]
+# Pre-registered threshold checks (not significance tests), reported per seed as met / not met.
+P1b = "D, delays 2 and 3, both lag arms: every v2 seed has mean strong reversals (mean of per-episode values over all episodes, failed included) <= 0.5 per s and copper power (total energy / total episode time) <= 1.5 x tuned-LQR on the same episodes"
+P1b_delays = [2, 3]
+P1b_max_strong_reversals = 0.5
+P1b_max_energy_ratio_lqr = 1.5
+P3 = "D, lag0, delay 1: v2 copper power (total energy / total episode time, mean over seeds) <= 1.15 x v1, and median v2 seed final wheel speed (mean of per-episode values over all episodes, failed included) <= tuned-LQR + 5 rad/s"
+P3_condition = "D_delay1_lag0"
+P3_max_energy_ratio_v1 = 1.15
+P3_max_wheel_speed_excess = 5.0
+
+[run]
+# Run-once and re-analysis rules (implemented in rwrl/rl/heldout.py).
+# - --run: the freeze record must match (configuration, policies, code, parameters, configs, library versions,
+#   scenario and block fingerprints); the output folder must not exist and is created BEFORE any simulation with a
+#   run_started.json; a start and an end record are appended to a run log next to the freeze file; a run log that
+#   already holds a start record for this configuration also refuses the run.
+# - --from-saved: re-checks the freeze, verifies that the saved manifest holds the same freeze record, and writes
+#   summary_reanalysis.json, report_reanalysis.md and plots into a new reanalysis_<time>/ folder; it never
+#   overwrites the first summary, report or plots. The episode CSVs, summary.json, summary_S.json and report.md are
+#   written with exclusive create (an existing file stops the write); manifest.json and run_started.json are written
+#   by the run itself, and the plots only once per folder by the run.
+# - Crash before data: episode rows reach disk only after all primary episodes finish. A run that ended before any
+#   episode CSV was written may be restarted ONCE, after the user's approval: the old output folder is kept under a
+#   new name, the run log keeps both start records, and the report states the restart and its cause.
+# - Failed first analysis: if the first analysis raises after the CSVs are written, the rows are kept unchanged, the
+#   cause is reported, and any code change is limited to that failure, disclosed with its diff and reviewed before the
+#   first summary is produced; the summary then records that it was produced after the fix.
+# - Limits: the freeze file, the run log and the output folder are ordinary files in a git-ignored folder. Deleting
+#   them by hand removes the protection, and run_all also accepts other freeze_path and out_dir arguments (not exposed
+#   on the command line), so a second freeze in another folder would bypass run-once. Only a commit (or another
+#   immutable record) of the freeze file and the frozen files makes the run-once rule verifiable by others.
+runlog_name = "compare_v80_runlog.jsonl"
+
+[descriptive]
+# No pass/fail: out-of-distribution delays (0, 4, 5 for v2; 0, 2-5 for v1), E7, energy vs LQG (expected
+# disadvantage, #77 W5), wheel speed under IMU bias (E3, G5; W4), > 10 Hz command content, every F-R block,
+# success-only power, and the duration-restricted chatter matrices.
