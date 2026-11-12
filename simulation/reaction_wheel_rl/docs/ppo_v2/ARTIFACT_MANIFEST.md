@@ -4,19 +4,29 @@ Back to the [START HERE README](../../../../README.md). Hashes were recorded on 
 Paths are relative to `simulation/reaction_wheel_rl/`. `runs/` and `results/` are ignored by Git; only the files
 in section 1 are part of this branch.
 
+The PPO v2 work is stored in three places:
+
+| Place | Contents |
+|---|---|
+| **This branch** (`feature/ppo-v2-development`) | source code, configurations, tests, documentation and the PPO v1 baseline models |
+| **[Model Release `ppo-v2-synthetic-seed2`](https://github.com/Abdulrahman-Alward/Autonomous-Bicycle/releases/tag/ppo-v2-synthetic-seed2)** | the software-integration package: the selected seed 2 model with Python and C inference |
+| **[Evidence Release `ppo-v2-evidence-v1`](https://github.com/Abdulrahman-Alward/Autonomous-Bicycle/releases/tag/ppo-v2-evidence-v1)** | the evidence archive: the five selected models, training and selection records, and the #79 and #80 results |
+
 ## Summary
 
-| Artifact group | In this branch | In the GitHub Release | Archived outside GitHub (not yet published) |
-|---|---|---|---|
-| Source code, configurations, tests, documentation | yes | no | - |
-| PPO v1 baseline checkpoints and training records (`runs/ppo/main_rewardB/`, 38 files) | yes | no | - |
-| PPO v2 seed 2 selected checkpoint, NumPy/C exports, test vectors | no | **yes** | also archived |
-| PPO v2 seeds 0, 1, 3, 4 selected checkpoints | no | no | yes |
-| PPO v2 selection records, training logs, all 31 candidate checkpoints per seed (`runs/ppo/v2_main/`, 194 files, 27 MB) | no | no | yes |
-| #79 frozen selection reference and development comparison (`results/retrain_v2/`, 18 files, 14 MB) | no | no | yes |
-| #80 freeze record, run log, held-out results and output checksums (`results/compare_v80*`, 26 MB) | no | no | yes |
-| Physics regression references from the #28 Simulink model (6 CSV files) | no | no | yes |
-| PPO v2.1 experiment (pilot and main runs, rejected candidate) | no | no | yes (separate work, not part of PPO v2) |
+| Artifact group | In this branch | Model Release | Evidence Release | Kept outside GitHub only |
+|---|---|---|---|---|
+| Source code, configurations, tests, documentation | yes | no | no | - |
+| PPO v1 baseline checkpoints and training records (`runs/ppo/main_rewardB/`, 38 files) | yes | no | `best.zip` and `run.json` of each seed | - |
+| PPO v2 seed 2 selected checkpoint | no | **yes** | **yes** | - |
+| PPO v2 seed 2 NumPy/C exports, test vectors, interface specification | no | **yes** | no | - |
+| PPO v2 seeds 0, 1, 3, 4 selected checkpoints, and `best.zip` / `final.zip` of all seeds | no | no | **yes** | - |
+| PPO v2 selection records, training logs and plots (`runs/ppo/v2_main/`) | no | no | **yes** | - |
+| PPO v2 intermediate checkpoints (`runs/ppo/v2_main/seed_<k>/checkpoints/`, 150 files, 23 MB) | no | no | no | yes |
+| #79 frozen selection reference, per-candidate results and development comparison (`results/retrain_v2/`) | no | no | **yes** (the pilot run is excluded) | pilot run |
+| #80 freeze record, run log, held-out results, output checksums and re-analysis (`results/compare_v80*`) | no | no | **yes** | - |
+| Physics regression references from the #28 Simulink model (6 CSV files) | no | no | no | yes |
+| PPO v2.1 experiment (pilot and main runs, rejected candidate) | no | no | no | yes (separate work, not part of PPO v2) |
 
 ## 1. Included in this branch
 
@@ -40,7 +50,7 @@ in section 1 are part of this branch.
 | `runs/ppo/main_rewardB/seed_3/best.zip` | 149,535 | `90556566e7233b89cbaf4239016632d6d0e7ceb22fd365d10b7ba83eac22dc1b` | PPO v1 baseline, chosen by `selection_frozen.toml` |
 | `runs/ppo/main_rewardB/seed_4/best.zip` | 149,535 | `617a5209e3df86deb37e377ac888c1f44c93ed0beaf74407fee9f109633de7d9` | PPO v1 baseline, chosen by `selection_frozen.toml` |
 
-## 2. Available in the GitHub Release
+## 2. Model Release (software-integration package)
 
 [Release `ppo-v2-synthetic-seed2`](https://github.com/Abdulrahman-Alward/Autonomous-Bicycle/releases/tag/ppo-v2-synthetic-seed2),
 asset `PPO_v2_seed2_software_integration_handoff_2026-11-12_r2.zip` (217,228 bytes, SHA-256
@@ -48,7 +58,35 @@ asset `PPO_v2_seed2_software_integration_handoff_2026-11-12_r2.zip` (217,228 byt
 checkpoint (SHA-256 `318b65e492324f3395c2fabade0ee9a6cc7a90f071ec163be2c29efe4b891e23`), its NumPy and C exports,
 100 test vectors, a parity report, the interface specification and the seed 2 selection record.
 
-## 3. Archived outside GitHub, not yet published
+## 3. Evidence Release (training and evaluation evidence)
+
+[Release `ppo-v2-evidence-v1`](https://github.com/Abdulrahman-Alward/Autonomous-Bicycle/releases/tag/ppo-v2-evidence-v1),
+tag at commit `858b9fc` of this branch, published 2026-11-12. Assets:
+
+| Asset | Bytes | SHA-256 |
+|---|---|---|
+| `PPO_v2_Training_and_Evaluation_Evidence_v1.zip` | 17,285,604 | `daa05a59cb98dcea932f71b5654e1af94e5e232b1846e007e0aef3a89e2b866e` |
+| `PPO_v2_Training_and_Evaluation_Evidence_v1.zip.sha256` | 113 | `6891288daaa566f0a4c25b20368653afe79a1b7ce9809e0f50efc1174c402d2e` |
+
+The archive holds 91 evidence files (46.9 MB uncompressed), each an exact byte copy of the original, plus a
+README, a manifest with the original path and SHA-256 of every file, `SHA256SUMS.txt`, verification scripts and
+`place_into_branch.py`, which copies the files to their original paths in a checkout of this branch without
+overwriting anything. It contains:
+
+- the five PPO v2 runs: `selected.zip`, `best.zip`, `final.zip`, `run.json`, training logs and plots;
+- the selection reference, the five selection records and the per-episode results of all 31 candidates per seed;
+- the #79 development comparison (13,600 episodes, summary, report);
+- the #80 freeze record, run log, nine output checksums, episode CSVs, summary, report, secondary results and the
+  later re-analysis (a verification that simulated nothing);
+- the PPO v1 baseline `best.zip` and `run.json` of each seed;
+- the 19 reproducibility fingerprints with the script that computes them.
+
+Not included: the 150 intermediate checkpoints (their per-episode selection results are in the archive), the #79
+pilot run, the six #28 Simulink CSV files and the PPO v2.1 experiment. These stay archived outside GitHub.
+
+## 4. PPO v2 evidence files (published in the evidence Release)
+
+The original paths and hashes of the main evidence files. They are unchanged in the evidence archive.
 
 PPO v2 selected checkpoints:
 
@@ -56,7 +94,7 @@ PPO v2 selected checkpoints:
 |---|---|---|---|
 | `runs/ppo/v2_main/seed_0/selected.zip` | 151,403 | `f1921f81d5c5eae8fe41d005918c343a7a6919ae1a6fddeb62d2de6488c9005c` | PPO v2 selected checkpoint |
 | `runs/ppo/v2_main/seed_1/selected.zip` | 151,396 | `f72f0724a187f7b93eefddd6e44eb8e0c42dffd316b218b1158bfd8c18b279cc` | PPO v2 selected checkpoint |
-| `runs/ppo/v2_main/seed_2/selected.zip` | 151,402 | `318b65e492324f3395c2fabade0ee9a6cc7a90f071ec163be2c29efe4b891e23` | PPO v2 selected checkpoint (also inside the GitHub Release package) |
+| `runs/ppo/v2_main/seed_2/selected.zip` | 151,402 | `318b65e492324f3395c2fabade0ee9a6cc7a90f071ec163be2c29efe4b891e23` | PPO v2 selected checkpoint (also inside the model Release package) |
 | `runs/ppo/v2_main/seed_3/selected.zip` | 151,407 | `fba7842ff6ce3183bfa9ccf6e03e47c02618c1f8244a0c2e4e51d1725fb1d331` | PPO v2 selected checkpoint |
 | `runs/ppo/v2_main/seed_4/selected.zip` | 151,406 | `c9c3dd33409f0c63192f375ef628e7310f168673dd57a331d8781129d9f12691` | PPO v2 selected checkpoint |
 
@@ -83,19 +121,19 @@ Frozen evaluation evidence:
 | `results/compare_v80/summary.json` | 3,542,501 | `18232bb12a00d7fd64b63c76eb77f7211e92938c269376bf0f5380fa0a7b5114` | #80 held-out results, all statistics |
 | `results/compare_v80/report.md` | 29,531 | `bd2dc438275ff3bdc81096204faca6236c1272a35258f8306d4400210196fdc9` | #80 held-out report |
 
-## 4. What each reproduction step needs
+## 5. What each reproduction step needs
 
-| Step | Needs | Possible from a clean checkout of this branch? |
+| Step | Needs | Possible with |
 |---|---|---|
-| Run the tests and demos | this branch | yes (10 environment tests and 6 physics tests skip without the archived files) |
-| Train new PPO v1 / v2 policies | this branch | yes; produces **new** runs, not byte-identical to the archived checkpoints |
-| Re-check the archived #79 selection | `runs/ppo/v2_main/` (all candidates) and `results/retrain_v2/selection_reference.json` | no (section 3) |
-| Re-run the #79 development comparison | the five v2 `selected.zip`, the v1 `best.zip` (included), `selection_reference.json` | no (section 3); it was run once and is not meant to be re-run |
-| Check the frozen #80 held-out result | `results/compare_v80_freeze.json`, `results/compare_v80/`, the output checksums, the five v1 and five v2 checkpoints | no (section 3); `scripts/eval_controllers_v80.py --check-freeze` and `--from-saved` need these files |
-| Run the physics regression against #28 | the 6 Simulink CSV files in `visualization/data/simulink/` | no (section 3) |
-| Use the trained PPO v2 model | the GitHub Release package | yes (download) |
+| Run the tests and demos | this branch | this branch (10 environment tests skip without the evidence files and 6 physics tests without the #28 CSV files) |
+| Train new PPO v1 / v2 policies | this branch | this branch; produces **new** runs, not byte-identical to the archived checkpoints |
+| Re-check the archived #79 selection | the selection records, per-candidate results and `selection_reference.json` | this branch + evidence Release (re-scoring the saved results); re-simulating the candidates needs the 150 intermediate checkpoints, which are not published |
+| Re-check the #79 development comparison | `results/retrain_v2/comparison/v2_main/` | this branch + evidence Release (recomputed from the saved episodes); it was run once and is not meant to be re-run |
+| Check the frozen #80 held-out result | `results/compare_v80_freeze.json`, `results/compare_v80/`, the output checksums, the five v1 and five v2 checkpoints | this branch + evidence Release, after `place_into_branch.py --apply`; then `scripts/eval_controllers_v80.py --check-freeze` (needs the library versions pinned in `requirements.txt`) |
+| Run the physics regression against #28 | the 6 Simulink CSV files in `visualization/data/simulink/` | not possible yet (not published) |
+| Use the trained PPO v2 model | the model Release package | model Release (download) |
 
-## 5. Do not regenerate or alter without approval
+## 6. Do not regenerate or alter without approval
 
 - `results/compare_v80*`: the #80 held-out evaluation was run once (2026-11-11). Running `--freeze` or `--run` again
   would create a second, unregistered result; the held-out seeds (4,000,000-4,500,000) are used up.
