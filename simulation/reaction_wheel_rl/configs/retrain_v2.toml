@@ -1,0 +1,94 @@
+# Provisional PPO retraining with training conditions v2 (#79, Sprint 3).
+#
+# PROVISIONAL, SIMULATION ONLY, ILLUSTRATIVE PROTOTYPE PARAMETERS.
+# This retraining tests whether the v2 training conditions (#78) and a stricter checkpoint-selection
+# rule fix the weaknesses found in #77 (W1 delay-induced oscillation, W6 checkpoint selection). It is
+# NOT the final retraining: that needs the measured prototype parameters from #65 (#85-#87) and will use
+# new configuration and run names. No model trained with this file may run on hardware.
+#
+# FROZEN BEFORE TRAINING (2026-11-09). The selection rule, thresholds, reference procedure, fallback and
+# seed ranges below were approved before any v2 training and must not be changed after results are seen.
+# scripts/select_checkpoint.py stores a hash of the [selection] table in the frozen LQR reference and
+# refuses to run if the table has changed since the reference was created.
+#
+# Three strictly separated uses of episodes:
+#   1. checkpoint selection   - [selection] seeds (the training-validation seeds, forced to each delay)
+#   2. development comparison - [development] seeds; run once on the finished main run; never used to
+#                               tune, retrain or reselect any model
+#   3. final held-out evaluation - E1-E9 and the robustness suite (#80); not used in #79
+
+[meta]
+status = "illustrative"
+stage = "provisional"
+simulation_only = true
+issue = 79
+frozen = "2026-11-09"
+description = "Provisional simulation-only PPO retraining with the v2 training conditions and a frozen checkpoint-selection rule"
+
+[training]
+config = "train_ppo_v2.toml"        # approved v2 conditions (#78): reward B, PPO hyperparameters of the main experiment
+pilot_run = "v2_pilot"              # runs/ppo/v2_pilot/seed_0
+pilot_seeds = [0]
+pilot_timesteps = 200_000
+main_run = "v2_main"                # runs/ppo/v2_main/seed_0..4 (only after explicit approval)
+main_seeds = [0, 1, 2, 3, 4]
+main_timesteps = 3_000_000
+
+[selection]
+# Candidates: every saved checkpoint (checkpoints/step_<n>.zip) and final.zip of a training seed.
+# Episodes: the training-validation seeds, each run once at every delay below (100 x 3 = 300 episodes per
+# candidate), on the v2 training distribution (lag, deadband, parameters, pushes drawn from the seed) with
+# the delay forced. Every metric is the mean over the episodes of one delay (all episodes, failed included).
+seed_start = 900_000
+episodes = 100
+delays = [1, 2, 3]
+
+# Reference procedure: the tuned LQR (scripts/tune_lqr.py weights) is run ONCE on exactly the same 300
+# episodes before any v2 training; its per-delay means are frozen in
+# results/retrain_v2/selection_reference.json together with a hash of this table.
+reference_controller = "lqr_tuned"
+
+# Step 1 - balancing gate: worst-delay success rate (minimum over the delays) of the candidate
+#          >= best worst-delay success rate among the seed's candidates - success_margin.
+success_margin = 0.02
+
+# Step 2 - oscillation, energy and wheel-speed gate: for every check below,
+#          candidate value <= max(ratio * LQR value, floor), with both values taken over the same episodes.
+#          "per_delay": checked separately at each listed delay. "pooled": mean over all episodes of the listed delays.
+ratio = 1.5
+checks = [
+  { metric = "max_window_saturated_frac", delays = [2, 3], how = "per_delay", floor = 0.05 },
+  { metric = "strong_reversals_per_s",    delays = [2, 3], how = "per_delay", floor = 0.5 },
+  { metric = "energy_copper_J",           delays = [1, 2, 3], how = "pooled", floor = 0.0 },
+  { metric = "final_omega",               delays = [1, 2, 3], how = "pooled", floor = 0.0 },
+]
+
+# Step 3 - ranking among candidates passing steps 1 and 2: highest mean return over all 300 episodes;
+#          ties broken by higher worst-delay success, then by lower pooled copper energy.
+# Step 4 - fallback: if no candidate passes step 2, select the highest-return candidate passing step 1 and
+#          mark the seed "FAILED oscillation/energy gate" in every report (never hidden).
+# The provisional chatter rule is REPORTED ONLY (diagnostic) and never used for selection.
+# best.zip written during training (validation return only, the original rule) is kept and reported
+# alongside selected.zip so the effect of the rule is visible.
+
+[development]
+# Development comparison (scripts/compare_v1_v2.py): run once, after selection of the finished main run.
+seed_start = 950_000
+episodes = 200
+# conditions: name -> forced reset options; lag_tau absent = drawn from the v2 range (identical draws for
+# every controller, because every controller runs on the same seeds and the same random streams)
+conditions = [
+  { name = "C1_v1_conditions", delay = 1, lag_tau = 0.0 },
+  { name = "C2_delay1",        delay = 1 },
+  { name = "C3_delay2",        delay = 2 },
+  { name = "C4_delay3",        delay = 3 },
+]
+v1_run = "main_rewardB"             # original policies, read only (best.zip)
+baselines = ["lqr_tuned", "lqg"]
+
+[hypotheses]
+# Written before any v2 training; evaluated once on the development comparison.
+H1 = "At a 3-step delay (C4), v2 selected policies have a lower 1 s window saturated share and lower copper energy than v1, for the median seed"
+H2 = "Under v1 conditions (C1), pooled v2 success is no more than 2 points below v1, and pooled copper energy no more than 20 % higher"
+H3 = "At least 3 of the 5 v2 seeds pass the selection gates without the fallback"
+note = "Wheel speed relative to tuned LQR is reported without a target. With 200 episodes per condition, success differences of about 2 points cannot be resolved."
