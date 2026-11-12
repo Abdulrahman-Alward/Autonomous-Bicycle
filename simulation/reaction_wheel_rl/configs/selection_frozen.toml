@@ -1,0 +1,21 @@
+# FROZEN checkpoint-selection rule for the main NN3 experiment (#52).
+# Written on 2026-11-07, BEFORE the main runs finished and BEFORE any E1-E9 or robustness evaluation
+# of the main PPO models. Do not edit after E1-E9 has been run; any change must be documented as a deviation.
+
+[meta]
+status = "illustrative"
+frozen_on = "2026-11-07"
+run = "runs/ppo/main_rewardB"          # 5 seeds x 3M steps, reward variant B (configs/reward_ablation.toml)
+
+[selection]
+primary_model = "best.zip"             # per seed: highest mean VALIDATION return, tie-break: validation success rate
+reward_for_selection = "B"             # the training reward (equilibrium-aware), computed on validation episodes
+validation_seeds = [900000, 900099]    # 100 x 10 s episodes, training distribution; never E1-E9
+checkpoints_considered = "every 100k steps (training.validation.every) and the end of training"
+secondary_model = "final.zip"          # reported as a pre-declared sensitivity check only, never used to pick results
+
+[evaluation]
+heldout_suite = "E1-E9 (rwrl/scenarios.py, fingerprint-frozen by tests/test_scenarios_frozen.py)"
+heldout_runs_allowed = 1               # E1-E9 is run once for the main models; no tuning, no re-selection afterwards
+robustness_suite = "rwrl/robustness.py (seeds >= 2,000,000), diagnostic only, never used for selection"
+seeds_reported = "all five; aggregate = mean, std, worst seed"

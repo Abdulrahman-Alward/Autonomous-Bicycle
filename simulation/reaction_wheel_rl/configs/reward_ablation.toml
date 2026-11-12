@@ -1,0 +1,45 @@
+# Controlled reward experiment for NN3 (#52): DEVIATION FROM THE PRE-REGISTERED PLAN.
+#
+# Why: the 200k-step pilot balanced (71 % validation success vs 93 % for LQR) but let the
+# wheel speed drift (about +7.7 rad/s per s). An independent review traced the drift to the
+# pre-registered reward: it penalises lean from VERTICAL, while with a centre-of-mass offset
+# y_c the true balance point is atan(y_c / h) (up to about 1.4 deg). Holding the body
+# vertical and letting the wheel accelerate is cheaper under that reward than leaning to the
+# balance point. The pre-registered reward is kept as variant A (control).
+#
+# Rules (approved before training):
+# * same training seed (0), budget (1M steps), PPO settings and training distribution for A, B, C
+# * all three include the two verified code fixes (learning-rate clamp, first wheel-speed
+#   observation); the fixes are separate from the reward options in code and tests
+# * the policy observation is unchanged in every variant (sensor-based vector only)
+# * evaluation on validation seeds only; E1-E9 are not run and not modified
+# * B and C are NOT combined in this experiment
+# ALL VALUES ARE ILLUSTRATIVE (simulation only).
+
+[meta]
+status = "illustrative"
+deviation_from_preregistration = true
+
+[experiment]
+seed = 0
+timesteps = 1_000_000
+run_name = "reward_ablation"
+
+[variants.A]
+description = "Original pre-registered reward (lean from vertical, omega scaled by omega_nl = 420 rad/s)"
+reward = {}
+
+[variants.B]
+description = "Equilibrium-aware: lean measured from the episode's true balance point atan(y_c/h) (simulator-only, reward only)"
+reward = { reference = "equilibrium" }
+
+[variants.C]
+description = "Stronger wheel-speed penalty: omega scaled by 50 rad/s instead of 420 rad/s (lean still from vertical)"
+reward = { omega_scale = 50.0 }
+
+[drift_check]
+# 30 s episodes on the training distribution, new validation seeds (inside the validation block,
+# below EVAL_SEED_BASE, disjoint from the 10 s validation seeds 900000-900099).
+seed_start = 900_100
+episodes = 100
+episode_steps = 3000

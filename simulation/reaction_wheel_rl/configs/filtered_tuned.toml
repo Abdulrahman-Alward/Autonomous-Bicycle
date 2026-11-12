@@ -1,0 +1,9 @@
+# Filtered-baseline settings tuned by scripts/tune_filtered.py on VALIDATION seeds
+# 900000..900099 (training distribution), scored by mean return. Never tuned on E1-E9.
+# LQR weights: {'q_theta_deg': 3.0, 'q_theta_dot': 2.0, 'q_omega': 50.0}
+[lowpass]
+tau_f = 0.01
+# validation: mean return 905.8, success 0.93
+[lqg]
+process_std = 0.5
+# validation: mean return 905.4, success 0.93

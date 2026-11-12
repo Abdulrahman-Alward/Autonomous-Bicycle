@@ -1,0 +1,8 @@
+# LQR weights tuned by scripts/tune_lqr.py on TRAINING seeds 0..19 of the default (illustrative)
+# environment, scored by mean episode return. Never tuned on evaluation seeds.
+# reward variant: B
+[lqr]
+q_theta_deg = 3.0
+q_theta_dot = 2.0
+q_omega = 50.0
+# training-seed score: mean return 896.2 of max 1000, success rate 0.90

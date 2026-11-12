@@ -1,0 +1,69 @@
+# Default environment configuration for the reaction-wheel balancing task (#52, NN3 Phase 1).
+#
+# EVERY VALUE HERE IS ILLUSTRATIVE. The control rate, delay, sensor and actuator
+# properties are placeholders until the prototype motor, driver, IMU (#32-#34)
+# and encoder are confirmed. The physical parameters come from the #51 set
+# illustrative_v0.toml, which is also illustrative.
+
+[meta]
+status = "illustrative"
+description = "Default reaction-wheel balancing environment; all values illustrative"
+
+[sim]
+params = "illustrative_v0.toml"   # rwp parameter set (../reaction_wheel_prototype/params)
+mode = "voltage"                  # "voltage" (PWM duty, default) or "torque"
+dt = 0.01                         # control period, s (100 Hz, provisional)
+max_substep = 0.001               # RK4 substep cap, s (verified in #51 T8)
+episode_steps = 500               # truncation: 5 s
+
+[init]
+theta0_max_deg = 5.0              # initial lean ~ U(-max, max); inside the illustrative recoverable range
+theta_dot0_max = 0.2              # rad/s
+omega0_max = 5.0                  # wheel speed, rad/s
+
+[sensors]
+theta_noise_deg = 0.2             # IMU tilt-estimate noise (1 sigma), deg
+theta_bias_max_deg = 1.0          # per-episode upright-calibration bias ~ U(-max, max), deg
+gyro_noise = 0.02                 # rad/s (1 sigma)
+gyro_bias_max = 0.01              # rad/s
+encoder_cpr = 1000                # counts per motor revolution; 0 = ideal speed measurement
+wheel_speed_noise = 0.0           # rad/s (1 sigma), added after quantisation
+wheel_speed_sensor = true         # false: no encoder, omega is not observed
+imu_lag_tau_max = 0.0             # s; optional IMU tilt-filter lag ~ U(0, max) per episode (#78; 0 = off, ILLUSTRATIVE)
+gyro_lag_tau_max = 0.0            # s; optional gyro-rate filter lag ~ U(0, max) per episode (#78; 0 = off, ILLUSTRATIVE)
+
+[actuator]
+delay_steps = 1                   # nominal command delay in control steps (provisional 10 ms)
+delay_steps_max = 1               # per-episode delay ~ randint(delay_steps, delay_steps_max)
+deadband_max = 0.05               # per-episode command deadband ~ U(0, max) (stiction proxy)
+lag_tau_max = 0.0                 # per-episode first-order actuator lag ~ U(0, max), s (0 = off)
+
+[randomize]
+params = true                     # sample physical parameters per episode
+scale = 0.20                      # m, h, extra inertia, I_w, K_t, R ~ x U(1 - scale, 1 + scale)
+supply_scale = 0.10               # V_s ~ x U(1 - s, 1 + s)
+friction_range = [0.0, 2.0]       # b_w, tau_c, b_p ~ x U(lo, hi) (includes frictionless)
+y_c_max = 0.002                   # CoM offset ~ U(-max, max), m (constant disturbance torque)
+
+[disturbance]
+push_prob = 0.5                   # probability of one body push per episode
+push_max = 0.006                  # |impulse| ~ U(0, max), N m s (about 70 % of the LQR limit found in planning)
+push_time = [0.5, 4.0]            # push time ~ U(lo, hi), s
+
+[reward]
+# r = alive + (1 - alive) * exp(-cost) on non-terminal steps, 0 on the terminating step.
+alive = 0.5
+theta_scale_deg = 3.0
+w_theta_dot = 0.1
+theta_dot_scale = 5.0             # rad/s
+w_omega = 0.5                     # wheel speed relative to the nominal no-load speed
+w_u = 0.01
+w_du = 0.05
+# Added for the reward-ablation experiment; these defaults reproduce the original reward exactly.
+reference = "vertical"            # "vertical" (theta_ref = 0) or "equilibrium" (episode's true balance point, simulator-only)
+omega_scale = 0.0                 # wheel-speed normalisation, rad/s; 0 = nominal no-load speed omega_nl
+
+[observation]
+theta_dot_scale = 5.0             # rad/s, normalisation
+action_history = 2                # previous actions in the observation (covers delays up to 2 steps)
+clip = 5.0                        # observation bound

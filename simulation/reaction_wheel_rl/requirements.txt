@@ -1,0 +1,9 @@
+# Python 3.13, macOS arm64 tested. numpy/scipy/matplotlib match ../reaction_wheel_prototype.
+numpy==2.5.4
+scipy==1.18.1
+matplotlib==3.11.2
+pytest==9.1.1
+gymnasium==1.4.0
+# PPO training and policy loading (also used to check the environment with SB3's env checker).
+stable-baselines3==2.9.2
+torch==2.15.0
