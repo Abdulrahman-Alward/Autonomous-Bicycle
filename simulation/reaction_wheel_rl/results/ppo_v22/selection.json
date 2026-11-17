@@ -1,0 +1,55 @@
+{
+ "label": "SIMULATION ONLY - illustrative prototype parameters; bench-measured IMU timing only (not bicycle data)",
+ "seeds": {
+  "30": {
+   "selected": "step_1200000",
+   "fallback": false,
+   "status": "passed all gates",
+   "best_worst_delay_success": 0.88,
+   "n_candidates": 31,
+   "n_step1": 29,
+   "n_passing": 23,
+   "selected_sha256": "0122ffc0c2cc8fd893a51b2e6f16e6d53f2ed741e96d5f56ae78da292dcf9fdb"
+  },
+  "31": {
+   "selected": "step_2000000",
+   "fallback": false,
+   "status": "passed all gates",
+   "best_worst_delay_success": 0.88,
+   "n_candidates": 31,
+   "n_step1": 28,
+   "n_passing": 25,
+   "selected_sha256": "26f4a1f2a82e9dc3a15086079a5e4832951188a284523c9abc754abf8f972511"
+  },
+  "32": {
+   "selected": "step_700000",
+   "fallback": false,
+   "status": "passed all gates",
+   "best_worst_delay_success": 0.88,
+   "n_candidates": 31,
+   "n_step1": 29,
+   "n_passing": 24,
+   "selected_sha256": "0d7ca698eb3b3a1bf6c10f3da094d8b2c898f26db6bac9d5a0f7358318a0f987"
+  },
+  "33": {
+   "selected": "step_3000000",
+   "fallback": false,
+   "status": "passed all gates",
+   "best_worst_delay_success": 0.88,
+   "n_candidates": 31,
+   "n_step1": 27,
+   "n_passing": 21,
+   "selected_sha256": "fa5ee978d217988cf397867f523a39b61a7dca85aad5e7273c86bd0655d3c9fc"
+  },
+  "34": {
+   "selected": "step_2000000",
+   "fallback": false,
+   "status": "passed all gates",
+   "best_worst_delay_success": 0.88,
+   "n_candidates": 31,
+   "n_step1": 29,
+   "n_passing": 20,
+   "selected_sha256": "84d658683c230257dd79758cd10013a8fbda5aafd4c553f771c47ad323bb4f0f"
+  }
+ }
+}

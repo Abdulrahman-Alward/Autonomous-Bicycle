@@ -1,0 +1,114 @@
+{
+ "created": "2026-11-17 15:30:27",
+ "selection": {
+  "seed_base": 15100000,
+  "episodes": 100,
+  "delays": [
+   1,
+   2,
+   3
+  ],
+  "success_margin": 0.02,
+  "ratio": 1.5,
+  "checks": [
+   {
+    "metric": "max_window_saturated_frac",
+    "delays": [
+     2,
+     3
+    ],
+    "how": "per_delay",
+    "floor": 0.05
+   },
+   {
+    "metric": "strong_reversals_per_s",
+    "delays": [
+     2,
+     3
+    ],
+    "how": "per_delay",
+    "floor": 0.5
+   },
+   {
+    "metric": "energy_copper_J",
+    "delays": [
+     1,
+     2,
+     3
+    ],
+    "how": "pooled",
+    "floor": 0.0
+   },
+   {
+    "metric": "final_omega",
+    "delays": [
+     1,
+     2,
+     3
+    ],
+    "how": "pooled",
+    "floor": 0.0
+   }
+  ]
+ },
+ "summary": {
+  "1": {
+   "episodes": 100,
+   "success": 0.97,
+   "return": 960.779572757739,
+   "final_omega": 20.445290737666788,
+   "peak_omega": 28.865235445920938,
+   "rms_theta_deg": 0.9237236721575364,
+   "energy_copper_J": 10.65972760937392,
+   "saturated_frac": 0.04075230880230877,
+   "max_window_saturated_frac": 0.1321023088023088,
+   "strong_reversals_per_s": 0.051,
+   "reversals_per_s": 36.665,
+   "osc_band_share_2_8hz": 0.2597871697240147,
+   "dominant_freq_hz": 7.942000000000002,
+   "action_hf_share": 0.5006212170314169,
+   "total_variation_per_s": 13.510313247682012,
+   "duration": 9.713299999999998,
+   "chatter_diag_trip": 0.05
+  },
+  "2": {
+   "episodes": 100,
+   "success": 0.89,
+   "return": 887.4309975538687,
+   "final_omega": 21.868469769136297,
+   "peak_omega": 33.908920295488315,
+   "rms_theta_deg": 1.4928600607442541,
+   "energy_copper_J": 15.998541821598689,
+   "saturated_frac": 0.11845076749446129,
+   "max_window_saturated_frac": 0.23518049168466626,
+   "strong_reversals_per_s": 0.408679163360424,
+   "reversals_per_s": 31.830062691182242,
+   "osc_band_share_2_8hz": 0.3971764370558514,
+   "dominant_freq_hz": 3.737483084929052,
+   "action_hf_share": 0.35567323930692996,
+   "total_variation_per_s": 13.063427447553115,
+   "duration": 9.008099999999999,
+   "chatter_diag_trip": 0.11
+  },
+  "3": {
+   "episodes": 100,
+   "success": 0.83,
+   "return": 820.6518209286239,
+   "final_omega": 19.75883743582485,
+   "peak_omega": 35.72782950847558,
+   "rms_theta_deg": 2.139236566239507,
+   "energy_copper_J": 36.40449941047369,
+   "saturated_frac": 0.25259272589471465,
+   "max_window_saturated_frac": 0.4422166085109287,
+   "strong_reversals_per_s": 1.699625338102084,
+   "reversals_per_s": 22.56181117881005,
+   "osc_band_share_2_8hz": 0.5328939422366458,
+   "dominant_freq_hz": 2.969210074803501,
+   "action_hf_share": 0.18974814737171342,
+   "total_variation_per_s": 12.92186645693806,
+   "duration": 8.421800000000001,
+   "chatter_diag_trip": 0.52
+  }
+ },
+ "label": "SIMULATION ONLY - illustrative prototype parameters; bench-measured IMU timing only (not bicycle data)"
+}

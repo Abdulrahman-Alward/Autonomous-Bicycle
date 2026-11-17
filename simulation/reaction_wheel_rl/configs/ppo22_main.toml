@@ -1,0 +1,100 @@
+# PPO v2.2 sensor-aware retraining (offline, SIMULATION ONLY, illustrative prototype parameters). Version m1.
+#
+# Why: experiment t1 (configs/imu_timing_v1.toml, docs/ppo_v2/imu_timing_v1.md) failed its oscillation check A3. With
+# the measured BNO055 UART sample timing, v2 seed 2 made 0.73 strong reversals/s at a 3-step delay (limit 0.50;
+# 0.28 with fresh samples). A follow-up on the t1 episodes showed the increase is the same whether the sensor clock
+# is slower (repeats) or faster (skips): it comes from the extra sample age, about 5 ms on average.
+#
+# What changes against v2: ONLY the sensor timing during training and selection. The observation (6 inputs, so the
+# handoff interface is unchanged), reward B, network, PPO settings, physics, noise, bias, pushes and the actuator
+# delay range are those of configs/train_ppo_v2.toml.
+#
+#   MEASURED (bench, Test U4, one sensor): asynchronous sensor clock, sample age 0 to one sensor period, identical
+#     repeated frames, 1/16 quantisation, no lag between Euler angle and gyro, read extensions up to 5.76 ms.
+#   NOT MEASURED (illustrative, unchanged from v2): the actuator delay range 1-3 control steps, the actuator lag, the
+#     sensor's internal fusion latency (not modelled), the plant, noise and bias. The real end-to-end delay is #87.
+#
+# Frozen by `scripts/ppo22_main.py --freeze` BEFORE the selection reference, any training or any evaluation. Every
+# stage refuses to run if this file or the code changed, and refuses to run twice. Nothing is changed after results.
+# The frozen v2 models (seed 2 = Release ppo-v2-synthetic-seed2), v2.1, #79, #80 and t1 evidence are only read.
+
+[meta]
+version = "m1"
+simulation_only = true
+frozen = "2026-11-17"
+candidate = "PPO v2.2 (sensor-aware)"
+reference_model = "v2_s2"            # the frozen, released PPO v2 seed 2
+
+[timing]
+# Training and selection distribution "T": per episode the sensor clock f_s ~ U(99, 101) Hz (datasheet +-1 %;
+# measured 99.26 Hz), a random phase, and a constant extra delivery latency ~ U(0, 5.76 ms) (0 = typical read,
+# 5.76 ms = worst observed read extension in U4). Model: sensor_timing/model.py (frozen with t1), used unchanged.
+odr_hz = [99.0, 101.0]
+extra_latency_max_s = 0.00576
+quantise = true
+# Evaluation conditions, identical to t1: N (fresh samples, v2 training conditions), M (measured timing, no extra
+# latency) and Mplus (measured timing + 5.76 ms on every sample, a bound).
+
+[training]
+train_config = "train_ppo_v2.toml"   # unchanged v2 settings
+seeds = [30, 31, 32, 33, 34]         # never used; environment seeds 300,000-340,007
+timesteps = 3_000_000                # SB3 completes whole rollouts of 8 x 1024 steps:
+executed_steps_per_seed = 3_006_464  # as in v2 and v2.1
+checkpoint_every = 100_000           # 30 checkpoints + final = 31 candidates per seed
+validation_seed_start = 980_000      # in-training validation (plain environment, descriptive only; never used)
+
+[selection]
+# The frozen #79 rule (configs/retrain_v2.toml [selection]) applied UNCHANGED, but on the v2.2 training
+# distribution T. Tuned LQR is run once on the same episodes BEFORE any training (the frozen reference).
+seed_base = 15_100_000               # episode i = 15,100,000 + i at every delay
+episodes = 100
+delays = [1, 2, 3]
+success_margin = 0.02
+ratio = 1.5
+checks = [
+  { metric = "max_window_saturated_frac", delays = [2, 3], how = "per_delay", floor = 0.05 },
+  { metric = "strong_reversals_per_s",    delays = [2, 3], how = "per_delay", floor = 0.5 },
+  { metric = "energy_copper_J",           delays = [1, 2, 3], how = "pooled", floor = 0.0 },
+  { metric = "final_omega",               delays = [1, 2, 3], how = "pooled", floor = 0.0 },
+]
+# Ranking among candidates passing steps 1-2: highest mean return; fallback reported, never hidden.
+
+[development]
+# Run ONCE after selection. Controllers: the 5 selected v2.2 checkpoints, the 5 frozen v2 policies, tuned LQR, LQG,
+# all on identical episodes. Conditions N, M, Mplus at forced delays 1, 2, 3 (200 episodes, the same at every
+# condition and delay), and +-2 deg tilt bias under M at delay 1 (100 episodes, the same for both signs).
+seed_base = 15_200_000
+episodes = 200
+delays = [1, 2, 3]
+bias_seed_base = 15_210_000
+bias_episodes = 100
+bias_deg = [2.0, -2.0]
+determinism_jobs = 24
+heldout_reserved = [15_500_000, 15_600_000]   # reserved for a later confirmatory test; refused by every stage now
+smoke_seed_base = 15_950_000                  # code checks only
+
+[gate]
+# Development data, point estimates, stated before any training. Family values over the 5 seeds of each family:
+# "mean" = mean of seed means; "median" = median over seeds. v2 = the 5 frozen v2 policies.
+G0_min_selected = 4          # at least 4 of 5 v2.2 seeds select a checkpoint without the fallback
+# ROBUSTNESS (the reason for v2.2):
+R1_min_seeds = 4             # >= 4 of 5 v2.2 seeds pass the t1 A3 check: under M at delays 2 and 3, strong
+                             # reversals <= max(1.5 x own N value, 0.5) and worst 1 s saturation
+                             # <= max(1.5 x own N value, 0.05)
+# R1b: v2.2 median-seed strong reversals under M at delay 3 < v2 median-seed (strict improvement)
+R2_margin = 0.02             # under M and Mplus, every delay: v2.2 mean success >= v2 mean success - 0.02
+# NOMINAL (no sacrifice):
+R3_margin = 0.02             # under N, every delay: v2.2 mean success >= v2 mean success - 0.02
+R3_reversal_margin = 0.05    # under N, delays 2-3: v2.2 median strong reversals <= v2 median + 0.05
+R3_saturation_margin = 0.02  # under N, delays 2-3: v2.2 median worst 1 s saturation <= v2 median + 0.02
+R4_energy_ratio = 1.2        # under N, delay 1: v2.2 median copper energy <= 1.2 x v2 median
+R4_wheel_ratio = 1.1         # under N, delay 1: v2.2 median final wheel speed <= 1.1 x v2 median
+# BIAS (the check v2.1-W failed):
+R5_margin = 0.03             # under M, delay 1, +-2 deg: v2.2 mean success >= v2 mean - 0.03 (each sign)
+R5_wheel_ratio = 1.1         # ... and v2.2 median final wheel speed <= 1.1 x v2 median (each sign)
+# Reported, not part of the decision: every v2.2 seed against the frozen v2 seed 2 in every condition; v2.2 against
+# tuned LQR and LQG; paired success differences with exact McNemar p-values (descriptive).
+
+[decision]
+candidate = "G0 and R1-R5 hold: v2.2 is a development candidate; held-out confirmation is a separate approved step"
+not_adopted = "G0 or any of R1-R5 fails: v2.2 is not adopted; v2 seed 2 stays the released baseline"

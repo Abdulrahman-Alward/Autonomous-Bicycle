@@ -1,0 +1,218 @@
+SIMULATION ONLY - illustrative prototype parameters; bench-measured IMU timing only (not bicycle data)
+  [  100000] validation: success 0.00, return 58.0, final |w| 21.6 rad/s, TV 2.3/s, saturated 0.003
+  [  200000] validation: success 0.70, return 798.2, final |w| 102.0 rad/s, TV 7.2/s, saturated 0.098
+  [  300000] validation: success 0.90, return 882.6, final |w| 57.4 rad/s, TV 9.5/s, saturated 0.101
+  [  400000] validation: success 0.90, return 889.3, final |w| 37.1 rad/s, TV 11.1/s, saturated 0.104
+  [  500000] validation: success 0.90, return 888.2, final |w| 38.1 rad/s, TV 13.5/s, saturated 0.106
+  [  600000] validation: success 0.90, return 888.1, final |w| 34.8 rad/s, TV 14.3/s, saturated 0.103
+  [  700000] validation: success 0.90, return 887.1, final |w| 35.8 rad/s, TV 14.5/s, saturated 0.106
+  [  800000] validation: success 0.90, return 889.1, final |w| 31.1 rad/s, TV 13.4/s, saturated 0.106
+  [  900000] validation: success 0.90, return 889.0, final |w| 30.6 rad/s, TV 15.5/s, saturated 0.115
+  [ 1000000] validation: success 0.90, return 890.0, final |w| 29.3 rad/s, TV 14.1/s, saturated 0.104
+  [ 1100000] validation: success 0.90, return 890.6, final |w| 27.6 rad/s, TV 14.8/s, saturated 0.107
+  [ 1200000] validation: success 0.90, return 890.9, final |w| 25.6 rad/s, TV 14.9/s, saturated 0.114
+  [ 1300000] validation: success 0.90, return 890.2, final |w| 26.2 rad/s, TV 15.4/s, saturated 0.119
+  [ 1400000] validation: success 0.90, return 890.3, final |w| 27.1 rad/s, TV 15.0/s, saturated 0.109
+  [ 1500000] validation: success 0.90, return 890.6, final |w| 25.3 rad/s, TV 14.9/s, saturated 0.110
+  [ 1600000] validation: success 0.90, return 890.2, final |w| 25.3 rad/s, TV 13.8/s, saturated 0.105
+  [ 1700000] validation: success 0.90, return 890.4, final |w| 25.2 rad/s, TV 13.2/s, saturated 0.103
+  [ 1800000] validation: success 0.90, return 890.8, final |w| 23.9 rad/s, TV 12.9/s, saturated 0.103
+  [ 1900000] validation: success 0.90, return 890.1, final |w| 25.3 rad/s, TV 14.2/s, saturated 0.108
+  [ 2000000] validation: success 0.90, return 890.6, final |w| 23.7 rad/s, TV 12.8/s, saturated 0.102
+  [ 2100000] validation: success 0.90, return 890.0, final |w| 23.8 rad/s, TV 14.2/s, saturated 0.110
+  [ 2200000] validation: success 0.90, return 890.0, final |w| 24.5 rad/s, TV 14.1/s, saturated 0.112
+  [ 2300000] validation: success 0.90, return 891.0, final |w| 23.0 rad/s, TV 12.8/s, saturated 0.107
+  [ 2400000] validation: success 0.90, return 890.5, final |w| 23.9 rad/s, TV 13.4/s, saturated 0.107
+  [ 2500000] validation: success 0.90, return 891.0, final |w| 22.9 rad/s, TV 13.0/s, saturated 0.106
+  [ 2600000] validation: success 0.90, return 891.3, final |w| 22.2 rad/s, TV 12.5/s, saturated 0.103
+  [ 2700000] validation: success 0.90, return 891.6, final |w| 21.8 rad/s, TV 12.4/s, saturated 0.104
+  [ 2800000] validation: success 0.90, return 891.6, final |w| 21.2 rad/s, TV 13.0/s, saturated 0.107
+  [ 2900000] validation: success 0.90, return 891.6, final |w| 20.8 rad/s, TV 13.0/s, saturated 0.106
+  [ 3000000] validation: success 0.90, return 891.7, final |w| 20.6 rad/s, TV 13.4/s, saturated 0.107
+  [ 3006464] validation: success 0.90, return 891.7, final |w| 20.6 rad/s, TV 13.4/s, saturated 0.107
+seed 30: 3006464 steps in 485 s
+  [  100000] validation: success 0.00, return 63.1, final |w| 23.6 rad/s, TV 2.3/s, saturated 0.031
+  [  200000] validation: success 0.69, return 769.4, final |w| 94.5 rad/s, TV 7.7/s, saturated 0.082
+  [  300000] validation: success 0.87, return 852.6, final |w| 56.9 rad/s, TV 9.6/s, saturated 0.072
+  [  400000] validation: success 0.90, return 888.6, final |w| 37.2 rad/s, TV 8.9/s, saturated 0.088
+  [  500000] validation: success 0.90, return 889.3, final |w| 33.3 rad/s, TV 9.9/s, saturated 0.091
+  [  600000] validation: success 0.90, return 890.1, final |w| 30.7 rad/s, TV 12.5/s, saturated 0.102
+  [  700000] validation: success 0.90, return 890.2, final |w| 29.4 rad/s, TV 12.2/s, saturated 0.104
+  [  800000] validation: success 0.90, return 889.2, final |w| 27.2 rad/s, TV 15.5/s, saturated 0.128
+  [  900000] validation: success 0.90, return 890.8, final |w| 26.3 rad/s, TV 12.5/s, saturated 0.103
+  [ 1000000] validation: success 0.90, return 891.0, final |w| 25.9 rad/s, TV 11.7/s, saturated 0.102
+  [ 1100000] validation: success 0.90, return 891.2, final |w| 25.2 rad/s, TV 13.0/s, saturated 0.102
+  [ 1200000] validation: success 0.90, return 890.9, final |w| 26.0 rad/s, TV 13.4/s, saturated 0.102
+  [ 1300000] validation: success 0.90, return 891.1, final |w| 23.8 rad/s, TV 11.9/s, saturated 0.102
+  [ 1400000] validation: success 0.90, return 890.8, final |w| 24.0 rad/s, TV 11.0/s, saturated 0.102
+  [ 1500000] validation: success 0.90, return 891.1, final |w| 25.2 rad/s, TV 10.7/s, saturated 0.103
+  [ 1600000] validation: success 0.90, return 890.7, final |w| 25.8 rad/s, TV 11.2/s, saturated 0.104
+  [ 1700000] validation: success 0.90, return 890.3, final |w| 27.2 rad/s, TV 10.8/s, saturated 0.102
+  [ 1800000] validation: success 0.90, return 890.2, final |w| 27.4 rad/s, TV 12.1/s, saturated 0.103
+  [ 1900000] validation: success 0.90, return 890.7, final |w| 26.8 rad/s, TV 12.8/s, saturated 0.103
+  [ 2000000] validation: success 0.90, return 890.9, final |w| 27.3 rad/s, TV 13.2/s, saturated 0.105
+  [ 2100000] validation: success 0.90, return 891.1, final |w| 25.7 rad/s, TV 13.2/s, saturated 0.105
+  [ 2200000] validation: success 0.90, return 891.3, final |w| 25.2 rad/s, TV 13.2/s, saturated 0.106
+  [ 2300000] validation: success 0.90, return 890.7, final |w| 25.8 rad/s, TV 13.9/s, saturated 0.109
+  [ 2400000] validation: success 0.90, return 890.9, final |w| 25.2 rad/s, TV 13.7/s, saturated 0.109
+  [ 2500000] validation: success 0.90, return 890.6, final |w| 25.5 rad/s, TV 14.0/s, saturated 0.109
+  [ 2600000] validation: success 0.90, return 891.3, final |w| 25.1 rad/s, TV 12.4/s, saturated 0.104
+  [ 2700000] validation: success 0.90, return 891.6, final |w| 25.2 rad/s, TV 11.6/s, saturated 0.104
+  [ 2800000] validation: success 0.90, return 891.2, final |w| 26.0 rad/s, TV 12.1/s, saturated 0.105
+  [ 2900000] validation: success 0.90, return 890.8, final |w| 26.4 rad/s, TV 12.5/s, saturated 0.106
+  [ 3000000] validation: success 0.90, return 890.8, final |w| 26.7 rad/s, TV 12.5/s, saturated 0.106
+  [ 3006464] validation: success 0.90, return 890.8, final |w| 26.7 rad/s, TV 12.5/s, saturated 0.106
+seed 31: 3006464 steps in 476 s
+  [  100000] validation: success 0.00, return 52.5, final |w| 19.3 rad/s, TV 2.3/s, saturated 0.005
+  [  200000] validation: success 0.90, return 882.5, final |w| 60.6 rad/s, TV 7.6/s, saturated 0.078
+  [  300000] validation: success 0.90, return 882.5, final |w| 56.1 rad/s, TV 10.1/s, saturated 0.083
+  [  400000] validation: success 0.90, return 887.2, final |w| 43.6 rad/s, TV 9.4/s, saturated 0.082
+  [  500000] validation: success 0.90, return 888.0, final |w| 38.0 rad/s, TV 10.2/s, saturated 0.075
+  [  600000] validation: success 0.90, return 890.4, final |w| 30.7 rad/s, TV 10.5/s, saturated 0.084
+  [  700000] validation: success 0.90, return 890.7, final |w| 29.4 rad/s, TV 11.9/s, saturated 0.099
+  [  800000] validation: success 0.90, return 890.4, final |w| 29.6 rad/s, TV 12.4/s, saturated 0.102
+  [  900000] validation: success 0.90, return 890.2, final |w| 28.3 rad/s, TV 13.6/s, saturated 0.104
+  [ 1000000] validation: success 0.90, return 890.1, final |w| 28.5 rad/s, TV 13.1/s, saturated 0.103
+  [ 1100000] validation: success 0.90, return 890.1, final |w| 27.9 rad/s, TV 13.9/s, saturated 0.105
+  [ 1200000] validation: success 0.90, return 890.1, final |w| 27.8 rad/s, TV 13.0/s, saturated 0.103
+  [ 1300000] validation: success 0.90, return 890.2, final |w| 26.2 rad/s, TV 13.2/s, saturated 0.104
+  [ 1400000] validation: success 0.90, return 890.5, final |w| 26.3 rad/s, TV 11.3/s, saturated 0.102
+  [ 1500000] validation: success 0.90, return 890.6, final |w| 26.6 rad/s, TV 12.2/s, saturated 0.102
+  [ 1600000] validation: success 0.90, return 891.0, final |w| 25.6 rad/s, TV 12.2/s, saturated 0.103
+  [ 1700000] validation: success 0.90, return 890.4, final |w| 26.1 rad/s, TV 13.9/s, saturated 0.107
+  [ 1800000] validation: success 0.90, return 890.2, final |w| 26.6 rad/s, TV 13.5/s, saturated 0.106
+  [ 1900000] validation: success 0.90, return 890.4, final |w| 26.0 rad/s, TV 13.8/s, saturated 0.107
+  [ 2000000] validation: success 0.90, return 889.6, final |w| 26.2 rad/s, TV 15.5/s, saturated 0.113
+  [ 2100000] validation: success 0.90, return 889.2, final |w| 26.9 rad/s, TV 15.2/s, saturated 0.111
+  [ 2200000] validation: success 0.90, return 889.7, final |w| 25.0 rad/s, TV 14.4/s, saturated 0.110
+  [ 2300000] validation: success 0.90, return 889.8, final |w| 25.6 rad/s, TV 14.8/s, saturated 0.111
+  [ 2400000] validation: success 0.90, return 890.5, final |w| 25.2 rad/s, TV 13.0/s, saturated 0.104
+  [ 2500000] validation: success 0.90, return 890.7, final |w| 24.3 rad/s, TV 13.6/s, saturated 0.104
+  [ 2600000] validation: success 0.90, return 890.5, final |w| 24.7 rad/s, TV 13.6/s, saturated 0.103
+  [ 2700000] validation: success 0.90, return 890.9, final |w| 24.4 rad/s, TV 14.3/s, saturated 0.104
+  [ 2800000] validation: success 0.90, return 890.9, final |w| 24.2 rad/s, TV 14.8/s, saturated 0.105
+  [ 2900000] validation: success 0.90, return 891.0, final |w| 24.3 rad/s, TV 14.9/s, saturated 0.105
+  [ 3000000] validation: success 0.90, return 890.9, final |w| 24.5 rad/s, TV 14.8/s, saturated 0.105
+  [ 3006464] validation: success 0.90, return 890.9, final |w| 24.5 rad/s, TV 14.8/s, saturated 0.105
+seed 32: 3006464 steps in 474 s
+  [  100000] validation: success 0.00, return 107.2, final |w| 34.9 rad/s, TV 3.0/s, saturated 0.017
+  [  200000] validation: success 0.85, return 857.4, final |w| 89.1 rad/s, TV 9.1/s, saturated 0.086
+  [  300000] validation: success 0.90, return 887.7, final |w| 40.6 rad/s, TV 10.4/s, saturated 0.135
+  [  400000] validation: success 0.89, return 874.7, final |w| 48.3 rad/s, TV 12.6/s, saturated 0.101
+  [  500000] validation: success 0.90, return 889.0, final |w| 35.8 rad/s, TV 12.4/s, saturated 0.114
+  [  600000] validation: success 0.90, return 888.3, final |w| 34.3 rad/s, TV 17.5/s, saturated 0.159
+  [  700000] validation: success 0.90, return 889.4, final |w| 31.2 rad/s, TV 15.9/s, saturated 0.158
+  [  800000] validation: success 0.90, return 888.0, final |w| 31.0 rad/s, TV 19.7/s, saturated 0.189
+  [  900000] validation: success 0.90, return 889.8, final |w| 28.1 rad/s, TV 16.8/s, saturated 0.159
+  [ 1000000] validation: success 0.90, return 890.5, final |w| 28.4 rad/s, TV 13.6/s, saturated 0.120
+  [ 1100000] validation: success 0.90, return 890.9, final |w| 27.7 rad/s, TV 14.1/s, saturated 0.118
+  [ 1200000] validation: success 0.90, return 890.3, final |w| 28.3 rad/s, TV 14.7/s, saturated 0.122
+  [ 1300000] validation: success 0.90, return 889.4, final |w| 30.4 rad/s, TV 15.8/s, saturated 0.130
+  [ 1400000] validation: success 0.90, return 890.1, final |w| 27.8 rad/s, TV 15.0/s, saturated 0.125
+  [ 1500000] validation: success 0.90, return 890.0, final |w| 30.0 rad/s, TV 13.7/s, saturated 0.110
+  [ 1600000] validation: success 0.90, return 890.5, final |w| 28.1 rad/s, TV 14.3/s, saturated 0.107
+  [ 1700000] validation: success 0.90, return 890.3, final |w| 28.5 rad/s, TV 14.9/s, saturated 0.112
+  [ 1800000] validation: success 0.90, return 890.1, final |w| 28.0 rad/s, TV 15.1/s, saturated 0.120
+  [ 1900000] validation: success 0.90, return 890.8, final |w| 26.9 rad/s, TV 13.5/s, saturated 0.109
+  [ 2000000] validation: success 0.90, return 891.1, final |w| 26.7 rad/s, TV 13.2/s, saturated 0.112
+  [ 2100000] validation: success 0.90, return 890.6, final |w| 27.4 rad/s, TV 14.1/s, saturated 0.115
+  [ 2200000] validation: success 0.90, return 890.0, final |w| 28.7 rad/s, TV 14.9/s, saturated 0.117
+  [ 2300000] validation: success 0.90, return 890.1, final |w| 26.6 rad/s, TV 17.0/s, saturated 0.131
+  [ 2400000] validation: success 0.90, return 891.3, final |w| 25.8 rad/s, TV 13.4/s, saturated 0.105
+  [ 2500000] validation: success 0.90, return 891.1, final |w| 25.9 rad/s, TV 14.0/s, saturated 0.106
+  [ 2600000] validation: success 0.90, return 891.3, final |w| 25.5 rad/s, TV 14.5/s, saturated 0.108
+  [ 2700000] validation: success 0.90, return 891.3, final |w| 25.6 rad/s, TV 14.3/s, saturated 0.106
+  [ 2800000] validation: success 0.90, return 891.1, final |w| 25.9 rad/s, TV 14.3/s, saturated 0.105
+  [ 2900000] validation: success 0.90, return 891.4, final |w| 25.1 rad/s, TV 13.9/s, saturated 0.105
+  [ 3000000] validation: success 0.90, return 891.4, final |w| 25.2 rad/s, TV 13.8/s, saturated 0.106
+  [ 3006464] validation: success 0.90, return 891.4, final |w| 25.2 rad/s, TV 13.8/s, saturated 0.106
+seed 33: 3006464 steps in 469 s
+  [  100000] validation: success 0.00, return 52.4, final |w| 20.8 rad/s, TV 2.7/s, saturated 0.021
+  [  200000] validation: success 0.78, return 834.9, final |w| 89.7 rad/s, TV 8.8/s, saturated 0.104
+  [  300000] validation: success 0.90, return 884.8, final |w| 52.7 rad/s, TV 10.9/s, saturated 0.102
+  [  400000] validation: success 0.90, return 885.9, final |w| 47.5 rad/s, TV 12.0/s, saturated 0.102
+  [  500000] validation: success 0.90, return 887.4, final |w| 38.7 rad/s, TV 13.7/s, saturated 0.102
+  [  600000] validation: success 0.90, return 888.0, final |w| 35.8 rad/s, TV 13.8/s, saturated 0.104
+  [  700000] validation: success 0.90, return 889.4, final |w| 31.7 rad/s, TV 14.0/s, saturated 0.104
+  [  800000] validation: success 0.90, return 888.9, final |w| 32.1 rad/s, TV 16.7/s, saturated 0.116
+  [  900000] validation: success 0.90, return 890.0, final |w| 30.5 rad/s, TV 15.5/s, saturated 0.115
+  [ 1000000] validation: success 0.90, return 890.9, final |w| 27.1 rad/s, TV 13.7/s, saturated 0.113
+  [ 1100000] validation: success 0.90, return 890.9, final |w| 27.4 rad/s, TV 14.0/s, saturated 0.110
+  [ 1200000] validation: success 0.90, return 890.9, final |w| 26.0 rad/s, TV 15.7/s, saturated 0.122
+  [ 1300000] validation: success 0.90, return 890.8, final |w| 26.5 rad/s, TV 16.0/s, saturated 0.127
+  [ 1400000] validation: success 0.90, return 890.6, final |w| 24.3 rad/s, TV 18.8/s, saturated 0.152
+  [ 1500000] validation: success 0.90, return 891.2, final |w| 24.6 rad/s, TV 16.5/s, saturated 0.124
+  [ 1600000] validation: success 0.90, return 891.1, final |w| 25.4 rad/s, TV 16.3/s, saturated 0.124
+  [ 1700000] validation: success 0.90, return 889.7, final |w| 26.8 rad/s, TV 18.7/s, saturated 0.146
+  [ 1800000] validation: success 0.90, return 890.4, final |w| 25.5 rad/s, TV 16.8/s, saturated 0.131
+  [ 1900000] validation: success 0.90, return 890.8, final |w| 25.3 rad/s, TV 15.5/s, saturated 0.123
+  [ 2000000] validation: success 0.90, return 891.5, final |w| 23.4 rad/s, TV 13.8/s, saturated 0.114
+  [ 2100000] validation: success 0.90, return 891.6, final |w| 23.9 rad/s, TV 13.3/s, saturated 0.108
+  [ 2200000] validation: success 0.90, return 891.5, final |w| 23.3 rad/s, TV 14.7/s, saturated 0.114
+  [ 2300000] validation: success 0.90, return 891.0, final |w| 23.4 rad/s, TV 16.2/s, saturated 0.123
+  [ 2400000] validation: success 0.90, return 891.4, final |w| 22.9 rad/s, TV 14.6/s, saturated 0.115
+  [ 2500000] validation: success 0.90, return 891.5, final |w| 23.3 rad/s, TV 13.7/s, saturated 0.110
+  [ 2600000] validation: success 0.90, return 892.1, final |w| 22.9 rad/s, TV 12.1/s, saturated 0.105
+  [ 2700000] validation: success 0.90, return 892.0, final |w| 22.7 rad/s, TV 12.9/s, saturated 0.105
+  [ 2800000] validation: success 0.90, return 891.7, final |w| 22.9 rad/s, TV 14.1/s, saturated 0.109
+  [ 2900000] validation: success 0.90, return 891.6, final |w| 22.9 rad/s, TV 14.3/s, saturated 0.110
+  [ 3000000] validation: success 0.90, return 891.7, final |w| 22.7 rad/s, TV 14.1/s, saturated 0.109
+  [ 3006464] validation: success 0.90, return 891.7, final |w| 22.7 rad/s, TV 14.1/s, saturated 0.109
+seed 34: 3006464 steps in 481 s
+SIMULATION ONLY - illustrative prototype parameters; bench-measured IMU timing only (not bicycle data)
+{
+ "30": {
+  "selected": "step_1200000",
+  "fallback": false,
+  "status": "passed all gates",
+  "best_worst_delay_success": 0.88,
+  "n_candidates": 31,
+  "n_step1": 29,
+  "n_passing": 23,
+  "selected_sha256": "0122ffc0c2cc8fd893a51b2e6f16e6d53f2ed741e96d5f56ae78da292dcf9fdb"
+ },
+ "31": {
+  "selected": "step_2000000",
+  "fallback": false,
+  "status": "passed all gates",
+  "best_worst_delay_success": 0.88,
+  "n_candidates": 31,
+  "n_step1": 28,
+  "n_passing": 25,
+  "selected_sha256": "26f4a1f2a82e9dc3a15086079a5e4832951188a284523c9abc754abf8f972511"
+ },
+ "32": {
+  "selected": "step_700000",
+  "fallback": false,
+  "status": "passed all gates",
+  "best_worst_delay_success": 0.88,
+  "n_candidates": 31,
+  "n_step1": 29,
+  "n_passing": 24,
+  "selected_sha256": "0d7ca698eb3b3a1bf6c10f3da094d8b2c898f26db6bac9d5a0f7358318a0f987"
+ },
+ "33": {
+  "selected": "step_3000000",
+  "fallback": false,
+  "status": "passed all gates",
+  "best_worst_delay_success": 0.88,
+  "n_candidates": 31,
+  "n_step1": 27,
+  "n_passing": 21,
+  "selected_sha256": "fa5ee978d217988cf397867f523a39b61a7dca85aad5e7273c86bd0655d3c9fc"
+ },
+ "34": {
+  "selected": "step_2000000",
+  "fallback": false,
+  "status": "passed all gates",
+  "best_worst_delay_success": 0.88,
+  "n_candidates": 31,
+  "n_step1": 29,
+  "n_passing": 20,
+  "selected_sha256": "84d658683c230257dd79758cd10013a8fbda5aafd4c553f771c47ad323bb4f0f"
+ }
+}
+SIMULATION ONLY - illustrative prototype parameters; bench-measured IMU timing only (not bicycle data)
+24000 episodes in 515 s; determinism mismatches 0 of 24
+decision: not_adopted - G0 or any of R1-R5 fails: v2.2 is not adopted; v2 seed 2 stays the released baseline
+exit 0
