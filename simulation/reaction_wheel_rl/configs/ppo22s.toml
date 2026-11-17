@@ -1,0 +1,71 @@
+# PPO v2.2-S: re-selection among the 155 existing v2.2 checkpoints (NO training). SIMULATION ONLY. Version s1.
+#
+# Why (diagnosis of v2.2, read-only): the frozen #79 selection rule sets its limits relative to tuned LQR. Under the
+# measured sensor timing LQR itself oscillates (1.70 strong reversals/s at delay 3), so the limits stopped binding
+# (2.55/s instead of 0.50/s; 31.5 J instead of 19.1 J). Ranking by return then favoured aggressive checkpoints. Every
+# seed had eligible checkpoints with much lower delay-3 oscillation. Nominal chatter was invisible because selection
+# never ran fresh samples.
+#
+# This experiment changes ONLY the selection rule: limits anchored to the frozen v2 policies on the same episodes,
+# both fresh samples (N) and the sensor-timing distribution (T), the bias check, and ranking by delay-3 oscillation.
+# Evaluation and acceptance are the UNCHANGED v2.2 gate (configs/ppo22_main.toml [gate]) on new episodes.
+# Frozen by `scripts/ppo22s.py --freeze` before any episode of this experiment. Selection and evaluation run once
+# each; nothing is changed after results. If v2.2-S is not adopted, retraining stops until the end-to-end delay (#87)
+# is measured, and these checkpoints are not tried again.
+#
+# MEASURED (bench): the sensor timing (t1). NOT MEASURED: actuator delay 1-3 steps, plant, noise, bias (illustrative).
+
+[meta]
+version = "s1"
+simulation_only = true
+frozen = "2026-11-17"
+candidate = "PPO v2.2-S (re-selected v2.2 checkpoints)"
+reference_model = "v2_s2"
+
+[candidates]
+run = "runs/ppo/v22_main"            # seeds 30-34: checkpoints/step_100000..3000000 + final.zip = 31 per seed
+seeds = [30, 31, 32, 33, 34]
+per_seed = 31
+
+[selection]
+seed_base = 15_300_000               # N and T, delays 1-3: episode i = 15,300,000 + i (same at every condition/delay)
+episodes = 100
+delays = [1, 2, 3]
+conditions = ["N", "T"]
+bias_seed_base = 15_310_000          # M, delay 1, +-2 deg: episode i = 15,310,000 + i (same for both signs)
+bias_episodes = 50
+bias_deg = [2.0, -2.0]
+# Anchors: the median over the 5 frozen v2 policies on THE SAME selection episodes ("v2med").
+# Step 1 (balancing): worst success over N and T at delays 1-3 >= best such value among the seed's candidates - 0.02.
+step1_margin = 0.02
+# Step 2 (all must hold for the candidate; aligned with the development gate):
+#   S-A3: under T at delays 2 and 3: strong reversals <= max(1.5 x own N value, 0.5) and worst 1 s saturation
+#         <= max(1.5 x own N value, 0.05)
+#   S-R1b: T delay-3 strong reversals < v2med
+#   S-R2: T success at every delay >= v2med - R2_margin
+#   S-R3: N success at every delay >= v2med - R3_margin; N delays 2-3: strong reversals <= v2med + R3_reversal_margin,
+#         worst 1 s saturation <= v2med + R3_saturation_margin
+#   S-R4: N delay 1: copper energy <= R4_energy_ratio x v2med; final wheel speed <= R4_wheel_ratio x v2med
+#   S-R5: bias +-2 deg (each sign): success >= v2med - R5_margin; final wheel speed <= R5_wheel_ratio x v2med
+#   (the margins and ratios are those of the gate, read from configs/ppo22_main.toml)
+# Step 3 (ranking among step-2 passes): lowest T delay-3 strong reversals; then higher step-1 worst success; then
+#   lower N delay-1 copper energy; then the earlier checkpoint.
+# No fallback: a seed without a passing candidate is REJECTED and reported (it then counts against G0).
+ranking = ["T_d3_strong_reversals (low)", "worst_success (high)", "N_d1_energy (low)", "checkpoint (early)"]
+
+[development]
+# Run ONCE after selection, on new episodes. Same structure as the v2.2 development evaluation: N, M, Mplus at
+# delays 1-3 (200 episodes) and M delay 1 at +-2 deg bias (100 episodes). Controllers on identical episodes:
+# the re-selected checkpoints (named v22_s<seed> for the gate), the 5 frozen v2 policies, the 5 original v2.2
+# selections (orig22_s<seed>, reported only), tuned LQR and LQG.
+seed_base = 15_400_000
+episodes = 200
+delays = [1, 2, 3]
+bias_seed_base = 15_410_000
+bias_episodes = 100
+bias_deg = [2.0, -2.0]
+determinism_jobs = 24
+
+[decision]
+candidate = "G0 and R1-R5 hold: v2.2-S is a development candidate; held-out test and adoption need separate approval"
+not_adopted = "G0 or any of R1-R5 fails: not adopted; retraining stops until #87 (end-to-end delay) is measured"

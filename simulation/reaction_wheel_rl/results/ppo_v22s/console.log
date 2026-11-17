@@ -1,0 +1,37 @@
+SIMULATION ONLY - illustrative prototype parameters; bench-measured IMU timing only (not bicycle data)
+112000 selection episodes in 2182 s
+{
+ "30": {
+  "selected": null,
+  "rejected": true,
+  "n_step1": 20,
+  "n_passing": 0
+ },
+ "31": {
+  "selected": null,
+  "rejected": true,
+  "n_step1": 17,
+  "n_passing": 0
+ },
+ "32": {
+  "selected": null,
+  "rejected": true,
+  "n_step1": 10,
+  "n_passing": 0
+ },
+ "33": {
+  "selected": null,
+  "rejected": true,
+  "n_step1": 19,
+  "n_passing": 0
+ },
+ "34": {
+  "selected": null,
+  "rejected": true,
+  "n_step1": 14,
+  "n_passing": 0
+ }
+}
+SIMULATION ONLY - illustrative prototype parameters; bench-measured IMU timing only (not bicycle data)
+decision: not_adopted - G0 or any of R1-R5 fails: not adopted; retraining stops until #87 (end-to-end delay) is measured
+exit 0

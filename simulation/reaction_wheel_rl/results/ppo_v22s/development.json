@@ -1,0 +1,12 @@
+{
+ "label": "SIMULATION ONLY - illustrative prototype parameters; bench-measured IMU timing only (not bicycle data)",
+ "episodes": 0,
+ "gate": {
+  "G0": {
+   "pass": false,
+   "selected_without_fallback": 0
+  },
+  "decision": "not_adopted",
+  "decision_text": "G0 or any of R1-R5 fails: not adopted; retraining stops until #87 (end-to-end delay) is measured"
+ }
+}
