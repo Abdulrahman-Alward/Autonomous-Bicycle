@@ -1,0 +1,55 @@
+# Hardware-integration preparation settings (Sprint 3: #64, #65, #66, #89-#92). Version v0.
+#
+# PROPOSED values for software checks. They are NOT approved hardware limits: every value marked
+# "requires #89 approval" must be confirmed by the team in the safety review before any powered test.
+# Nothing in this file enables a motor. This file is not part of the frozen #80 evaluation.
+
+[meta]
+version = "v0"
+status = "proposed"
+
+[imu]                              # #81, #82 (acceptance numbers from the issue text)
+nominal_rate_hz = 100.0
+rate_tolerance = 0.05              # mean rate within +-5 % of nominal
+min_duration_s = 60.0
+gap_factor = 1.5                   # a sample interval > 1.5 nominal periods is a gap
+stale_periods = 2                  # sample older than 2 control periods = stale (safety plan, section 3)
+tilt_tolerance_deg = 1.0           # #82 / #64: mean of >= 10 readings within 1 deg of the reference
+min_readings_per_position = 10
+positions_deg = [0.0, 5.0, -5.0]
+position_window_deg = 1.5          # readings within this distance of a reference count for that position
+rate_scale_tolerance = 0.10        # integrated lean rate / change in tilt within 10 % of 1
+moving_rate_threshold_deg_s = 2.0  # sweep samples faster than this are used for the rate check
+spike_jump_deg = 10.0             # one sample this far from BOTH (agreeing) neighbours = corrupted read
+spike_jump_deg_s = 200.0          # the same for lean rate and raw gyro channels
+bench_angle_limit_deg = 360.0     # bench files: an Euler angle beyond this cannot be a real reading
+bench_rate_limit_dps = 2000.0     # bench files: largest BNO055 gyro range, +-2000 deg/s (confirm with Yousef)
+bit_error_tol = 1.0               # bench files: neighbours agree within 1 deg or deg/s for the bit-pattern test
+bit_error_max_run = 5             # bench files: windows of up to 5 readings between two agreeing ones
+
+[bno055_validator]                 # PROPOSED causal input checks for the BNO055 adapter (hwprep/bno055.py) - need #89 review
+pitch_limit_deg = 180.0            # BNO055 Euler pitch range; beyond it the reading cannot be real
+gyro_limit_dps = 2000.0            # largest BNO055 gyro range (confirm with Yousef's sensor settings)
+lean_limit_deg = 90.0              # plausibility only; the safety lean limit (15 deg, safety plan) is a separate rule
+max_lean_rate_deg_s = 200.0        # a lean change faster than this since the last accepted sample is rejected
+                                   # (PPO v2 seed 2 in its training conditions: at most 105 deg/s in 40 episodes)
+lean_step_margin_deg = 1.0         # ... plus this margin (sensor resolution and noise)
+max_gyro_accel_dps_s = 10000.0     # a gyro change faster than this since the last accepted sample is rejected
+gyro_step_margin_dps = 20.0        # ... plus this margin
+acquire_samples = 3                # without a recent reference: accept after 3 agreeing samples in a row
+
+[command]                          # #83, #84 (motor disabled)
+limit = 0.3                        # PROPOSED duty clamp for the first powered tests - requires #89 approval
+rate_limit_per_step = 0.1          # PROPOSED max change of the sent duty per control step - requires #89 approval
+test_angles_deg = [-5.0, -2.0, -1.0, 0.0, 1.0, 2.0, 5.0]
+latch_on_invalid_input = true      # NaN / invalid / stale input -> command 0 and latch until an explicit reset
+
+[balance]                          # #67, #90-#92 (target from #67 / #73 / #92)
+band_deg = 5.0                     # within +-5 deg
+target_continuous_s = 5.0          # for at least 5 continuous seconds
+max_gap_periods = 2                # a logging gap longer than this breaks the continuous interval
+saturation_level = 0.95            # |sent duty| >= 0.95 x the active limit counts as saturated
+min_trials_per_controller = 5      # #90, #91
+
+[seeds]                            # synthetic simulation episodes of hwprep (never a held-out #80 seed)
+synthetic_base = 6_600_000

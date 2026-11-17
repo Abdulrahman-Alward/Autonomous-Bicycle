@@ -1,0 +1,18 @@
+{
+ "contract": "motor_run",
+ "contract_version": "v0",
+ "synthetic": false,
+ "source": "",
+ "date": "",
+ "clock": "",
+ "run_id": "",
+ "test_type": "",
+ "body_clamped": null,
+ "supply_V": "",
+ "driver": "",
+ "motor": "",
+ "driver_zero_duty": "",
+ "sample_rate_hz": "",
+ "positive_direction": "",
+ "notes": ""
+}

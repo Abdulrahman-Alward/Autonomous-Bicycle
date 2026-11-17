@@ -1,0 +1,139 @@
+# Measured prototype parameters (#85, #86, #88) - ENTRY TEMPLATE. Version v0.
+#
+# EVERY VALUE IS EMPTY ON PURPOSE. Copy this file (for example to results/hwprep/measured_params.toml), fill in only
+# values that were actually measured, read from a datasheet or taken from CAD, and leave everything else empty.
+# Empty entries keep the illustrative value and are reported as "illustrative" by the calibration pipeline.
+# Units are fixed (the rwp units); convert before entering. Do not enter estimates here: parameters that are
+# estimated from motor runs are produced by `scripts/hwprep.py calibrate` and labelled as estimated.
+#
+#   value       number in the unit shown, or "" when not available
+#   status      "measured", "datasheet" or "CAD"
+#   method      how it was obtained (scale, balance point, pendulum period, spin-down, datasheet page, ...)
+#   source      who / which issue / file, and the date
+#   uncertainty +- in the same unit, or "" if unknown
+
+[meta]
+name = "measured_v0"
+template = true            # set to false in a filled-in copy
+entered_by = ""
+date = ""
+
+[params.m]
+value = ""
+unit = "kg"
+status = ""
+method = "scale"
+source = ""
+uncertainty = ""
+
+[params.h]
+value = ""
+unit = "m"
+status = ""
+method = "balance point (pivot to centre of mass)"
+source = ""
+uncertainty = ""
+
+[params.y_c]
+value = ""
+unit = "m"
+status = ""
+method = "tilt test (centre-of-mass offset from the upright line)"
+source = ""
+uncertainty = ""
+
+[params.J_pivot]
+value = ""
+unit = "kg m^2"
+status = ""
+method = "small-oscillation period, hanging below the pivot"
+source = ""
+uncertainty = ""
+
+[params.I_w]
+value = ""
+unit = "kg m^2"
+status = ""
+method = "flywheel CAD (#30/#44) or spin-down with known torque"
+source = ""
+uncertainty = ""
+
+[params.I_m]
+value = ""
+unit = "kg m^2"
+status = ""
+method = "motor datasheet"
+source = ""
+uncertainty = ""
+
+[params.N]
+value = ""
+unit = "-"
+status = ""
+method = "drive arrangement (1 = direct drive)"
+source = ""
+uncertainty = ""
+
+[params.V_s]
+value = ""
+unit = "V"
+status = ""
+method = "supply voltage under load"
+source = ""
+uncertainty = ""
+
+[params.K_t]
+value = ""
+unit = "N m/A"
+status = ""
+method = "datasheet, then locked-rotor and no-load tests"
+source = ""
+uncertainty = ""
+
+[params.R]
+value = ""
+unit = "ohm"
+status = ""
+method = "datasheet or locked-rotor test"
+source = ""
+uncertainty = ""
+
+[params.I_max]
+value = ""
+unit = "A"
+status = ""
+method = "driver current limit (datasheet or bench test)"
+source = ""
+uncertainty = ""
+
+[params.b_w]
+value = ""
+unit = "N m s/rad"
+status = ""
+method = "wheel spin-down with the body clamped"
+source = ""
+uncertainty = ""
+
+[params.tau_c]
+value = ""
+unit = "N m"
+status = ""
+method = "wheel spin-down with the body clamped"
+source = ""
+uncertainty = ""
+
+[params.b_p]
+value = ""
+unit = "N m s/rad"
+status = ""
+method = "free-swing decay with the wheel locked"
+source = ""
+uncertainty = ""
+
+[params.theta_max]
+value = ""
+unit = "deg"
+status = ""
+method = "bumper or tether design (#37)"
+source = ""
+uncertainty = ""

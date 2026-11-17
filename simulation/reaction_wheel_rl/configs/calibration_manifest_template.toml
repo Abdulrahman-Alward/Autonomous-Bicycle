@@ -1,0 +1,22 @@
+# Calibration manifest (#65 / #88) - TEMPLATE. Copy it next to the data, for example to
+# results/hwprep/calibration_v1/manifest.toml, and fill it in. Paths are relative to the manifest.
+#
+#   .venv/bin/python scripts/hwprep.py check-65 results/hwprep/calibration_v1/manifest.toml
+#   .venv/bin/python scripts/hwprep.py calibrate results/hwprep/calibration_v1/manifest.toml --out results/hwprep/calibration_v1/out
+#
+# The pipeline never writes into rwp/params/ and never changes the PPO v2 configurations.
+
+[calibration]
+name = "prototype_v1"
+
+# Bench motor runs from #86 (motor_run contract), at least 10, both directions, 100 Hz or faster.
+motor_runs = ["motor_runs/*.csv"]
+
+# Filled-in copy of configs/measured_params_template.toml (#85). Only measured, datasheet or CAD values.
+measured_params = "measured_params.toml"
+
+# Timing trials from #87 (timing_trials contract), at least 20, with t_response for the motor response time.
+timing_trials = "timing/timing_trials.csv"
+
+# Set to true only after the team has reviewed the real input files. Real data is refused until then.
+approved = false
