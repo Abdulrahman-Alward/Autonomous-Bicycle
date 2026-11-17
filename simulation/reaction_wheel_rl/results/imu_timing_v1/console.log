@@ -1,0 +1,4 @@
+SIMULATION ONLY - illustrative prototype parameters; bench-measured IMU timing only (not bicycle data)
+12600 episodes in 239 s; determinism mismatches 0 of 24
+decision: retrain - A1, A3 or A4 fails: retraining with the timing model (v2.2) is justified; own protocol and freeze first
+exit 0

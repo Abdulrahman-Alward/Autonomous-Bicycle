@@ -1,0 +1,79 @@
+# IMU sample-timing tolerance of the frozen PPO v2 policies (offline, SIMULATION ONLY). Version t1.
+#
+# Question: does the BNO055 UART sample timing measured on the bench (Test U4) - asynchronous sensor clock, sample
+# age up to one sensor period, identical repeated samples, slower deliveries after busy replies, 1/16 quantisation -
+# degrade the frozen PPO v2 controllers enough to justify retraining with a sensor-timing model?
+#
+# Written and frozen (scripts/imu_timing_v1.py --freeze) BEFORE any episode of this experiment was simulated.
+# Nothing below is changed after results are seen. The frozen models, the #79/#80 evidence, the held-out seed
+# ranges of #80 (4,000,000-4,420,000) and of v2.1 (13,000,000-13,100,000) are never used.
+#
+# The bench recordings are used ONLY for sensor timing properties. They are not bicycle dynamics data: the plant,
+# noise, bias, delays and disturbances stay the illustrative v2 training conditions.
+
+[meta]
+version = "t1"
+simulation_only = true
+frozen = "2026-11-17"
+subject = "v2_s2"                       # the frozen PPO v2 seed 2 (Release ppo-v2-synthetic-seed2)
+
+[measured]
+# Provenance: pi_tools/test_results/test_U4/ in the feature/hardware-prep worktree (CSV sha256 3ba17ee8...),
+# analysed 2026-11-17. One sensor, one Pi, bench only, 12 min.
+sensor_rate_hz = 99.26                  # busy-burst period 1.35 s (minute medians 99.24-99.27); U3 99.28, Test U 99.32
+repeat_share_moving = 0.0081            # 52 of 6,457 tilt samples with |gyro| > 2 dps (51 of them right after a burst)
+read_ms_median = 2.18
+read_ms_max = 7.94                      # largest read (first attempt) in 72,000 samples; retried reads at most 6.28 ms
+euler_gyro_lag_samples = 0              # windowed fit of pitch change vs integrated gyro: best at 0 samples
+quantisation_lsb_per_unit = 16
+
+[model]
+# Datasheet: fusion output 100 Hz with the internal oscillator tolerance +-1 % (rev 1.8). The measured unit
+# (99.26 Hz) lies inside; the range covers other units and temperature.
+odr_hz = [99.0, 101.0]
+# M+ adds the worst observed read extension beyond the median read (7.94 - 2.18 ms) to EVERY sample, as a bound.
+# The median read itself is taken to be part of the actuator delay d (an assumption until #87 measures it).
+extra_latency_s_bound = 0.00576
+
+[conditions]
+N = { enabled = false }                                                                   # v2 training conditions
+M = { enabled = true, odr_hz = [99.0, 101.0], extra_latency_s = 0.0, quantise = true }    # measured timing
+Mplus = { enabled = true, odr_hz = [99.0, 101.0], extra_latency_s = 0.00576, quantise = true }  # conservative bound
+
+[evaluation]
+train_config = "train_ppo_v2.toml"      # v2 training distribution: parameters, noise, bias, lag drawn, pushes
+seed_base = 15_000_000                  # never used before (checked); episode i uses 15,000,000 + i
+episodes = 200                          # the same episodes for every condition, delay and controller (paired)
+delays = [1, 2, 3]                      # forced actuator delay in control steps, as in #79/#80 and v2.1
+horizon_s = 10.0
+smoke_seed_base = 15_900_000            # code checks only; never part of the result
+determinism_jobs = 24
+controllers = ["v2_s0", "v2_s1", "v2_s2", "v2_s3", "v2_s4", "lqr_tuned", "lqg"]
+
+[models]
+# runs/ppo/v2_main/seed_*/selected.zip in the original checkout (read only). The run refuses on any other hash.
+v2_s0 = "f1921f81d5c5eae8fe41d005918c343a7a6919ae1a6fddeb62d2de6488c9005c"
+v2_s1 = "f72f0724a187f7b93eefddd6e44eb8e0c42dffd316b218b1158bfd8c18b279cc"
+v2_s2 = "318b65e492324f3395c2fabade0ee9a6cc7a90f071ec163be2c29efe4b891e23"   # = the released handoff checkpoint
+v2_s3 = "fba7842ff6ce3183bfa9ccf6e03e47c02618c1f8244a0c2e4e51d1725fb1d331"
+v2_s4 = "c9c3dd33409f0c63192f375ef628e7310f168673dd57a331d8781129d9f12691"
+
+[criteria]
+# Point estimates on the paired development episodes; success = no bumper contact in 10 s. Means over episodes.
+A1_margin = 0.02          # subject: success(M) >= success(N) - 0.02 at EVERY delay
+A2_margin = 0.05          # subject: success(Mplus) >= success(N) - 0.05 at EVERY delay
+A3_ratio = 1.5            # subject under M, delays 2 and 3: metric <= max(1.5 x the same metric under N, floor)
+A3_checks = [
+  { metric = "strong_reversals_per_s", floor = 0.5 },
+  { metric = "max_window_saturated_frac", floor = 0.05 },
+]
+A3_delays = [2, 3]
+A4_min_seeds = 4          # at least 4 of the 5 v2 seeds meet A1 (family consistency)
+# B (supporting, reported, not part of the decision): under M the subject keeps a positive success difference
+# against tuned LQR at delay 3, as it has under N.
+
+[decision]
+# Stated before any result:
+tolerant = "A1, A2, A3 and A4 hold: the measured IMU timing does not justify retraining; no training is run"
+retrain = "A1, A3 or A4 fails: retraining with the timing model (v2.2) is justified; own protocol and freeze first"
+bound_only = "only A2 fails: no retraining on this evidence; the bound depends on the end-to-end delay (#87): a risk"
