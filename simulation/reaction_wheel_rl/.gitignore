@@ -3,3 +3,5 @@ __pycache__/
 .pytest_cache/
 results/
 runs/
+.DS_Store
+pi_tools/test_results/**/*.csv

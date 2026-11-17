@@ -1,0 +1,733 @@
+{
+ "script": "bno055_diag_logger.py",
+ "label": "A",
+ "bus": 1,
+ "address": "0x28",
+ "started": "20261116_081636",
+ "startup_check": {
+  "attempts": [
+   {
+    "attempt": 1,
+    "result": {
+     "chip_id": "ok",
+     "page_id": "inconsistent",
+     "opr_mode": "inconsistent",
+     "unit_sel": "ok"
+    },
+    "ok": false,
+    "reads": [
+     {
+      "attempt": 1,
+      "round": 1,
+      "register": "chip_id",
+      "t_s": 0.0,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 1,
+      "register": "page_id",
+      "t_s": 0.0011,
+      "value": "0x80",
+      "expected": "0x00",
+      "error": "",
+      "hint": "differs from the expected value only in bit 7"
+     },
+     {
+      "attempt": 1,
+      "round": 1,
+      "register": "opr_mode",
+      "t_s": 0.0018,
+      "value": "0x80",
+      "expected": "0x08",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 1,
+      "register": "unit_sel",
+      "t_s": 0.0035,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 2,
+      "register": "chip_id",
+      "t_s": 0.0543,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 2,
+      "register": "page_id",
+      "t_s": 0.0554,
+      "value": "0x80",
+      "expected": "0x00",
+      "error": "",
+      "hint": "differs from the expected value only in bit 7"
+     },
+     {
+      "attempt": 1,
+      "round": 2,
+      "register": "opr_mode",
+      "t_s": 0.0564,
+      "value": "0x80",
+      "expected": "0x08",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 2,
+      "register": "unit_sel",
+      "t_s": 0.0574,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 3,
+      "register": "chip_id",
+      "t_s": 0.1084,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 3,
+      "register": "page_id",
+      "t_s": 0.1095,
+      "value": "0x00",
+      "expected": "0x00",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 3,
+      "register": "opr_mode",
+      "t_s": 0.1105,
+      "value": "0x00",
+      "expected": "0x08",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 3,
+      "register": "unit_sel",
+      "t_s": 0.1115,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 4,
+      "register": "chip_id",
+      "t_s": 0.1625,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 4,
+      "register": "page_id",
+      "t_s": 0.1635,
+      "value": "0x80",
+      "expected": "0x00",
+      "error": "",
+      "hint": "differs from the expected value only in bit 7"
+     },
+     {
+      "attempt": 1,
+      "round": 4,
+      "register": "opr_mode",
+      "t_s": 0.1645,
+      "value": "0x80",
+      "expected": "0x08",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 4,
+      "register": "unit_sel",
+      "t_s": 0.1655,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 5,
+      "register": "chip_id",
+      "t_s": 0.2165,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 5,
+      "register": "page_id",
+      "t_s": 0.2177,
+      "value": "0x80",
+      "expected": "0x00",
+      "error": "",
+      "hint": "differs from the expected value only in bit 7"
+     },
+     {
+      "attempt": 1,
+      "round": 5,
+      "register": "opr_mode",
+      "t_s": 0.2187,
+      "value": "0x80",
+      "expected": "0x08",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 5,
+      "register": "unit_sel",
+      "t_s": 0.2196,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     }
+    ],
+    "action": ""
+   },
+   {
+    "attempt": 2,
+    "result": {
+     "chip_id": "ok",
+     "page_id": "persistent 0x80",
+     "opr_mode": "inconsistent",
+     "unit_sel": "ok"
+    },
+    "ok": false,
+    "reads": [
+     {
+      "attempt": 2,
+      "round": 1,
+      "register": "chip_id",
+      "t_s": 0.2206,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 2,
+      "round": 1,
+      "register": "page_id",
+      "t_s": 0.2215,
+      "value": "0x80",
+      "expected": "0x00",
+      "error": "",
+      "hint": "differs from the expected value only in bit 7"
+     },
+     {
+      "attempt": 2,
+      "round": 1,
+      "register": "opr_mode",
+      "t_s": 0.2225,
+      "value": "0x00",
+      "expected": "0x08",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 2,
+      "round": 1,
+      "register": "unit_sel",
+      "t_s": 0.2234,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 2,
+      "round": 2,
+      "register": "chip_id",
+      "t_s": 0.2745,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 2,
+      "round": 2,
+      "register": "page_id",
+      "t_s": 0.2755,
+      "value": "0x80",
+      "expected": "0x00",
+      "error": "",
+      "hint": "differs from the expected value only in bit 7"
+     },
+     {
+      "attempt": 2,
+      "round": 2,
+      "register": "opr_mode",
+      "t_s": 0.2765,
+      "value": "0x80",
+      "expected": "0x08",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 2,
+      "round": 2,
+      "register": "unit_sel",
+      "t_s": 0.2774,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 2,
+      "round": 3,
+      "register": "chip_id",
+      "t_s": 0.3285,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 2,
+      "round": 3,
+      "register": "page_id",
+      "t_s": 0.3295,
+      "value": "0x80",
+      "expected": "0x00",
+      "error": "",
+      "hint": "differs from the expected value only in bit 7"
+     },
+     {
+      "attempt": 2,
+      "round": 3,
+      "register": "opr_mode",
+      "t_s": 0.3305,
+      "value": "0x80",
+      "expected": "0x08",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 2,
+      "round": 3,
+      "register": "unit_sel",
+      "t_s": 0.3314,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 2,
+      "round": 4,
+      "register": "chip_id",
+      "t_s": 0.3825,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 2,
+      "round": 4,
+      "register": "page_id",
+      "t_s": 0.3835,
+      "value": "0x80",
+      "expected": "0x00",
+      "error": "",
+      "hint": "differs from the expected value only in bit 7"
+     },
+     {
+      "attempt": 2,
+      "round": 4,
+      "register": "opr_mode",
+      "t_s": 0.3844,
+      "value": "0x80",
+      "expected": "0x08",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 2,
+      "round": 4,
+      "register": "unit_sel",
+      "t_s": 0.3854,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 2,
+      "round": 5,
+      "register": "chip_id",
+      "t_s": 0.4364,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 2,
+      "round": 5,
+      "register": "page_id",
+      "t_s": 0.4376,
+      "value": "0x80",
+      "expected": "0x00",
+      "error": "",
+      "hint": "differs from the expected value only in bit 7"
+     },
+     {
+      "attempt": 2,
+      "round": 5,
+      "register": "opr_mode",
+      "t_s": 0.4386,
+      "value": "0x80",
+      "expected": "0x08",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 2,
+      "round": 5,
+      "register": "unit_sel",
+      "t_s": 0.4396,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     }
+    ],
+    "action": "page_id wrong in every read: selected page 0 and set IMUPLUS mode again (once)"
+   },
+   {
+    "attempt": 3,
+    "result": {
+     "chip_id": "ok",
+     "page_id": "persistent 0x80",
+     "opr_mode": "inconsistent",
+     "unit_sel": "ok"
+    },
+    "ok": false,
+    "reads": [
+     {
+      "attempt": 3,
+      "round": 1,
+      "register": "chip_id",
+      "t_s": 1.4729,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 3,
+      "round": 1,
+      "register": "page_id",
+      "t_s": 1.474,
+      "value": "0x80",
+      "expected": "0x00",
+      "error": "",
+      "hint": "differs from the expected value only in bit 7"
+     },
+     {
+      "attempt": 3,
+      "round": 1,
+      "register": "opr_mode",
+      "t_s": 1.475,
+      "value": "0x88",
+      "expected": "0x08",
+      "error": "",
+      "hint": "differs from the expected value only in bit 7"
+     },
+     {
+      "attempt": 3,
+      "round": 1,
+      "register": "unit_sel",
+      "t_s": 1.4759,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 3,
+      "round": 2,
+      "register": "chip_id",
+      "t_s": 1.5269,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 3,
+      "round": 2,
+      "register": "page_id",
+      "t_s": 1.5279,
+      "value": "0x80",
+      "expected": "0x00",
+      "error": "",
+      "hint": "differs from the expected value only in bit 7"
+     },
+     {
+      "attempt": 3,
+      "round": 2,
+      "register": "opr_mode",
+      "t_s": 1.5288,
+      "value": "0x08",
+      "expected": "0x08",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 3,
+      "round": 2,
+      "register": "unit_sel",
+      "t_s": 1.5299,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 3,
+      "round": 3,
+      "register": "chip_id",
+      "t_s": 1.5805,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 3,
+      "round": 3,
+      "register": "page_id",
+      "t_s": 1.5811,
+      "value": "0x80",
+      "expected": "0x00",
+      "error": "",
+      "hint": "differs from the expected value only in bit 7"
+     },
+     {
+      "attempt": 3,
+      "round": 3,
+      "register": "opr_mode",
+      "t_s": 1.5816,
+      "value": "0x88",
+      "expected": "0x08",
+      "error": "",
+      "hint": "differs from the expected value only in bit 7"
+     },
+     {
+      "attempt": 3,
+      "round": 3,
+      "register": "unit_sel",
+      "t_s": 1.5821,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 3,
+      "round": 4,
+      "register": "chip_id",
+      "t_s": 1.6327,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 3,
+      "round": 4,
+      "register": "page_id",
+      "t_s": 1.6335,
+      "value": "0x80",
+      "expected": "0x00",
+      "error": "",
+      "hint": "differs from the expected value only in bit 7"
+     },
+     {
+      "attempt": 3,
+      "round": 4,
+      "register": "opr_mode",
+      "t_s": 1.6347,
+      "value": "0x88",
+      "expected": "0x08",
+      "error": "",
+      "hint": "differs from the expected value only in bit 7"
+     },
+     {
+      "attempt": 3,
+      "round": 4,
+      "register": "unit_sel",
+      "t_s": 1.6358,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 3,
+      "round": 5,
+      "register": "chip_id",
+      "t_s": 1.687,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 3,
+      "round": 5,
+      "register": "page_id",
+      "t_s": 1.6882,
+      "value": "0x80",
+      "expected": "0x00",
+      "error": "",
+      "hint": "differs from the expected value only in bit 7"
+     },
+     {
+      "attempt": 3,
+      "round": 5,
+      "register": "opr_mode",
+      "t_s": 1.6893,
+      "value": "0x88",
+      "expected": "0x08",
+      "error": "",
+      "hint": "differs from the expected value only in bit 7"
+     },
+     {
+      "attempt": 3,
+      "round": 5,
+      "register": "unit_sel",
+      "t_s": 1.6904,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     }
+    ],
+    "action": ""
+   }
+  ],
+  "reinit_done": true,
+  "ok": false,
+  "warnings": [
+   "the IMUPLUS mode/page setting did not hold after the driver set it; it was applied again once, without success"
+  ],
+  "diagnosis": "NOT verified: page_id persistent 0x80; opr_mode inconsistent",
+  "registers": [
+   {
+    "attempt": 3,
+    "round": 5,
+    "register": "chip_id",
+    "t_s": 1.687,
+    "value": "0xa0",
+    "expected": "0xa0",
+    "error": "",
+    "hint": ""
+   },
+   {
+    "attempt": 3,
+    "round": 5,
+    "register": "page_id",
+    "t_s": 1.6882,
+    "value": "0x80",
+    "expected": "0x00",
+    "error": "",
+    "hint": "differs from the expected value only in bit 7"
+   },
+   {
+    "attempt": 3,
+    "round": 5,
+    "register": "opr_mode",
+    "t_s": 1.6893,
+    "value": "0x88",
+    "expected": "0x08",
+    "error": "",
+    "hint": "differs from the expected value only in bit 7"
+   },
+   {
+    "attempt": 3,
+    "round": 5,
+    "register": "unit_sel",
+    "t_s": 1.6904,
+    "value": "0x80",
+    "expected": "0x80",
+    "error": "",
+    "hint": ""
+   }
+  ]
+ },
+ "ok": false,
+ "diagnosis": "NOT verified: page_id persistent 0x80; opr_mode inconsistent",
+ "environment": {
+  "python": "3.13.5",
+  "platform": "Linux-6.18.50+rpt-rpi-v8-aarch64-with-glibc2.41",
+  "kernel": "6.18.50+rpt-rpi-v8",
+  "model": "Raspberry Pi 4 Model B Rev 1.5",
+  "os_release": "Debian GNU/Linux 13 (trixie)",
+  "config_txt": "/boot/firmware/config.txt",
+  "config_i2c_lines": [
+   "[all] dtparam=i2c_arm=on",
+   "[all] dtparam=i2c_arm_baudrate=100000"
+  ],
+  "i2c_adapters": {
+   "i2c-1": {
+    "name": "bcm2835 (i2c@7e804000)",
+    "of_node": "/sys/firmware/devicetree/base/soc/i2c@7e804000"
+   },
+   "i2c-20": {
+    "name": "fef04500.i2c",
+    "of_node": "/sys/firmware/devicetree/base/soc/i2c@7ef04500"
+   },
+   "i2c-21": {
+    "name": "fef09500.i2c",
+    "of_node": "/sys/firmware/devicetree/base/soc/i2c@7ef09500"
+   }
+  },
+  "bus_used": 1,
+  "packages": {
+   "adafruit-blinka": "10.2.0",
+   "adafruit-circuitpython-bno055": "5.4.22",
+   "adafruit-circuitpython-busdevice": "5.2.17",
+   "adafruit-extended-bus": "not installed"
+  }
+ }
+}

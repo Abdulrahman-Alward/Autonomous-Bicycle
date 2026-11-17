@@ -1,0 +1,14 @@
+setup: page_id before setup 0x00; chip_id 0xa0; wrote PAGE_ID 0x00, OPR_MODE 0x00, OPR_MODE 0x08
+startup check: NOT verified: page_id inconsistent
+  attempt 1: chip_id ok, page_id ok, opr_mode inconsistent, unit_sel ok
+    t=0.006 s round 1 opr_mode = StatusReply: read 0x3d: sensor replied 0xEE 0x07 BUS_OVER_RUN_ERROR (expected 0x08)
+    t=0.177 s round 4 opr_mode = StatusReply: read 0x3d: sensor replied 0xEE 0x07 BUS_OVER_RUN_ERROR (expected 0x08)
+  attempt 2: chip_id ok, page_id inconsistent, opr_mode ok, unit_sel ok
+    t=0.409 s round 4 page_id = StatusReply: read 0x07: sensor replied 0xEE 0x07 BUS_OVER_RUN_ERROR (expected 0x00)
+  attempt 3: chip_id ok, page_id inconsistent, opr_mode ok, unit_sel ok
+    t=0.580 s round 3 page_id = StatusReply: read 0x07: sensor replied 0xEE 0x07 BUS_OVER_RUN_ERROR (expected 0x00)
+    t=0.636 s round 4 page_id = StatusReply: read 0x07: sensor replied 0xEE 0x07 BUS_OVER_RUN_ERROR (expected 0x00)
+    t=0.690 s round 5 page_id = StatusReply: read 0x07: sensor replied 0xEE 0x07 BUS_OVER_RUN_ERROR (expected 0x00)
+status check: ok (SYS_STATUS 5, SYS_ERR 0)
+startup report saved: bno055_uart_U2_startup_20261117_093903.json
+startup could not be verified; nothing recorded

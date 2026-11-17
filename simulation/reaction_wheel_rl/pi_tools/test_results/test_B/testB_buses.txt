@@ -1,0 +1,3 @@
+i2c-20 /sys/firmware/devicetree/base/soc/i2c@7ef04500
+i2c-21 /sys/firmware/devicetree/base/soc/i2c@7ef09500
+i2c-3 /sys/firmware/devicetree/base/soc/i2c@7e205600

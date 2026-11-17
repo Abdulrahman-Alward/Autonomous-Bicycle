@@ -1,0 +1,20 @@
+WARNING: opening the sensor failed on try 1 (StatusReply: write 0x07: sensor replied 0xEE 0x07 BUS_OVER_RUN_ERROR); tried again
+setup: page_id before setup 0x00; chip_id 0xa0; wrote PAGE_ID 0x00, OPR_MODE 0x00, OPR_MODE 0x08
+startup check: verified: every startup read was as expected (busy replies 0xEE 0x07 were asked again, see warnings)
+  attempt 1: chip_id ok, page_id ok, opr_mode ok, unit_sel ok
+  WARNING: the sensor answered 0xEE 0x07 (BUS_OVER_RUN_ERROR, no value) 4 time(s) during the startup check (0x07 x1, 0x3b x1, 0x3d x2); each such read was asked again, at most 2 times, and only the value finally returned was checked
+status check: ok (SYS_STATUS 5, SYS_ERR 0)
+  WARNING: the sensor answered 0xEE 0x07 (BUS_OVER_RUN_ERROR, no value) 3 time(s) during the status check (0x36 x2, 0x3a x1); each such read was asked again, at most 2 times, and only the value finally returned was checked
+
+smoke (20 s): Keep the board flat and still.
+Press Enter to start. smoke: 2000 samples, 100.0 Hz [ok]
+  intervals median 10.00 ms, p99 10.06 ms [ok], max 11.25 ms [ok]; late starts 0.0% [ok]; skipped slots 0
+  read time median 2.14 ms, p99 5.52 ms [ok], max 6.00 ms
+  UART read errors 57 [NOT met]; suspect samples 0 [ok] []
+  identical to previous read: 44 (while moving: 0); calibration reads 20, errors 0
+  (targets are proposals for this bench test only)
+  UART: retried 0 (recovered 0); longest run of failed samples 5; longest gap between good samples 60.5 ms
+  kernel UART counters during the phase: rx +27376, tx +8080, frame +0, overrun +0, parity +0, brk +0, buf_overrun +0 (the mini UART ttyS0 cannot detect frame or parity errors)
+error types: StatusReply 0xEE 0x07 BUS_OVER_RUN_ERROR 57
+
+saved bno055_uart_U3_smoke_20261117_101600.csv and bno055_uart_U3_smoke_20261117_101600.csv.meta.json

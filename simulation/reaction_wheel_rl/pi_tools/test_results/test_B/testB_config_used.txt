@@ -1,0 +1,7 @@
+6:#dtparam=i2c_arm=on
+12:#dtparam=i2c_arm_baudrate=100000
+13:dtoverlay=i2c3,pins_2_3,baudrate=100000
+43:[cm4]
+49:[cm5]
+52:[pi5]
+55:[all]

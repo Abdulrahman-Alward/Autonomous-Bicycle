@@ -1,0 +1,7 @@
+startup report saved: bno055_uart_U_startup_20261117_073323.json
+could not open the sensor (NoReply: read 0x07 x1: expected 2 more byte(s), got 0; received -); nothing recorded
+setup: page_id before setup 0x00; chip_id 0xa0; wrote PAGE_ID 0x00, OPR_MODE 0x00, OPR_MODE 0x08
+startup check: verified: every startup read was as expected
+  attempt 1: chip_id ok, page_id ok, opr_mode ok, unit_sel ok
+status check: ok (SYS_STATUS 5, SYS_ERR 0)
+startup report saved: bno055_uart_U_startup_20261117_074219.json

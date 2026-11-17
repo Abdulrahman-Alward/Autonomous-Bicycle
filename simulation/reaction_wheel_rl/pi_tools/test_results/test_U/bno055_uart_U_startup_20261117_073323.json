@@ -1,0 +1,64 @@
+{
+ "script": "bno055_uart_diag.py",
+ "interface": "uart",
+ "label": "U",
+ "port": "/dev/serial0",
+ "baud": 115200,
+ "started": "20261117_073323",
+ "ok": false,
+ "open_attempts": [
+  {
+   "attempt": 1,
+   "error": "NoReply: read 0x07 x1: expected 2 more byte(s), got 0; received -"
+  },
+  {
+   "attempt": 2,
+   "error": "NoReply: read 0x07 x1: expected 2 more byte(s), got 0; received -"
+  },
+  {
+   "attempt": 3,
+   "error": "NoReply: read 0x07 x1: expected 2 more byte(s), got 0; received -"
+  }
+ ],
+ "diagnosis": "could not open the sensor in 3 attempts; last: NoReply: read 0x07 x1: expected 2 more byte(s), got 0; received -",
+ "environment": {
+  "python": "3.13.5",
+  "platform": "Linux-6.18.50+rpt-rpi-v8-aarch64-with-glibc2.41",
+  "kernel": "6.18.50+rpt-rpi-v8",
+  "model": "Raspberry Pi 4 Model B Rev 1.5",
+  "os_release": "Debian GNU/Linux 13 (trixie)",
+  "config_txt": "/boot/firmware/config.txt",
+  "i2c_adapters": {
+   "i2c-1": {
+    "name": "bcm2835 (i2c@7e804000)",
+    "of_node": "/sys/firmware/devicetree/base/soc/i2c@7e804000"
+   },
+   "i2c-20": {
+    "name": "fef04500.i2c",
+    "of_node": "/sys/firmware/devicetree/base/soc/i2c@7ef04500"
+   },
+   "i2c-21": {
+    "name": "fef09500.i2c",
+    "of_node": "/sys/firmware/devicetree/base/soc/i2c@7ef09500"
+   }
+  },
+  "packages": {
+   "adafruit-blinka": "10.2.0",
+   "adafruit-circuitpython-bno055": "5.4.22",
+   "adafruit-circuitpython-busdevice": "5.2.17",
+   "adafruit-extended-bus": "1.0.2",
+   "pyserial": "3.5"
+  },
+  "config_lines": [
+   "[all] dtparam=i2c_arm=on",
+   "[all] dtparam=i2c_arm_baudrate=100000",
+   "[all] enable_uart=1"
+  ],
+  "cmdline_txt": "/boot/firmware/cmdline.txt",
+  "console_entries": [
+   "console=tty1"
+  ],
+  "port": "/dev/serial0",
+  "port_target": "/dev/ttyS0"
+ }
+}

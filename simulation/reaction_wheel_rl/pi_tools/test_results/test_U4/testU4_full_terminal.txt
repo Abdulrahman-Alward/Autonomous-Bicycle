@@ -1,0 +1,28 @@
+setup: page_id before setup 0x00; chip_id 0xa0; wrote PAGE_ID 0x00, OPR_MODE 0x00, OPR_MODE 0x08
+startup check: verified: every startup read was as expected (busy replies 0xEE 0x07 were asked again, see warnings)
+  attempt 1: chip_id ok, page_id ok, opr_mode ok, unit_sel ok
+  WARNING: the sensor answered 0xEE 0x07 (BUS_OVER_RUN_ERROR, no value) 2 time(s) during the startup check (read 0x07 x2); each such request was asked again, at most 2 times, and only the value finally returned was checked
+status check: ok (SYS_STATUS 5, SYS_ERR 0)
+
+stationary (600 s): Keep the board flat and completely still.
+Press Enter to start. stationary: 60000 samples, 100.0 Hz [ok]
+  intervals median 10.00 ms, p99 10.05 ms [ok], max 15.31 ms [ok]; late starts 0.0% [ok]; skipped slots 0
+  read time median 2.19 ms, p99 5.80 ms [ok], max 7.94 ms
+  UART read errors 0 [ok]; suspect samples 0 [ok] []
+  identical to previous read: 1236 (while moving: 0); calibration reads 597, errors 40
+  (targets are proposals for this bench test only)
+  UART: retried 1816 (recovered 1816); longest run of failed samples 0; longest gap between good samples 17.6 ms
+  kernel UART counters during the phase: rx +845383, tx +249652, frame +0, overrun +0, parity +0, brk +0, buf_overrun +0 (the mini UART ttyS0 cannot detect frame or parity errors)
+
+slow_tilt (120 s): Tilt slowly left and right (a few seconds per tilt), then back to flat.
+Press Enter to start. slow_tilt: 12000 samples, 100.0 Hz [ok]
+  intervals median 10.00 ms, p99 10.07 ms [ok], max 11.97 ms [ok]; late starts 0.0% [ok]; skipped slots 0
+  read time median 2.20 ms, p99 6.00 ms [ok], max 6.48 ms
+  UART read errors 0 [ok]; suspect samples 2 [NOT met] ['gyro_x_dps:bit7_pattern', 'gyro_z_dps:bit7_pattern']
+  identical to previous read: 102 (while moving: 52); calibration reads 120, errors 3
+  (targets are proposals for this bench test only)
+  UART: retried 362 (recovered 362); longest run of failed samples 0; longest gap between good samples 14.4 ms
+  kernel UART counters during the phase: rx +169081, tx +49928, frame +0, overrun +0, parity +0, brk +0, buf_overrun +0 (the mini UART ttyS0 cannot detect frame or parity errors)
+error types: retried after StatusReply 0xEE 0x07 BUS_OVER_RUN_ERROR 2178, cal StatusReply 0xEE 0x07 BUS_OVER_RUN_ERROR 43
+
+saved bno055_uart_U4_20261117_112400.csv and bno055_uart_U4_20261117_112400.csv.meta.json

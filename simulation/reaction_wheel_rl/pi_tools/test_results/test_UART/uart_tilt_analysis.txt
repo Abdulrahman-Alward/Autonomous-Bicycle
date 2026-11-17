@@ -1,0 +1,7 @@
+Pitch min/max: -14.938 / +6.438 deg
+Final pitch (last 5 s, median): -3.625 deg
+Sample gaps: median=58.34 ms | max=257.98 ms
+gyro_x_dps: max absolute value = 32.69 deg/s
+gyro_y_dps: max absolute value = 5.00 deg/s
+gyro_z_dps: max absolute value = 23.62 deg/s
+Gyro samples at or above 1900 deg/s: 0/294

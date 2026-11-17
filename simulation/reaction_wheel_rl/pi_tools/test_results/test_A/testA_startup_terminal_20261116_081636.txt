@@ -1,0 +1,36 @@
+startup check: NOT verified: page_id persistent 0x80; opr_mode inconsistent
+  attempt 1: chip_id ok, page_id inconsistent, opr_mode inconsistent, unit_sel ok
+    t=0.001 s round 1 page_id = 0x80 (expected 0x00) - differs from the expected value only in bit 7
+    t=0.002 s round 1 opr_mode = 0x80 (expected 0x08)
+    t=0.055 s round 2 page_id = 0x80 (expected 0x00) - differs from the expected value only in bit 7
+    t=0.056 s round 2 opr_mode = 0x80 (expected 0x08)
+    t=0.111 s round 3 opr_mode = 0x00 (expected 0x08)
+    t=0.164 s round 4 page_id = 0x80 (expected 0x00) - differs from the expected value only in bit 7
+    t=0.165 s round 4 opr_mode = 0x80 (expected 0x08)
+    t=0.218 s round 5 page_id = 0x80 (expected 0x00) - differs from the expected value only in bit 7
+    t=0.219 s round 5 opr_mode = 0x80 (expected 0x08)
+  attempt 2: chip_id ok, page_id persistent 0x80, opr_mode inconsistent, unit_sel ok
+    t=0.222 s round 1 page_id = 0x80 (expected 0x00) - differs from the expected value only in bit 7
+    t=0.223 s round 1 opr_mode = 0x00 (expected 0x08)
+    t=0.276 s round 2 page_id = 0x80 (expected 0x00) - differs from the expected value only in bit 7
+    t=0.277 s round 2 opr_mode = 0x80 (expected 0x08)
+    t=0.330 s round 3 page_id = 0x80 (expected 0x00) - differs from the expected value only in bit 7
+    t=0.331 s round 3 opr_mode = 0x80 (expected 0x08)
+    t=0.384 s round 4 page_id = 0x80 (expected 0x00) - differs from the expected value only in bit 7
+    t=0.384 s round 4 opr_mode = 0x80 (expected 0x08)
+    t=0.438 s round 5 page_id = 0x80 (expected 0x00) - differs from the expected value only in bit 7
+    t=0.439 s round 5 opr_mode = 0x80 (expected 0x08)
+  action: page_id wrong in every read: selected page 0 and set IMUPLUS mode again (once)
+  attempt 3: chip_id ok, page_id persistent 0x80, opr_mode inconsistent, unit_sel ok
+    t=1.474 s round 1 page_id = 0x80 (expected 0x00) - differs from the expected value only in bit 7
+    t=1.475 s round 1 opr_mode = 0x88 (expected 0x08) - differs from the expected value only in bit 7
+    t=1.528 s round 2 page_id = 0x80 (expected 0x00) - differs from the expected value only in bit 7
+    t=1.581 s round 3 page_id = 0x80 (expected 0x00) - differs from the expected value only in bit 7
+    t=1.582 s round 3 opr_mode = 0x88 (expected 0x08) - differs from the expected value only in bit 7
+    t=1.633 s round 4 page_id = 0x80 (expected 0x00) - differs from the expected value only in bit 7
+    t=1.635 s round 4 opr_mode = 0x88 (expected 0x08) - differs from the expected value only in bit 7
+    t=1.688 s round 5 page_id = 0x80 (expected 0x00) - differs from the expected value only in bit 7
+    t=1.689 s round 5 opr_mode = 0x88 (expected 0x08) - differs from the expected value only in bit 7
+  WARNING: the IMUPLUS mode/page setting did not hold after the driver set it; it was applied again once, without success
+startup report saved: bno055_diag_A_startup_20261116_081636.json
+startup configuration could not be verified consistently; nothing recorded

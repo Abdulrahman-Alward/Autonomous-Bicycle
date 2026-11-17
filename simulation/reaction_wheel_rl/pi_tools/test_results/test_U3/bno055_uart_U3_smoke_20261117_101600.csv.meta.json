@@ -1,0 +1,576 @@
+{
+ "script": "bno055_uart_diag.py",
+ "interface": "uart",
+ "label": "U3",
+ "port": "/dev/serial0",
+ "baud": 115200,
+ "started": "20261117_101600",
+ "check_overrun_retries": 2,
+ "retry_overrun": false,
+ "retry_delay_s": null,
+ "rate_hz_target": 100.0,
+ "synthetic": false,
+ "clock": "time.monotonic()",
+ "setup_steps": [
+  "page_id before setup 0x00",
+  "chip_id 0xa0",
+  "wrote PAGE_ID 0x00, OPR_MODE 0x00, OPR_MODE 0x08"
+ ],
+ "startup_check": {
+  "attempts": [
+   {
+    "attempt": 1,
+    "result": {
+     "chip_id": "ok",
+     "page_id": "ok",
+     "opr_mode": "ok",
+     "unit_sel": "ok"
+    },
+    "ok": true,
+    "reads": [
+     {
+      "attempt": 1,
+      "round": 1,
+      "register": "chip_id",
+      "t_s": 0.0,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 1,
+      "register": "page_id",
+      "t_s": 0.0014,
+      "value": "0x00",
+      "expected": "0x00",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 1,
+      "register": "opr_mode",
+      "t_s": 0.0024,
+      "value": "0x08",
+      "expected": "0x08",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 1,
+      "register": "unit_sel",
+      "t_s": 0.0035,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 2,
+      "register": "chip_id",
+      "t_s": 0.0545,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 2,
+      "register": "page_id",
+      "t_s": 0.0555,
+      "value": "0x00",
+      "expected": "0x00",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 2,
+      "register": "opr_mode",
+      "t_s": 0.0564,
+      "value": "0x08",
+      "expected": "0x08",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 2,
+      "register": "unit_sel",
+      "t_s": 0.0574,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 3,
+      "register": "chip_id",
+      "t_s": 0.1121,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 3,
+      "register": "page_id",
+      "t_s": 0.113,
+      "value": "0x00",
+      "expected": "0x00",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 3,
+      "register": "opr_mode",
+      "t_s": 0.1139,
+      "value": "0x08",
+      "expected": "0x08",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 3,
+      "register": "unit_sel",
+      "t_s": 0.1149,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 4,
+      "register": "chip_id",
+      "t_s": 0.166,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 4,
+      "register": "page_id",
+      "t_s": 0.1668,
+      "value": "0x00",
+      "expected": "0x00",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 4,
+      "register": "opr_mode",
+      "t_s": 0.1723,
+      "value": "0x08",
+      "expected": "0x08",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 4,
+      "register": "unit_sel",
+      "t_s": 0.175,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 5,
+      "register": "chip_id",
+      "t_s": 0.226,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 5,
+      "register": "page_id",
+      "t_s": 0.227,
+      "value": "0x00",
+      "expected": "0x00",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 5,
+      "register": "opr_mode",
+      "t_s": 0.2279,
+      "value": "0x08",
+      "expected": "0x08",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 5,
+      "register": "unit_sel",
+      "t_s": 0.2328,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     }
+    ],
+    "action": ""
+   }
+  ],
+  "reinit_done": false,
+  "ok": true,
+  "warnings": [
+   "the sensor answered 0xEE 0x07 (BUS_OVER_RUN_ERROR, no value) 4 time(s) during the startup check (0x07 x1, 0x3b x1, 0x3d x2); each such read was asked again, at most 2 times, and only the value finally returned was checked"
+  ],
+  "diagnosis": "verified: every startup read was as expected (busy replies 0xEE 0x07 were asked again, see warnings)",
+  "registers": [
+   {
+    "attempt": 1,
+    "round": 5,
+    "register": "chip_id",
+    "t_s": 0.226,
+    "value": "0xa0",
+    "expected": "0xa0",
+    "error": "",
+    "hint": ""
+   },
+   {
+    "attempt": 1,
+    "round": 5,
+    "register": "page_id",
+    "t_s": 0.227,
+    "value": "0x00",
+    "expected": "0x00",
+    "error": "",
+    "hint": ""
+   },
+   {
+    "attempt": 1,
+    "round": 5,
+    "register": "opr_mode",
+    "t_s": 0.2279,
+    "value": "0x08",
+    "expected": "0x08",
+    "error": "",
+    "hint": ""
+   },
+   {
+    "attempt": 1,
+    "round": 5,
+    "register": "unit_sel",
+    "t_s": 0.2328,
+    "value": "0x80",
+    "expected": "0x80",
+    "error": "",
+    "hint": ""
+   }
+  ],
+  "open_attempts": [
+   {
+    "attempt": 1,
+    "error": "StatusReply: write 0x07: sensor replied 0xEE 0x07 BUS_OVER_RUN_ERROR"
+   }
+  ],
+  "overrun_retries": [
+   {
+    "register": "0x3b",
+    "try": 1,
+    "t_monotonic": 655.8132,
+    "error": "StatusReply: read 0x3b: sensor replied 0xEE 0x07 BUS_OVER_RUN_ERROR"
+   },
+   {
+    "register": "0x07",
+    "try": 1,
+    "t_monotonic": 655.9228,
+    "error": "StatusReply: read 0x07: sensor replied 0xEE 0x07 BUS_OVER_RUN_ERROR"
+   },
+   {
+    "register": "0x3d",
+    "try": 1,
+    "t_monotonic": 655.9283,
+    "error": "StatusReply: read 0x3d: sensor replied 0xEE 0x07 BUS_OVER_RUN_ERROR"
+   },
+   {
+    "register": "0x3d",
+    "try": 1,
+    "t_monotonic": 655.9839,
+    "error": "StatusReply: read 0x3d: sensor replied 0xEE 0x07 BUS_OVER_RUN_ERROR"
+   }
+  ]
+ },
+ "status_check": {
+  "ok": true,
+  "problems": [],
+  "warnings": [
+   "the sensor answered 0xEE 0x07 (BUS_OVER_RUN_ERROR, no value) 3 time(s) during the status check (0x36 x2, 0x3a x1); each such read was asked again, at most 2 times, and only the value finally returned was checked"
+  ],
+  "reads": [
+   {
+    "round": 1,
+    "register": "pwr_mode",
+    "t_s": 0.0,
+    "value": "0x00",
+    "error": ""
+   },
+   {
+    "round": 1,
+    "register": "st_result",
+    "t_s": 0.0009,
+    "value": "0x0f",
+    "error": ""
+   },
+   {
+    "round": 1,
+    "register": "sys_status",
+    "t_s": 0.0018,
+    "value": "0x05",
+    "error": ""
+   },
+   {
+    "round": 1,
+    "register": "sys_err",
+    "t_s": 0.0028,
+    "value": "0x00",
+    "error": ""
+   },
+   {
+    "round": 2,
+    "register": "pwr_mode",
+    "t_s": 0.059,
+    "value": "0x00",
+    "error": ""
+   },
+   {
+    "round": 2,
+    "register": "st_result",
+    "t_s": 0.0599,
+    "value": "0x0f",
+    "error": ""
+   },
+   {
+    "round": 2,
+    "register": "sys_status",
+    "t_s": 0.0626,
+    "value": "0x05",
+    "error": ""
+   },
+   {
+    "round": 2,
+    "register": "sys_err",
+    "t_s": 0.0635,
+    "value": "0x00",
+    "error": ""
+   },
+   {
+    "round": 3,
+    "register": "pwr_mode",
+    "t_s": 0.1146,
+    "value": "0x00",
+    "error": ""
+   },
+   {
+    "round": 3,
+    "register": "st_result",
+    "t_s": 0.1155,
+    "value": "0x0f",
+    "error": ""
+   },
+   {
+    "round": 3,
+    "register": "sys_status",
+    "t_s": 0.1197,
+    "value": "0x05",
+    "error": ""
+   },
+   {
+    "round": 3,
+    "register": "sys_err",
+    "t_s": 0.1207,
+    "value": "0x00",
+    "error": ""
+   }
+  ],
+  "overrun_retries": [
+   {
+    "register": "0x3a",
+    "try": 1,
+    "t_monotonic": 655.9927,
+    "error": "StatusReply: read 0x3a: sensor replied 0xEE 0x07 BUS_OVER_RUN_ERROR"
+   },
+   {
+    "register": "0x36",
+    "try": 1,
+    "t_monotonic": 656.0499,
+    "error": "StatusReply: read 0x36: sensor replied 0xEE 0x07 BUS_OVER_RUN_ERROR"
+   },
+   {
+    "register": "0x36",
+    "try": 1,
+    "t_monotonic": 656.1053,
+    "error": "StatusReply: read 0x36: sensor replied 0xEE 0x07 BUS_OVER_RUN_ERROR"
+   }
+  ]
+ },
+ "environment": {
+  "python": "3.13.5",
+  "platform": "Linux-6.18.50+rpt-rpi-v8-aarch64-with-glibc2.41",
+  "kernel": "6.18.50+rpt-rpi-v8",
+  "model": "Raspberry Pi 4 Model B Rev 1.5",
+  "os_release": "Debian GNU/Linux 13 (trixie)",
+  "config_txt": "/boot/firmware/config.txt",
+  "i2c_adapters": {
+   "i2c-1": {
+    "name": "bcm2835 (i2c@7e804000)",
+    "of_node": "/sys/firmware/devicetree/base/soc/i2c@7e804000"
+   },
+   "i2c-20": {
+    "name": "fef04500.i2c",
+    "of_node": "/sys/firmware/devicetree/base/soc/i2c@7ef04500"
+   },
+   "i2c-21": {
+    "name": "fef09500.i2c",
+    "of_node": "/sys/firmware/devicetree/base/soc/i2c@7ef09500"
+   }
+  },
+  "packages": {
+   "adafruit-blinka": "10.2.0",
+   "adafruit-circuitpython-bno055": "5.4.22",
+   "adafruit-circuitpython-busdevice": "5.2.17",
+   "adafruit-extended-bus": "1.0.2",
+   "pyserial": "3.5"
+  },
+  "config_lines": [
+   "[all] dtparam=i2c_arm=on",
+   "[all] dtparam=i2c_arm_baudrate=100000",
+   "[all] enable_uart=1"
+  ],
+  "cmdline_txt": "/boot/firmware/cmdline.txt",
+  "console_entries": [
+   "console=tty1"
+  ],
+  "port": "/dev/serial0",
+  "port_target": "/dev/ttyS0"
+ },
+ "targets_proposed": {
+  "min_rate_hz": 99.0,
+  "max_interval_ms": 20.0,
+  "p99_interval_ms": 12.0,
+  "max_late_share": 0.01,
+  "p99_read_ms": 8.0,
+  "acq_errors": 0,
+  "suspect_samples": 0,
+  "skipped_slots": 0
+ },
+ "note": "Columns: those of bno055_diag_logger.py, then attempts (2 = one retry after 0xEE 0x07, only with --retry-overrun) and first_error (the reply that was retried). acq_ok = 1 means a complete, well-formed UART reply (0xBB, right length) was received; it does not mean the values are correct. t_end_s is when the data became available to the program (after a retry, if any), not when the sensor measured it.",
+ "kernel_counters_at_start": {
+  "cts": 0,
+  "dsr": 0,
+  "rng": 0,
+  "dcd": 0,
+  "rx": 127,
+  "tx": 188,
+  "frame": 0,
+  "overrun": 0,
+  "parity": 0,
+  "brk": 0,
+  "buf_overrun": 0
+ },
+ "phases": [
+  {
+   "phase": "smoke",
+   "samples": 2000,
+   "acq_errors": 57,
+   "suspect_samples": 0,
+   "flags": [],
+   "rate_hz": 99.99966983600756,
+   "interval_ms": {
+    "median": 9.999999999999787,
+    "p99": 10.056000000002285,
+    "max": 11.252999999999957
+   },
+   "late_share": 0.0,
+   "skipped_slots": 0,
+   "read_ms": {
+    "median": 2.139,
+    "p99": 5.523,
+    "max": 5.995
+   },
+   "same_as_prev": 44,
+   "same_as_prev_while_moving": 0,
+   "cal_reads": 20,
+   "cal_errors": 0,
+   "targets": {
+    "rate": true,
+    "max_interval": true,
+    "p99_interval": true,
+    "late_starts": true,
+    "read_time": true,
+    "acq_errors": false,
+    "suspect": true,
+    "skipped": true
+   },
+   "uart": {
+    "retried": 0,
+    "retry_recovered": 0,
+    "longest_failed_run": 5,
+    "max_gap_between_good_samples_ms": 60.464,
+    "kernel_counters_before": {
+     "cts": 0,
+     "dsr": 0,
+     "rng": 0,
+     "dcd": 0,
+     "rx": 127,
+     "tx": 188,
+     "frame": 0,
+     "overrun": 0,
+     "parity": 0,
+     "brk": 0,
+     "buf_overrun": 0
+    },
+    "kernel_counters_after": {
+     "cts": 0,
+     "dsr": 0,
+     "rng": 0,
+     "dcd": 0,
+     "rx": 27503,
+     "tx": 8268,
+     "frame": 0,
+     "overrun": 0,
+     "parity": 0,
+     "brk": 0,
+     "buf_overrun": 0
+    },
+    "kernel_counter_change": {
+     "rx": 27376,
+     "tx": 8080,
+     "frame": 0,
+     "overrun": 0,
+     "parity": 0,
+     "brk": 0,
+     "buf_overrun": 0
+    }
+   }
+  }
+ ],
+ "error_kinds": {
+  "StatusReply 0xEE 0x07 BUS_OVER_RUN_ERROR": 57
+ },
+ "stray_bytes": 0,
+ "completed": true,
+ "stopped": ""
+}

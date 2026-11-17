@@ -1,0 +1,6 @@
+CHIP_ID 1: No bytes received
+CHIP_ID 2: No bytes received
+CHIP_ID 3: No bytes received
+PAGE_ID 1: No bytes received
+PAGE_ID 2: No bytes received
+PAGE_ID 3: No bytes received

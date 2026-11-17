@@ -1,0 +1,412 @@
+{
+ "script": "bno055_uart_diag.py",
+ "interface": "uart",
+ "label": "U",
+ "port": "/dev/serial0",
+ "baud": 115200,
+ "started": "20261117_074219",
+ "ok": true,
+ "diagnosis": "verified: every startup read was as expected",
+ "setup_steps": [
+  "page_id before setup 0x00",
+  "chip_id 0xa0",
+  "wrote PAGE_ID 0x00, OPR_MODE 0x00, OPR_MODE 0x08"
+ ],
+ "startup_check": {
+  "attempts": [
+   {
+    "attempt": 1,
+    "result": {
+     "chip_id": "ok",
+     "page_id": "ok",
+     "opr_mode": "ok",
+     "unit_sel": "ok"
+    },
+    "ok": true,
+    "reads": [
+     {
+      "attempt": 1,
+      "round": 1,
+      "register": "chip_id",
+      "t_s": 0.0001,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 1,
+      "register": "page_id",
+      "t_s": 0.0015,
+      "value": "0x00",
+      "expected": "0x00",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 1,
+      "register": "opr_mode",
+      "t_s": 0.0027,
+      "value": "0x08",
+      "expected": "0x08",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 1,
+      "register": "unit_sel",
+      "t_s": 0.0038,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 2,
+      "register": "chip_id",
+      "t_s": 0.055,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 2,
+      "register": "page_id",
+      "t_s": 0.0561,
+      "value": "0x00",
+      "expected": "0x00",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 2,
+      "register": "opr_mode",
+      "t_s": 0.061,
+      "value": "0x08",
+      "expected": "0x08",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 2,
+      "register": "unit_sel",
+      "t_s": 0.0623,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 3,
+      "register": "chip_id",
+      "t_s": 0.1135,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 3,
+      "register": "page_id",
+      "t_s": 0.115,
+      "value": "0x00",
+      "expected": "0x00",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 3,
+      "register": "opr_mode",
+      "t_s": 0.1162,
+      "value": "0x08",
+      "expected": "0x08",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 3,
+      "register": "unit_sel",
+      "t_s": 0.1176,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 4,
+      "register": "chip_id",
+      "t_s": 0.1712,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 4,
+      "register": "page_id",
+      "t_s": 0.1723,
+      "value": "0x00",
+      "expected": "0x00",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 4,
+      "register": "opr_mode",
+      "t_s": 0.1732,
+      "value": "0x08",
+      "expected": "0x08",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 4,
+      "register": "unit_sel",
+      "t_s": 0.1742,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 5,
+      "register": "chip_id",
+      "t_s": 0.2253,
+      "value": "0xa0",
+      "expected": "0xa0",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 5,
+      "register": "page_id",
+      "t_s": 0.2263,
+      "value": "0x00",
+      "expected": "0x00",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 5,
+      "register": "opr_mode",
+      "t_s": 0.2273,
+      "value": "0x08",
+      "expected": "0x08",
+      "error": "",
+      "hint": ""
+     },
+     {
+      "attempt": 1,
+      "round": 5,
+      "register": "unit_sel",
+      "t_s": 0.2317,
+      "value": "0x80",
+      "expected": "0x80",
+      "error": "",
+      "hint": ""
+     }
+    ],
+    "action": ""
+   }
+  ],
+  "reinit_done": false,
+  "ok": true,
+  "warnings": [],
+  "diagnosis": "verified: every startup read was as expected",
+  "registers": [
+   {
+    "attempt": 1,
+    "round": 5,
+    "register": "chip_id",
+    "t_s": 0.2253,
+    "value": "0xa0",
+    "expected": "0xa0",
+    "error": "",
+    "hint": ""
+   },
+   {
+    "attempt": 1,
+    "round": 5,
+    "register": "page_id",
+    "t_s": 0.2263,
+    "value": "0x00",
+    "expected": "0x00",
+    "error": "",
+    "hint": ""
+   },
+   {
+    "attempt": 1,
+    "round": 5,
+    "register": "opr_mode",
+    "t_s": 0.2273,
+    "value": "0x08",
+    "expected": "0x08",
+    "error": "",
+    "hint": ""
+   },
+   {
+    "attempt": 1,
+    "round": 5,
+    "register": "unit_sel",
+    "t_s": 0.2317,
+    "value": "0x80",
+    "expected": "0x80",
+    "error": "",
+    "hint": ""
+   }
+  ],
+  "open_attempts": []
+ },
+ "status_check": {
+  "ok": true,
+  "problems": [],
+  "warnings": [],
+  "reads": [
+   {
+    "round": 1,
+    "register": "pwr_mode",
+    "t_s": 0.0,
+    "value": "0x00",
+    "error": ""
+   },
+   {
+    "round": 1,
+    "register": "st_result",
+    "t_s": 0.001,
+    "value": "0x0f",
+    "error": ""
+   },
+   {
+    "round": 1,
+    "register": "sys_status",
+    "t_s": 0.002,
+    "value": "0x05",
+    "error": ""
+   },
+   {
+    "round": 1,
+    "register": "sys_err",
+    "t_s": 0.0029,
+    "value": "0x00",
+    "error": ""
+   },
+   {
+    "round": 2,
+    "register": "pwr_mode",
+    "t_s": 0.054,
+    "value": "0x00",
+    "error": ""
+   },
+   {
+    "round": 2,
+    "register": "st_result",
+    "t_s": 0.055,
+    "value": "0x0f",
+    "error": ""
+   },
+   {
+    "round": 2,
+    "register": "sys_status",
+    "t_s": 0.0594,
+    "value": "0x05",
+    "error": ""
+   },
+   {
+    "round": 2,
+    "register": "sys_err",
+    "t_s": 0.0603,
+    "value": "0x00",
+    "error": ""
+   },
+   {
+    "round": 3,
+    "register": "pwr_mode",
+    "t_s": 0.1114,
+    "value": "0x00",
+    "error": ""
+   },
+   {
+    "round": 3,
+    "register": "st_result",
+    "t_s": 0.1124,
+    "value": "0x0f",
+    "error": ""
+   },
+   {
+    "round": 3,
+    "register": "sys_status",
+    "t_s": 0.1135,
+    "value": "0x05",
+    "error": ""
+   },
+   {
+    "round": 3,
+    "register": "sys_err",
+    "t_s": 0.1144,
+    "value": "0x00",
+    "error": ""
+   }
+  ]
+ },
+ "open_attempts": [],
+ "stray_bytes": 0,
+ "environment": {
+  "python": "3.13.5",
+  "platform": "Linux-6.18.50+rpt-rpi-v8-aarch64-with-glibc2.41",
+  "kernel": "6.18.50+rpt-rpi-v8",
+  "model": "Raspberry Pi 4 Model B Rev 1.5",
+  "os_release": "Debian GNU/Linux 13 (trixie)",
+  "config_txt": "/boot/firmware/config.txt",
+  "i2c_adapters": {
+   "i2c-1": {
+    "name": "bcm2835 (i2c@7e804000)",
+    "of_node": "/sys/firmware/devicetree/base/soc/i2c@7e804000"
+   },
+   "i2c-20": {
+    "name": "fef04500.i2c",
+    "of_node": "/sys/firmware/devicetree/base/soc/i2c@7ef04500"
+   },
+   "i2c-21": {
+    "name": "fef09500.i2c",
+    "of_node": "/sys/firmware/devicetree/base/soc/i2c@7ef09500"
+   }
+  },
+  "packages": {
+   "adafruit-blinka": "10.2.0",
+   "adafruit-circuitpython-bno055": "5.4.22",
+   "adafruit-circuitpython-busdevice": "5.2.17",
+   "adafruit-extended-bus": "1.0.2",
+   "pyserial": "3.5"
+  },
+  "config_lines": [
+   "[all] dtparam=i2c_arm=on",
+   "[all] dtparam=i2c_arm_baudrate=100000",
+   "[all] enable_uart=1"
+  ],
+  "cmdline_txt": "/boot/firmware/cmdline.txt",
+  "console_entries": [
+   "console=tty1"
+  ],
+  "port": "/dev/serial0",
+  "port_target": "/dev/ttyS0"
+ }
+}

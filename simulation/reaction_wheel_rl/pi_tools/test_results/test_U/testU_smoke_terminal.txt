@@ -1,0 +1,15 @@
+setup: page_id before setup 0x00; chip_id 0xa0; wrote PAGE_ID 0x00, OPR_MODE 0x00, OPR_MODE 0x08
+startup check: verified: every startup read was as expected
+  attempt 1: chip_id ok, page_id ok, opr_mode ok, unit_sel ok
+status check: ok (SYS_STATUS 5, SYS_ERR 0)
+
+smoke (20 s): Keep the board flat and still.
+Press Enter to start. smoke: 2000 samples, 100.0 Hz [ok]
+  intervals median 10.00 ms, p99 10.04 ms [ok], max 10.09 ms [ok]; late starts 0.0% [ok]; skipped slots 0
+  read time median 2.15 ms, p99 5.53 ms [ok], max 6.50 ms
+  UART read errors 56 [NOT met]; suspect samples 0 [ok] []
+  identical to previous read: 35 (while moving: 0); calibration reads 20, errors 1
+  (targets are proposals for this bench test only)
+error types: StatusReply 56, cal StatusReply 1
+
+saved bno055_uart_U_smoke_20261117_074329.csv and bno055_uart_U_smoke_20261117_074329.csv.meta.json

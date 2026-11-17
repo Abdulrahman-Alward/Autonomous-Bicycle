@@ -1,0 +1,3 @@
+i2c-3	i2c       	bcm2835 (i2c@7e205600)          	I2C adapter
+i2c-20	i2c       	fef04500.i2c                    	I2C adapter
+i2c-21	i2c       	fef09500.i2c                    	I2C adapter

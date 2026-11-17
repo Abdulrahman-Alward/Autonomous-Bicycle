@@ -1,0 +1,6 @@
+
+error:
+56x StatusReply: read 0x14: sensor replied 0xEE 0x07 BUS_OVER_RUN_ERROR
+
+cal_error:
+1x StatusReply: read 0x35: sensor replied 0xEE 0x07 BUS_OVER_RUN_ERROR

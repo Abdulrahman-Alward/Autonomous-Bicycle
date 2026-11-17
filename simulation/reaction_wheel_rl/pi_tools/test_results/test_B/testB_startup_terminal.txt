@@ -1,0 +1,28 @@
+/home/admin/bno055-test/.venv/lib/python3.13/site-packages/adafruit_blinka/microcontroller/generic_linux/i2c.py:30: RuntimeWarning: I2C frequency is not settable in python, ignoring!
+  warnings.warn(
+startup check: NOT verified: page_id inconsistent; opr_mode persistent 0x00
+  attempt 1: chip_id ok, page_id inconsistent, opr_mode inconsistent, unit_sel ok
+    t=0.001 s round 1 page_id = 0x80 (expected 0x00) - differs from the expected value only in bit 7
+    t=0.002 s round 1 opr_mode = 0x80 (expected 0x08)
+    t=0.055 s round 2 opr_mode = 0x00 (expected 0x08)
+    t=0.109 s round 3 opr_mode = 0x00 (expected 0x08)
+    t=0.162 s round 4 page_id = 0x80 (expected 0x00) - differs from the expected value only in bit 7
+    t=0.163 s round 4 opr_mode = 0x80 (expected 0x08)
+    t=0.217 s round 5 opr_mode = 0x00 (expected 0x08)
+  attempt 2: chip_id ok, page_id ok, opr_mode inconsistent, unit_sel ok
+    t=0.221 s round 1 opr_mode = 0x80 (expected 0x08)
+    t=0.275 s round 2 opr_mode = 0x00 (expected 0x08)
+    t=0.329 s round 3 opr_mode = 0x00 (expected 0x08)
+    t=0.384 s round 4 opr_mode = 0x80 (expected 0x08)
+    t=0.438 s round 5 opr_mode = 0x00 (expected 0x08)
+  attempt 3: chip_id ok, page_id inconsistent, opr_mode persistent 0x00, unit_sel ok
+    t=0.440 s round 1 page_id = 0x80 (expected 0x00) - differs from the expected value only in bit 7
+    t=0.441 s round 1 opr_mode = 0x00 (expected 0x08)
+    t=0.495 s round 2 opr_mode = 0x00 (expected 0x08)
+    t=0.548 s round 3 page_id = 0x80 (expected 0x00) - differs from the expected value only in bit 7
+    t=0.549 s round 3 opr_mode = 0x00 (expected 0x08)
+    t=0.604 s round 4 opr_mode = 0x00 (expected 0x08)
+    t=0.656 s round 5 page_id = 0x80 (expected 0x00) - differs from the expected value only in bit 7
+    t=0.657 s round 5 opr_mode = 0x00 (expected 0x08)
+startup report saved: bno055_diag_B_startup_20261116_092228.json
+startup configuration could not be verified consistently; nothing recorded
