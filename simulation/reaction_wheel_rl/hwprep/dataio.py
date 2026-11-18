@@ -4,6 +4,7 @@ from __future__ import annotations
 import csv
 import json
 import math
+import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -192,6 +193,67 @@ def write(path, contract: Contract | str, columns: dict, meta: dict, units: dict
     m = {"contract": c.name, "contract_version": version, **meta}
     meta_path(path).write_text(json.dumps(m, indent=1))
     return path
+
+
+class IncrementalWriter:
+    """Writes a contract file row by row, so the rows survive an interruption. The metadata is written first (with
+    complete = false) and updated by close(). Values are given in SI and written in the chosen units, exactly as
+    write() does. Refuses to overwrite a file or its metadata."""
+
+    def __init__(self, path, contract: Contract | str, columns, meta: dict, units: dict | None = None, text=(),
+                 version: str | None = None, flush_every: int = 100):
+        c = CONTRACTS[contract] if isinstance(contract, str) else contract
+        version = version or c.accepted_versions[0]
+        if version not in c.accepted_versions:
+            raise ValueError(f"{c.name} has no version {version!r}")
+        missing = [k for k in c.meta_required_by_version.get(version, ()) if k not in meta]
+        if missing:
+            raise ValueError(f"{c.name} {version} needs metadata {missing}")
+        bad = [k for k in text if k not in c.text_columns]
+        if bad:
+            raise ValueError(f"{bad} are not text columns of {c.name}")
+        self.path, self.c, self.text = Path(path), c, tuple(text)
+        if self.path.exists() or meta_path(self.path).exists():
+            raise FileExistsError(f"{self.path} exists; every run writes new files")
+        units = units or {}
+        self.cols = []
+        for f in c.fields:
+            if f.name in columns:
+                u = units.get(f.name, f.units[0])
+                if u in ("pwm", "counts"):
+                    raise ValueError("emits SI-convertible units only")
+                self.cols.append((f.name, f"{f.name}_{u}" if u else f.name, float(to_si(u, 1.0))))
+        unknown = set(columns) - {n for n, _, _ in self.cols}
+        if unknown:
+            raise ValueError(f"{sorted(unknown)} are not columns of {c.name}")
+        self.meta = {"contract": c.name, "contract_version": version, **meta, "rows": 0, "complete": False}
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        self.fh = open(self.path, "x", newline="")
+        self.w = csv.writer(self.fh)
+        self.w.writerow([h for _, h, _ in self.cols] + list(self.text))
+        self.fh.flush()
+        meta_path(self.path).write_text(json.dumps(self.meta, indent=1, default=str))
+        self.rows, self.flush_every, self.closed = 0, int(flush_every), False
+
+    def write(self, row: dict, text: dict | None = None):
+        if self.closed:
+            raise ValueError("writer is closed")
+        text = text or {}
+        self.w.writerow([_fmt(float(row.get(n, math.nan)) / f) for n, _, f in self.cols]
+                        + [str(text.get(k, "")) for k in self.text])
+        self.rows += 1
+        if self.rows % self.flush_every == 0:
+            self.fh.flush()
+
+    def close(self, **final_meta):
+        if self.closed:
+            return
+        self.fh.flush()
+        os.fsync(self.fh.fileno())
+        self.fh.close()
+        self.closed = True
+        self.meta.update(final_meta, rows=self.rows, complete=True)
+        meta_path(self.path).write_text(json.dumps(self.meta, indent=1, default=str))
 
 
 def _fmt(x):

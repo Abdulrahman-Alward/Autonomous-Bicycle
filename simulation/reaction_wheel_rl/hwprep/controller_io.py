@@ -109,6 +109,12 @@ class CommandGate:
     def _latch(self, reason):
         self.latched, self.reason = True, reason
 
+    def latch(self, reason: str):
+        """Latch to the safe state from outside the input path (for example the loop watchdog). Only reset() clears
+        it. Latching never sends anything: the next step() returns 0."""
+        if not self.latched:
+            self._latch(reason)
+
     def step(self, raw, input_ok: bool = True, input_reason: str = "") -> GateOut:
         clamped = rate_limited = False
         if not self.latched and not input_ok:

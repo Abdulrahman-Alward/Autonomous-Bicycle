@@ -189,8 +189,14 @@ class UartFrameValidator(CausalValidator):
             self.last_avail = max(self.last_avail, f.t_end) if self.last_avail is not None else f.t_end
             age = use - self.last_first_t
             prev = self.last_verdict
-            if prev is not None and not prev.ok:          # a repeat of a rejected frame keeps that verdict (at
-                return Verdict(False, prev.kind, "repeated frame (no new data)"), True    # start-up: "acquiring")
+            if prev is not None and not prev.ok and age <= self.stale_s + self.eps:
+                # a repeat of a rejected frame keeps that verdict (at start-up: "acquiring", no latch) ...
+                return Verdict(False, prev.kind, "repeated frame (no new data)"), True
+            if prev is not None and not prev.ok:          # ... but not beyond the stale limit: a sensor that stalls
+                self.repeats_rejected += 1                # during acquisition is stale, never "acquiring" forever
+                self.chain = []
+                return Verdict(False, "stale input (repeated frame)",
+                               f"same frame for {1e3 * age:.0f} ms since it was first read (during acquisition)"), True
             if prev is not None and prev.ok and age <= self.stale_s + self.eps:
                 self.repeats_reused += 1
                 if self.ref is not None:                  # same values, read again now: the next new frame is
@@ -385,26 +391,64 @@ def _fresh_or_new(path):
 
 
 # ---------------------------------------------------------------- the #71 contract files (Layer A in, Layer B out)
+STREAM_UNITS = {"theta": "rad", "theta_dot": "rad_s", "age": "ms"}       # Layer B units used by every writer
+COMMAND_UNITS = {"theta": "rad", "theta_dot": "rad_s"}
+
+
+def stream_row(r) -> tuple:
+    """(SI values, flag text) of one imu_stream v1 row. IMU validity and wheel-speed availability are kept apart:
+    `valid` is the IMU checks only; `omega_ok` says whether a wheel speed existed."""
+    ok = bool(r.extra.get("imu_ok", r.accepted))
+    om = float(r.omega)
+    reason = r.extra.get("imu_reason") or r.reason
+    row = {"t": r.t_start, "seq": float(r.extra.get("seq", -1)), "t_avail": r.t_end,
+           "theta": float(r.theta) if ok else math.nan, "theta_dot": float(r.theta_dot) if ok else math.nan,
+           "valid": float(ok), "attempts": float(r.attempts), "repeated": float(r.repeated),
+           "stale": float(reason.startswith("stale input")), "age": r.use_s - r.extra.get("first_t", r.t_start),
+           "omega": om, "omega_ok": float(math.isfinite(om))}
+    return row, ("" if ok else reason)
+
+
+def command_row(r) -> dict:
+    """One command_log row: what the gate would have sent. Refuses any record with an actuated command."""
+    if r.actuated != 0.0:
+        raise C.MotorEnableRefused("a record shows an actuated command; this software never drives a motor")
+    called = r.obs is not None
+    return {"t": r.t_start, "seq": float(r.extra.get("seq", -1)),
+            "theta": float(r.theta) if called else math.nan, "theta_dot": float(r.theta_dot) if called else math.nan,
+            "raw": float(r.raw_cmd), "sent": float(r.sent), "actuated": float(r.actuated), "latched": float(r.latched)}
+
+
 def stream_columns(records) -> tuple:
-    """(numeric columns in SI, text columns) of imu_stream v1 rows from pipeline records. IMU validity and wheel-speed
-    availability are kept apart: `valid` is the IMU checks only; `omega_ok` says whether a wheel speed existed."""
-    t = np.array([r.t_start for r in records])
-    imu_ok = np.array([bool(r.extra.get("imu_ok", r.accepted)) for r in records])
-    th = np.array([r.theta if ok else math.nan for r, ok in zip(records, imu_ok)], float)
-    thd = np.array([r.theta_dot if ok else math.nan for r, ok in zip(records, imu_ok)], float)
-    om = np.array([r.omega for r in records], float)
-    cols = {"t": t, "seq": np.array([r.extra.get("seq", -1) for r in records], float),
-            "t_avail": np.array([r.t_end for r in records]), "theta": th, "theta_dot": thd,
-            "valid": imu_ok.astype(float), "attempts": np.array([r.attempts for r in records], float),
-            "repeated": np.array([r.repeated for r in records], float),
-            "stale": np.array([(r.extra.get("imu_reason") or r.reason).startswith("stale input") for r in records],
-                              float),
-            "age": np.array([r.use_s - r.extra.get("first_t", r.t_start) for r in records]),
-            "omega": om, "omega_ok": np.isfinite(om).astype(float)}
-    if np.all(cols["seq"] < 0):
+    """(numeric columns in SI, text columns) of imu_stream v1 rows from pipeline records."""
+    rows = [stream_row(r) for r in records]
+    cols = {k: np.array([row[k] for row, _ in rows], float) for k in rows[0][0]} if rows else {}
+    if rows and np.all(cols["seq"] < 0):
         del cols["seq"]
-    flags = ["" if ok else (r.extra.get("imu_reason") or r.reason) for r, ok in zip(records, imu_ok)]
-    return cols, {"flag": flags}
+    return cols, {"flag": [f for _, f in rows]}
+
+
+def layer_b_meta(mapping, cfg: dict, wheel, source: str, synthetic: bool, sample_rate_hz: float, **extra) -> dict:
+    stale_s = cfg["imu"]["stale_periods"] / cfg["imu"]["nominal_rate_hz"]
+    return {"synthetic": bool(synthetic), "source": source, "date": "",
+            "clock": "Raspberry Pi monotonic clock (time.monotonic) of the acquisition; t = read start, t_avail = "
+                     "data available. The sensor's own measurement time is unknown.",
+            "sensor_model": "BNO055", "filter": "BNO055 IMUPLUS fusion pitch; gyro X",
+            "sample_rate_hz": sample_rate_hz, **mapping.metadata(),
+            "transport": "uart", "mapping_verified": False, "mapping_status": MAPPING_STATUS,
+            "omega_source": wheel.label, "omega_assumed": bool(getattr(wheel, "assumed", False)),
+            "stale_limit_s": stale_s,
+            "stale_limit_status": "provisional (#89): 2 control periods from the safety plan, not yet reviewed",
+            "repeated_meaning": "identical 12 data bytes; NOT confirmed stale sensor data",
+            "stale_meaning": "rejected by a freshness rule; a rule outcome, not confirmed stale sensor data",
+            **extra}
+
+
+def command_log_meta(mapping, cfg: dict, controller: str, source: str, synthetic: bool) -> dict:
+    return {"synthetic": bool(synthetic), "source": source, "date": "",
+            "clock": "Raspberry Pi monotonic clock of the acquisition", "controller": controller,
+            "command_limit": cfg["command"]["limit"], "rate_limit_per_step": cfg["command"]["rate_limit_per_step"],
+            "motor_enabled": False, **mapping.metadata()}
 
 
 def write_layer_b(records, path, mapping, cfg: dict, wheel, source: str, synthetic: bool, **extra_meta):
@@ -412,42 +456,20 @@ def write_layer_b(records, path, mapping, cfg: dict, wheel, source: str, synthet
     path = _fresh_or_new(path)
     cols, text = stream_columns(records)
     d = np.diff(cols["t"])
-    stale_s = cfg["imu"]["stale_periods"] / cfg["imu"]["nominal_rate_hz"]
-    meta = {"synthetic": bool(synthetic), "source": source, "date": "",
-            "clock": "Raspberry Pi monotonic clock (time.monotonic) of the acquisition; t = read start, t_avail = "
-                     "data available. The sensor's own measurement time is unknown.",
-            "sensor_model": "BNO055", "filter": "BNO055 IMUPLUS fusion pitch; gyro X",
-            "sample_rate_hz": float(1.0 / np.median(d)) if d.size else math.nan, **mapping.metadata(),
-            "transport": "uart", "mapping_verified": False, "mapping_status": MAPPING_STATUS,
-            "omega_source": wheel.label, "omega_assumed": bool(getattr(wheel, "assumed", False)),
-            "stale_limit_s": stale_s,
-            "stale_limit_status": "provisional (#89): 2 control periods from the safety plan, not yet reviewed",
-            "repeated_meaning": "identical 12 data bytes; NOT confirmed stale sensor data",
-            "stale_meaning": "rejected by a freshness rule; a rule outcome, not confirmed stale sensor data",
-            **extra_meta}
-    return dataio.write(path, "imu_stream", cols, meta, units={"theta": "rad", "theta_dot": "rad_s", "age": "ms"},
-                        text=text, version="v1")
+    meta = layer_b_meta(mapping, cfg, wheel, source, synthetic,
+                        float(1.0 / np.median(d)) if d.size else math.nan, **extra_meta)
+    return dataio.write(path, "imu_stream", cols, meta, units=STREAM_UNITS, text=text, version="v1")
 
 
 def write_command_log(records, path, mapping, cfg: dict, controller: str, source: str, synthetic: bool):
     """command_log file (#83) from the same records: what the gate would have sent; actuated is always 0."""
     path = _fresh_or_new(path)
-    cols = {"t": np.array([r.t_start for r in records]),
-            "seq": np.array([r.extra.get("seq", -1) for r in records], float),
-            "theta": np.array([r.theta if r.obs is not None else math.nan for r in records], float),
-            "theta_dot": np.array([r.theta_dot if r.obs is not None else math.nan for r in records], float),
-            "raw": np.array([r.raw_cmd for r in records], float), "sent": np.array([r.sent for r in records]),
-            "actuated": np.array([r.actuated for r in records]),
-            "latched": np.array([r.latched for r in records], float)}
+    rows = [command_row(r) for r in records]
+    cols = {k: np.array([row[k] for row in rows], float) for k in rows[0]}
     if np.all(cols["seq"] < 0):
         del cols["seq"]
-    if np.any(cols["actuated"] != 0.0):
-        raise C.MotorEnableRefused("a record shows an actuated command; this software never drives a motor")
-    meta = {"synthetic": bool(synthetic), "source": source, "date": "",
-            "clock": "Raspberry Pi monotonic clock of the acquisition", "controller": controller,
-            "command_limit": cfg["command"]["limit"], "rate_limit_per_step": cfg["command"]["rate_limit_per_step"],
-            "motor_enabled": False, **mapping.metadata()}
-    return dataio.write(path, "command_log", cols, meta, units={"theta": "rad", "theta_dot": "rad_s"})
+    return dataio.write(path, "command_log", cols, command_log_meta(mapping, cfg, controller, source, synthetic),
+                        units=COMMAND_UNITS)
 
 
 def load_frames(path):

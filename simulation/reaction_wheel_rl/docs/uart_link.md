@@ -5,6 +5,7 @@ replay of the Test U4 bench recording. It has not been run live on the Raspberry
 powered operation. The lean mapping is the provisional breadboard mapping (`docs/bno055_adapter.md`).
 
 Code: `hwprep/uart_link.py`. Tests: `tests/test_hwprep_uart_link.py`. CLI: `scripts/hwprep.py uart-replay`.
+Live motor-disabled run on the Pi (Modes A and B, operator checklist): [live_motor_off.md](live_motor_off.md).
 
 ## Path
 

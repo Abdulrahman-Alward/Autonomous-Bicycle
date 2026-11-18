@@ -363,3 +363,13 @@ def test_a_cleared_frame_still_passes_through_every_other_check(spec):
     big = U.UartFrame(0.05, 0.0545, frame_bytes(400.0, 1.0), 1, "", 0, "flag cleared: identical re-read")
     recs = run(p, steady(5) + [big])
     assert not recs[-1].accepted and recs[-1].kind == "gyro jump"
+
+
+def test_a_sensor_that_stalls_during_acquisition_latches_as_stale(spec):
+    """A repeat during start-up is tolerated once, but not beyond the stale limit: never 'acquiring' forever."""
+    p, ctrl = pipe(spec)
+    a = F(0.0, pitch=1.0)
+    recs = run(p, [a] + [F(0.01 * k, raw=a.raw) for k in range(1, 5)])
+    assert recs[1].kind == "acquiring" and not recs[1].latched
+    stale = next(r for r in recs if r.kind.startswith("stale input"))
+    assert stale.latched and "during acquisition" in stale.reason and ctrl.calls == []
