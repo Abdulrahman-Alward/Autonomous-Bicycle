@@ -1,4 +1,7 @@
-"""Data contracts (version 0, PROPOSED) for every file the hardware work will hand to the controller side.
+"""Data contracts (PROPOSED) for every file the hardware work will hand to the controller side.
+
+Versions: every contract is v0, except the two IMU-to-controller contracts of #71: `imu_frame` (v1, new) and
+`imu_stream` (v1; v0 files stay valid, the v1 columns are optional and the v1 metadata is required only in v1 files).
 
 A file is a CSV with one header row and one run per file, plus a metadata sidecar `<file>.meta.json`.
 Column names carry their unit: `<quantity>_<unit>` (for example `theta_deg`, `gyro_rad_s`, `i_A`); columns without a
@@ -20,6 +23,7 @@ UNITS = {
     "s": ("s", 1.0), "ms": ("s", 1e-3), "us": ("s", 1e-6),
     "rad": ("rad", 1.0), "deg": ("rad", math.pi / 180),
     "rad_s": ("rad/s", 1.0), "deg_s": ("rad/s", math.pi / 180), "rpm": ("rad/s", 2 * math.pi / 60),
+    "dps": ("rad/s", math.pi / 180),      # degrees per second, as the BNO055 logger names its gyro columns
     "m_s2": ("m/s^2", 1.0), "g": ("m/s^2", 9.80665),
     "A": ("A", 1.0), "mA": ("A", 1e-3),
     "V": ("V", 1.0),
@@ -50,6 +54,10 @@ class Contract:
     meta_required: tuple
     nominal_rate_hz: float | None = None
     notes: tuple = field(default_factory=tuple)
+    version: str = "v0"                                   # what write() records
+    accepted_versions: tuple = ("v0",)                    # what load() reads without a warning
+    meta_required_by_version: dict = field(default_factory=dict)   # extra keys required in files of that version
+    text_columns: tuple = ()                              # columns kept as text (not parsed, not unit-converted)
 
     def field(self, name) -> Field:
         return next(f for f in self.fields if f.name == name)
@@ -63,35 +71,105 @@ T_AVAIL = Field("t_avail", ("s", "ms", "us"), required=False,
                 desc="when the sample became available to the controller (end of the sensor read), same clock as t; "
                      "not the moment the sensor measured it")
 
+IMU_V1_META = ("transport", "mapping_verified", "mapping_status", "omega_source", "stale_limit_s",
+               "stale_limit_status")
+
 IMU_STREAM = Contract(
-    "imu_stream", "#71, #81, #82", "Yousef (#68-#71)",
-    "Live or recorded tilt stream as delivered to the controller.",
+    "imu_stream", "#71, #81, #82", "Yousef (#68-#71); v1 rows are written by the controller side from imu_frame",
+    "Lean and lean rate as the controller uses them (Layer B of the #71 agreement), one row per control slot.",
     (T, SEQ, T_AVAIL,
-     Field("theta", ("deg", "rad"), lo=-math.pi / 2, hi=math.pi / 2, desc="calibrated lean, upright = 0, sign per meta positive_lean"),
-     Field("theta_dot", ("deg_s", "rad_s"), lo=-50.0, hi=50.0, desc="lean rate about the balancing axis, same sign as theta"),
-     Field("valid", ("",), required=False, lo=0, hi=1, desc="1 = sample usable, 0 = sensor reported a fault"),
+     Field("theta", ("deg", "rad"), lo=-math.pi / 2, hi=math.pi / 2,
+           desc="lean, upright = 0, sign per meta positive_lean (PROVISIONAL until mounting and #84); "
+                "empty when valid = 0"),
+     Field("theta_dot", ("deg_s", "rad_s"), lo=-50.0, hi=50.0,
+           desc="lean rate about the balancing axis, same sign as theta (PROVISIONAL axis); empty when valid = 0"),
+     Field("valid", ("",), required=False, lo=0, hi=1,
+           desc="1 = usable IMU sample: passed every IMU check on the controller side; 0 = not used (sensor "
+                "fault, failed read, stale, out of range, flagged). Wheel-speed availability is separate (omega_ok). "
+                "In v0 files: 0 = sensor reported a fault"),
      Field("ax", ("m_s2", "g"), required=False), Field("ay", ("m_s2", "g"), required=False),
      Field("az", ("m_s2", "g"), required=False),
      Field("gx", ("rad_s", "deg_s"), required=False), Field("gy", ("rad_s", "deg_s"), required=False),
-     Field("gz", ("rad_s", "deg_s"), required=False)),
+     Field("gz", ("rad_s", "deg_s"), required=False),
+     Field("attempts", ("",), required=False, lo=1, hi=2,
+           desc="v1: UART requests for this frame (2 = one retry after a busy reply)"),
+     Field("repeated", ("",), required=False, lo=0, hi=1,
+           desc="v1: the 12 data bytes equal the previous frame's. A FACT about the bytes, not proof that the sensor "
+                "stopped: a still, quantised signal also repeats by chance"),
+     Field("stale", ("",), required=False, lo=0, hi=1,
+           desc="v1: rejected by a freshness rule (slow read, gap, late use, or a repeated frame first read longer "
+                "ago than the stale limit). A rule outcome, not confirmed stale sensor data"),
+     Field("age", ("ms", "s"), required=False, lo=0.0,
+           desc="v1: time from the read start of the frame's FIRST read to its use (the sensor's own measurement "
+                "time is unknown, so the true age is larger)"),
+     Field("omega", ("rad_s", "rpm"), required=False,
+           desc="v1: wheel speed used by the controller (NOT from the IMU); empty when unavailable"),
+     Field("omega_ok", ("",), required=False, lo=0, hi=1,
+           desc="v1: 1 = a wheel-speed value was available (see meta omega_source; it may be an ASSUMED value)")),
     COMMON_META + ("sensor_model", "filter", "sample_rate_hz", "positive_lean", "balancing_axis", "upright_reference"),
     100.0,
     ("positive_lean: 'right' or 'left' as seen from BEHIND the prototype; theta > 0 for that lean.",
      "theta_dot must be the time derivative of theta (same sign); state its unit in the header.",
      "t is when the read started; t_avail (optional) is when it finished. A sample whose data was already older "
-     "than the stale limit when it became available is not used."))
+     "than the stale limit when it became available is not used.",
+     "v1 metadata: transport ('uart' or 'i2c'); mapping_verified (false until the IMU is mounted (#70/#75) and the "
+     "direction is checked (#84)); mapping_status (text); omega_source ('unavailable', 'encoder' or an ASSUMED "
+     "value, stated as such); stale_limit_s and stale_limit_status ('provisional (#89)' until the safety review).",
+     "v1 text column `flag`: the reason a row is not usable (empty when valid = 1)."),
+    version="v1", accepted_versions=("v0", "v1"), meta_required_by_version={"v1": IMU_V1_META},
+    text_columns=("flag",))
+
+IMU_STREAM_V0_FIELDS = IMU_STREAM.fields[:12]       # t ... gz: the v0 columns (known-angle and sweep files keep them)
+
+IMU_FRAME = Contract(
+    "imu_frame", "#71", "Yousef (#68-#71): the Raspberry Pi acquisition (pi_tools/bno055_uart_diag.py)",
+    "Raw BNO055 frames as acquired, one row per 10 ms control slot (Layer A of the #71 agreement). Sensor frame, "
+    "not the bicycle frame: nothing here says which axis is the lean.",
+    (SEQ,
+     Field("t_sched", ("s",), required=False, desc="scheduled start of the slot (monotonic)"),
+     Field("t_start", ("s",), desc="request sent (monotonic); the data is at least this old"),
+     Field("t_end", ("s",), desc="data available to the program, after a retry if any (monotonic)"),
+     Field("read", ("ms",), required=False, lo=0.0, desc="t_end - t_start"),
+     Field("late", ("ms",), required=False, desc="start delay after t_sched"),
+     Field("skipped", ("",), required=False, lo=0, desc="slots skipped before this one"),
+     Field("acq_ok", ("",), lo=0, hi=1, desc="1 = complete, well-formed reply (0xBB, 12 bytes); NOT a check of "
+                                            "the values"),
+     Field("attempts", ("",), required=False, lo=1, hi=2, desc="2 = one retry after 0xEE 0x07"),
+     Field("gyro_x", ("dps", "deg_s", "rad_s"), required=False, lo=-2000 * math.pi / 180, hi=2000 * math.pi / 180),
+     Field("gyro_y", ("dps", "deg_s", "rad_s"), required=False, lo=-2000 * math.pi / 180, hi=2000 * math.pi / 180),
+     Field("gyro_z", ("dps", "deg_s", "rad_s"), required=False, lo=-2000 * math.pi / 180, hi=2000 * math.pi / 180),
+     Field("heading", ("deg", "rad"), required=False, lo=0.0, hi=2 * math.pi),
+     Field("roll", ("deg", "rad"), required=False, lo=-math.pi / 2, hi=math.pi / 2),
+     Field("pitch", ("deg", "rad"), required=False, lo=-math.pi, hi=math.pi),
+     Field("suspect", ("",), required=False, lo=0, hi=1, desc="the logger's bit-pattern screen (a hint, not proof)"),
+     Field("same_as_prev", ("",), required=False, lo=0, hi=1,
+           desc="12 bytes equal the previous frame's (identical values, not confirmed stale data)"),
+     Field("cal_read", ("",), required=False, lo=0, hi=1), Field("cal", ("ms",), required=False),
+     Field("cal_sys", ("",), required=False), Field("cal_gyro", ("",), required=False),
+     Field("cal_accel", ("",), required=False), Field("cal_mag", ("",), required=False)),
+    ("interface", "port", "baud", "clock", "rate_hz_target", "retry_overrun"),
+    100.0,
+    ("raw_hex (text): the 12 data bytes of registers 0x14-0x1F as hex: gyro X, Y, Z, heading, roll, pitch, signed "
+     "little-endian 16-bit, 16 LSB per deg/s or degree (UNIT_SEL 0x80). Empty when acq_ok = 0.",
+     "error / first_error (text): the failed reply, and the busy reply that was retried.",
+     "The sensor publishes on its own clock (about 99.3 Hz measured, 100 Hz +-1 % datasheet); it does not report "
+     "when it measured the values.",
+     "This is the format of the Test U4 recordings; their metadata comes from the logger, so the common metadata "
+     "keys are not required here."),
+    version="v1", accepted_versions=("v1",),
+    text_columns=("raw_hex", "error", "first_error", "flags", "phase", "cal_error"))
 
 IMU_KNOWN_ANGLES = Contract(
     "imu_known_angles", "#69, #82", "Yousef (#69)",
     "Readings held at known reference angles (at least 10 per position: 0, +5, -5 deg).",
-    IMU_STREAM.fields + (Field("reference", ("deg", "rad"), lo=-math.pi / 2, hi=math.pi / 2,
+    IMU_STREAM_V0_FIELDS + (Field("reference", ("deg", "rad"), lo=-math.pi / 2, hi=math.pi / 2,
                                desc="reference angle from the fixture or inclinometer"),),
     IMU_STREAM.meta_required + ("reference_instrument",), 100.0)
 
 IMU_SWEEP = Contract(
     "imu_sweep", "#82", "Yousef (#69)",
     "Slow manual tilt 0 -> +5 -> 0 -> -5 -> 0 deg (lean-rate unit and sign check).",
-    IMU_STREAM.fields, IMU_STREAM.meta_required, 100.0)
+    IMU_STREAM_V0_FIELDS, IMU_STREAM.meta_required, 100.0)
 
 COMMAND_LOG = Contract(
     "command_log", "#83, #84", "controller side (malhuwaivi-lab)",
@@ -144,7 +222,8 @@ BALANCE_LOG = Contract(
     100.0,
     ("outcome: 'success', 'fall', 'safe_stop' or 'aborted' as labelled by the test team.",))
 
-CONTRACTS = {c.name: c for c in (IMU_STREAM, IMU_KNOWN_ANGLES, IMU_SWEEP, COMMAND_LOG, MOTOR_RUN, TIMING_TRIAL, BALANCE_LOG)}
+CONTRACTS = {c.name: c for c in (IMU_FRAME, IMU_STREAM, IMU_KNOWN_ANGLES, IMU_SWEEP, COMMAND_LOG, MOTOR_RUN,
+                                  TIMING_TRIAL, BALANCE_LOG)}
 
 # Prototype mass properties and constants (#85): entered in configs/measured_params_template.toml, not CSV.
 MEASURED_STATUSES = ("measured", "datasheet", "CAD")
@@ -171,13 +250,13 @@ def to_si(token: str, values, meta=None, dt=None):
 
 def markdown() -> str:
     """Human-readable contract tables (docs/data_contracts_v0.md is generated from this)."""
-    L = [f"# Data contracts {VERSION} (PROPOSED, to be agreed with the data owners)", "",
+    L = [f"# Data contracts (PROPOSED, to be agreed with the data owners)", "",
          "Generated from `hwprep/contracts.py`. One CSV per run with a header row; column names carry their unit "
          "(`<quantity>_<unit>`); a metadata sidecar `<file>.meta.json` holds the listed keys. Timestamps come from one "
          "monotonic clock. Converted to SI on load.", "",
          "Common metadata: " + ", ".join(f"`{k}`" for k in COMMON_META) + " (`synthetic` must be false for real data).", ""]
     for c in CONTRACTS.values():
-        L += [f"## `{c.name}` ({c.issues}; data from {c.owner})", "", c.description, "",
+        L += [f"## `{c.name}` {c.version} ({c.issues}; data from {c.owner})", "", c.description, "",
               f"Nominal rate: {c.nominal_rate_hz:g} Hz." if c.nominal_rate_hz else "One row per trial.", "",
               "| Column | Accepted units | Required | Plausible range (SI) | Meaning |", "|---|---|---|---|---|"]
         for f in c.fields:
@@ -186,5 +265,11 @@ def markdown() -> str:
             L.append(f"| {f.name} | {names} | {'yes' if f.required else 'no'} | {rng} | {f.desc} |")
         extra = [k for k in c.meta_required if k not in COMMON_META]
         L += ["", "Metadata: " + ", ".join(f"`{k}`" for k in extra) + "."]
+        for v, keys in c.meta_required_by_version.items():
+            L += [f"Also required in {v} files: " + ", ".join(f"`{k}`" for k in keys) + "."]
+        if len(c.accepted_versions) > 1:
+            L += [f"Accepted versions: {', '.join(c.accepted_versions)} (files of an earlier version stay valid)."]
+        if c.text_columns:
+            L += ["Text columns (kept as text): " + ", ".join(f"`{k}`" for k in c.text_columns) + "."]
         L += [f"- {n}" for n in c.notes] + [""]
     return "\n".join(L) + "\n"

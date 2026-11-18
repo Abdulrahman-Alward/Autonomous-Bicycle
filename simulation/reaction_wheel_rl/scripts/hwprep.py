@@ -8,7 +8,8 @@
     .venv/bin/python scripts/hwprep.py bno055-replay BENCH.csv (--pitch-zero DEG | --zero-phase P) [--controller v2] [--reset-after-latch]
                      # provisional BNO055 mapping -> imu_stream file / motor-disabled replay through the causal checks
     .venv/bin/python scripts/hwprep.py uart-replay UART.csv (--pitch-zero DEG | --zero-phase P) [--assume-wheel-at-rest]
-                     [--reset-after-latch]   # UART recording -> six PPO v2 inputs -> v2 -> gate (motor disabled, offline)
+                     [--reset-after-latch] [--out DIR]  # UART recording -> six PPO v2 inputs -> v2 -> gate (motor
+                     # disabled, offline); --out writes the #71 Layer B and command-log files
     .venv/bin/python scripts/hwprep.py motor-off IMU.csv --controller lqr_tuned [--out LOG.csv]   # #83 / #84
     .venv/bin/python scripts/hwprep.py direction --controller v2 [--positive-lean right]          # #84
     .venv/bin/python scripts/hwprep.py timing TRIALS.csv         # #87
@@ -72,6 +73,7 @@ def main(argv=None):
         if name == "uart-replay":
             a.add_argument("--assume-wheel-at-rest", action="store_true",
                            help="motor-off replay only: use an ASSUMED 0 rad/s (no encoder exists yet)")
+            a.add_argument("--out", help="new folder for the #71 Layer B (imu_stream v1) and command_log files")
     a = sp.add_parser("motor-off"); a.add_argument("imu"); a.add_argument("--controller", default="lqr_tuned")
     a.add_argument("--seed", type=int, default=0); a.add_argument("--out")
     a = sp.add_parser("direction"); a.add_argument("--controller", default="lqr_tuned"); a.add_argument("--seed", type=int, default=0)
@@ -122,7 +124,8 @@ def main(argv=None):
         mapping = bno055.Bno055Mapping(zero, args.sign)
         ctrl, spec = C.load_controller(args.controller, args.seed)
         wheel = uart_link.AssumedWheelAtRest() if args.assume_wheel_at_rest else uart_link.UnavailableWheel()
-        res = uart_link.replay_recording(args.bench, mapping, CFG, ctrl, spec, wheel, args.reset_after_latch)
+        res = uart_link.replay_recording(args.bench, mapping, CFG, ctrl, spec, wheel, args.reset_after_latch,
+                                         out_dir=args.out, controller_name=f"{args.controller} seed {args.seed}")
         res["controller"] = f"{args.controller} seed {args.seed} (simulation-only model, motor disabled)"
         if args.json:
             _print(res)

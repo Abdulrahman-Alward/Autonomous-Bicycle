@@ -34,7 +34,9 @@ The validator thresholds and the repeated-frame rule are PROPOSALS for the team'
 from __future__ import annotations
 
 import csv
+import hashlib
 import importlib
+import json
 import math
 import sys
 from dataclasses import dataclass, field
@@ -42,8 +44,8 @@ from pathlib import Path
 
 import numpy as np
 
-from . import controller_io as C
-from .bno055 import CausalValidator, MotorOffWheel, Verdict
+from . import controller_io as C, dataio
+from .bno055 import MAPPING_STATUS, CausalValidator, MotorOffWheel, Verdict
 
 PI_TOOLS = Path(__file__).resolve().parents[1] / "pi_tools"
 INPUT_SOURCES = ("theta: IMU Euler pitch (provisional mapping)", "theta_dot: IMU gyro X (provisional mapping)",
@@ -67,6 +69,7 @@ class UartFrame:
     error: str = ""
     suspect: int = 0               # the logger's causal bit-pattern flag (kept from the I2C work; conservative)
     confirm: str = ""              # result of the re-read after a flag (live source only), "" = no re-read
+    seq: int = -1                  # slot counter from the acquisition (gaps = missing slots); -1 = unknown
 
 
 class UnavailableWheel:
@@ -101,7 +104,8 @@ class RecordedUartSource:
             ok = r["acq_ok"] == "1" and len(r["raw_hex"]) == 24
             yield UartFrame(float(r["t_start_s"]), float(r["t_end_s"]), bytes.fromhex(r["raw_hex"]) if ok else None,
                             int(r.get("attempts") or 1), r.get("error") or r.get("first_error") or "",
-                            int(r.get("suspect", "0") == "1")), r.get("phase", "")
+                            int(r.get("suspect", "0") == "1"), "", int(r["seq"]) if r.get("seq") else -1), \
+                r.get("phase", "")
 
 
 class UartProtocolSource:
@@ -128,6 +132,7 @@ class UartProtocolSource:
         self.read_data = self.U.data_reader(dev.read, retry_overrun, sleep, self.record)
         self.flags = self.L.AnomalyFlags()
         self.confirm_by_reread = bool(confirm_by_reread)
+        self.seq = 0
 
     def read(self) -> UartFrame:
         t0 = self.clock()
@@ -155,7 +160,8 @@ class UartProtocolSource:
                         confirm = (f"flag {flags} kept: re-read failed ({why})" if again is None else
                                    f"flag {flags} kept: re-read returned different bytes")
         t1 = self.clock()
-        return UartFrame(t0, t1, raw, attempts, err or first_error, suspect, confirm)
+        self.seq += 1
+        return UartFrame(t0, t1, raw, attempts, err or first_error, suspect, confirm, self.seq - 1)
 
 
 # ---------------------------------------------------------------- validation with repeated-frame handling
@@ -264,9 +270,13 @@ class UartMotorOffPipeline:
             g = self.gate.step(0.0)                       # start-up: hold 0, controller not called, no latch
         else:
             g = self.gate.step(raw, ok, reason)
+        extra = {"seq": f.seq, "imu_ok": v.ok, "imu_reason": v.reason,
+                 "first_t": self.v.last_first_t if repeated and self.v.last_first_t is not None else f.t_start}
+        if f.confirm:
+            extra["confirm"] = f.confirm
         return Record(f.t_start, f.t_end, use, f.attempts, f.error, repeated, ok, kind, reason, v.theta, v.theta_dot,
                       omega, bool(getattr(self.wheel, "assumed", False)), obs, g.raw, g.sent, g.actuated, g.latched,
-                      g.reason, {"confirm": f.confirm} if f.confirm else {})
+                      g.reason, extra)
 
 
 def run_live_loop(source, pipe: UartMotorOffPipeline, clock, sleep, seconds: float, period: float = 0.01) -> list:
@@ -293,7 +303,8 @@ def run_live_loop(source, pipe: UartMotorOffPipeline, clock, sleep, seconds: flo
     return out
 
 
-def replay_recording(path, mapping, cfg: dict, ctrl, spec, wheel, reset_after_latch=False) -> dict:
+def replay_recording(path, mapping, cfg: dict, ctrl, spec, wheel, reset_after_latch=False, out_dir=None,
+                     controller_name="controller") -> dict:
     """Feed a UART recording through the pipeline in recorded time (use time = end of each read). Each recorded
     phase is a separate run (the logger pauses between phases), so the pipeline starts again at a phase change.
     reset_after_latch is an OFFLINE analysis option so the whole file is exercised; a real latch needs a person."""
@@ -301,13 +312,14 @@ def replay_recording(path, mapping, cfg: dict, ctrl, spec, wheel, reset_after_la
     pipe = UartMotorOffPipeline(ctrl, spec, gate, UartFrameValidator(mapping, cfg), wheel)
     src = RecordedUartSource(path)
     kinds, latches, calls, sent, actuated, ages, retried = {}, [], 0, [], 0, [], 0
-    per_phase, reused, rejected_rep, current = {}, 0, 0, None
+    per_phase, reused, rejected_rep, current, by_phase = {}, 0, 0, None, {}
     for f, phase in src.frames():
         if phase != current:
             if current is not None:
                 pipe.reset()
             current = phase
         r = pipe.step(f)
+        by_phase.setdefault(phase or "all", []).append(r)
         reused += r.repeated and r.accepted
         rejected_rep += r.repeated and r.kind == "stale input (repeated frame)"
         ph = per_phase.setdefault(phase or "all", {"samples": 0, "accepted": 0, "latches": 0})
@@ -329,6 +341,17 @@ def replay_recording(path, mapping, cfg: dict, ctrl, spec, wheel, reset_after_la
             pipe.reset()
     sent = np.array(sent)
     a = np.array(ages) if ages else None
+    written = []
+    if out_dir is not None:
+        out_dir = Path(out_dir)
+        src_meta = dataio.meta_path(path)
+        synthetic = bool(json.loads(src_meta.read_text()).get("synthetic", True)) if src_meta.exists() else True
+        for ph, recs in by_phase.items():
+            info = f"replay of {Path(path).name}, phase {ph} (OFFLINE, motor disabled)"
+            written.append(str(write_layer_b(recs, out_dir / f"imu_stream_{ph}.csv", mapping, cfg, wheel, info,
+                                             synthetic, source_sha256=_sha(path))))
+            written.append(str(write_command_log(recs, out_dir / f"command_log_{ph}.csv", mapping, cfg,
+                                                 controller_name, info, synthetic)))
     return {"file": Path(path).name, "samples_processed": len(sent), "samples_in_file": len(src.rows),
             "rejected_by_kind": kinds, "controller_calls": calls,
             "repeated_frames_reused": reused, "repeated_frames_rejected": rejected_rep,
@@ -339,6 +362,7 @@ def replay_recording(path, mapping, cfg: dict, ctrl, spec, wheel, reset_after_la
             "actuated_nonzero": int(actuated), "wheel_speed": wheel.label,
             "wheel_speed_assumed": bool(getattr(wheel, "assumed", False)), "inputs": list(INPUT_SOURCES),
             "mapping": mapping.metadata(), "reset_after_latch": bool(reset_after_latch),
+            "written": written,
             "note": "OFFLINE replay of a bench recording; not live hardware validation. Motor disabled."}
 
 
@@ -347,3 +371,108 @@ def _count(items) -> dict:
     for i in items:
         out[i] = out.get(i, 0) + 1
     return out
+
+
+def _sha(path) -> str:
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def _fresh_or_new(path):
+    path = Path(path)
+    if path.exists() or dataio.meta_path(path).exists():
+        raise FileExistsError(f"{path} exists; every run writes new files")
+    return path
+
+
+# ---------------------------------------------------------------- the #71 contract files (Layer A in, Layer B out)
+def stream_columns(records) -> tuple:
+    """(numeric columns in SI, text columns) of imu_stream v1 rows from pipeline records. IMU validity and wheel-speed
+    availability are kept apart: `valid` is the IMU checks only; `omega_ok` says whether a wheel speed existed."""
+    t = np.array([r.t_start for r in records])
+    imu_ok = np.array([bool(r.extra.get("imu_ok", r.accepted)) for r in records])
+    th = np.array([r.theta if ok else math.nan for r, ok in zip(records, imu_ok)], float)
+    thd = np.array([r.theta_dot if ok else math.nan for r, ok in zip(records, imu_ok)], float)
+    om = np.array([r.omega for r in records], float)
+    cols = {"t": t, "seq": np.array([r.extra.get("seq", -1) for r in records], float),
+            "t_avail": np.array([r.t_end for r in records]), "theta": th, "theta_dot": thd,
+            "valid": imu_ok.astype(float), "attempts": np.array([r.attempts for r in records], float),
+            "repeated": np.array([r.repeated for r in records], float),
+            "stale": np.array([(r.extra.get("imu_reason") or r.reason).startswith("stale input") for r in records],
+                              float),
+            "age": np.array([r.use_s - r.extra.get("first_t", r.t_start) for r in records]),
+            "omega": om, "omega_ok": np.isfinite(om).astype(float)}
+    if np.all(cols["seq"] < 0):
+        del cols["seq"]
+    flags = ["" if ok else (r.extra.get("imu_reason") or r.reason) for r, ok in zip(records, imu_ok)]
+    return cols, {"flag": flags}
+
+
+def write_layer_b(records, path, mapping, cfg: dict, wheel, source: str, synthetic: bool, **extra_meta):
+    """imu_stream v1 file (#71 Layer B) from pipeline records. Never overwrites."""
+    path = _fresh_or_new(path)
+    cols, text = stream_columns(records)
+    d = np.diff(cols["t"])
+    stale_s = cfg["imu"]["stale_periods"] / cfg["imu"]["nominal_rate_hz"]
+    meta = {"synthetic": bool(synthetic), "source": source, "date": "",
+            "clock": "Raspberry Pi monotonic clock (time.monotonic) of the acquisition; t = read start, t_avail = "
+                     "data available. The sensor's own measurement time is unknown.",
+            "sensor_model": "BNO055", "filter": "BNO055 IMUPLUS fusion pitch; gyro X",
+            "sample_rate_hz": float(1.0 / np.median(d)) if d.size else math.nan, **mapping.metadata(),
+            "transport": "uart", "mapping_verified": False, "mapping_status": MAPPING_STATUS,
+            "omega_source": wheel.label, "omega_assumed": bool(getattr(wheel, "assumed", False)),
+            "stale_limit_s": stale_s,
+            "stale_limit_status": "provisional (#89): 2 control periods from the safety plan, not yet reviewed",
+            "repeated_meaning": "identical 12 data bytes; NOT confirmed stale sensor data",
+            "stale_meaning": "rejected by a freshness rule; a rule outcome, not confirmed stale sensor data",
+            **extra_meta}
+    return dataio.write(path, "imu_stream", cols, meta, units={"theta": "rad", "theta_dot": "rad_s", "age": "ms"},
+                        text=text, version="v1")
+
+
+def write_command_log(records, path, mapping, cfg: dict, controller: str, source: str, synthetic: bool):
+    """command_log file (#83) from the same records: what the gate would have sent; actuated is always 0."""
+    path = _fresh_or_new(path)
+    cols = {"t": np.array([r.t_start for r in records]),
+            "seq": np.array([r.extra.get("seq", -1) for r in records], float),
+            "theta": np.array([r.theta if r.obs is not None else math.nan for r in records], float),
+            "theta_dot": np.array([r.theta_dot if r.obs is not None else math.nan for r in records], float),
+            "raw": np.array([r.raw_cmd for r in records], float), "sent": np.array([r.sent for r in records]),
+            "actuated": np.array([r.actuated for r in records]),
+            "latched": np.array([r.latched for r in records], float)}
+    if np.all(cols["seq"] < 0):
+        del cols["seq"]
+    if np.any(cols["actuated"] != 0.0):
+        raise C.MotorEnableRefused("a record shows an actuated command; this software never drives a motor")
+    meta = {"synthetic": bool(synthetic), "source": source, "date": "",
+            "clock": "Raspberry Pi monotonic clock of the acquisition", "controller": controller,
+            "command_limit": cfg["command"]["limit"], "rate_limit_per_step": cfg["command"]["rate_limit_per_step"],
+            "motor_enabled": False, **mapping.metadata()}
+    return dataio.write(path, "command_log", cols, meta, units={"theta": "rad", "theta_dot": "rad_s"})
+
+
+def load_frames(path):
+    """Read a Layer A file (imu_frame) and cross-check every raw frame against its decoded columns."""
+    ds = dataio.load(path, "imu_frame")
+    raw = ds.text.get("raw_hex")
+    if raw is None:
+        ds.errors.append("text column raw_hex missing")
+        return ds
+    L = pi_tool("bno055_diag_logger")
+    names = ("gyro_x", "gyro_y", "gyro_z", "heading", "roll", "pitch")
+    ok = ds["acq_ok"] > 0.5
+    bad_len = mismatch = 0
+    for i, h in enumerate(raw):
+        if not ok[i]:
+            continue
+        if len(h) != 2 * L.DATA_LEN:
+            bad_len += 1
+            continue
+        vals = np.radians(L.decode(bytes.fromhex(h)))
+        got = [ds[n][i] if n in ds else math.nan for n in names]
+        if any(math.isfinite(g) and abs(g - v) > 1e-9 for g, v in zip(got, vals)):
+            mismatch += 1
+    if bad_len:
+        ds.errors.append(f"{bad_len} rows with acq_ok = 1 but raw_hex is not 12 bytes")
+    if mismatch:
+        ds.errors.append(f"{mismatch} rows whose decoded columns differ from raw_hex")
+    return ds

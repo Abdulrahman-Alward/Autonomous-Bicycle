@@ -25,6 +25,53 @@ UART frame (pi_tools/bno055_uart_diag.py protocol, one retry after 0xEE 0x07)
 | 3 | wheel speed / 419.58 rad/s | **no source exists** (encoder: #55/#58) | default `UnavailableWheel`: the controller is never called. `--assume-wheel-at-rest` gives an ASSUMED 0 for motor-off replays only, labelled in every record |
 | 4-6 | last three sent commands | CommandGate history | as in the existing pipeline |
 
+## #71 data contract (proposed, awaiting agreement)
+
+The agreement has two layers, defined in `hwprep/contracts.py` and listed in
+[data_contracts_v0.md](data_contracts_v0.md).
+
+**`imu_frame` v1 (Layer A)** is what the Raspberry Pi acquisition delivers: one row per 10 ms slot, in the Test U4
+format. It holds:
+- the sample counter;
+- the scheduled, request and data-available times on the Pi's monotonic clock;
+- the read status and retries;
+- the 12 raw bytes (`raw_hex`) and their decoded values in deg/s and degrees.
+
+`uart_link.load_frames` checks every raw frame against its decoded columns.
+
+**`imu_stream` v1 (Layer B)** is what the controller uses, written by `uart_link.write_layer_b`. It holds lean (rad),
+lean rate (rad/s), the read times, and these quality columns:
+
+| Column | Meaning |
+|---|---|
+| `valid` | the IMU checks only |
+| `attempts` | 2 = one retry after a busy reply |
+| `repeated` | identical bytes: a fact about the data, **not** confirmed stale data |
+| `stale` | rejected by a freshness rule: a rule outcome, **not** confirmed stale data |
+| `age` | from the frame's first read |
+| `omega`, `omega_ok` | wheel speed, separate from the IMU |
+| `flag` | the reason a row is not usable |
+
+The v1 metadata states:
+- `transport = uart`;
+- `mapping_verified = false`, with the provisional axis, sign and zero;
+- `omega_source` (unavailable, or an ASSUMED value);
+- `stale_limit_s = 0.02`, with `stale_limit_status = provisional (#89)`.
+
+**Compatibility.** v0 `imu_stream` files stay valid:
+- the new columns are optional;
+- the v1 metadata is required only in v1 files;
+- `dataio.write` keeps writing v0 unless v1 is requested.
+
+`uart-replay --out DIR` writes Layer B and a `command_log` per recorded phase.
+
+**Provisional until mounting (#70/#75) and the direction check (#84):**
+- the lean axis (sensor pitch and gyro X);
+- the upright zero (bench resting pitch);
+- the positive lean direction (right, seen from behind).
+
+**Provisional until the safety review (#89):** the 20 ms freshness limit.
+
 ## Timing rules
 
 - **Freshness clock.** Every frame carries its read start and end on the Pi's monotonic clock. The sensor does not
@@ -41,7 +88,7 @@ UART frame (pi_tools/bno055_uart_diag.py protocol, one retry after 0xEE 0x07)
 
 ## Results
 
-### Software tests (`tests/test_hwprep_uart_link.py`, 24 tests)
+### Software tests (`tests/test_hwprep_uart_link.py`, 24 tests; contract: `tests/test_hwprep_contract_71.py`, 13 tests)
 
 The tests cover:
 - the six-input layout;
