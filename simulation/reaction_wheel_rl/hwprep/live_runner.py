@@ -8,9 +8,15 @@ Mode A (default): wheel speed UNAVAILABLE. Live UART acquisition, start-up check
     watchdog and the logs are exercised. PPO is never called (the gate latches at the first usable sample, because
     PPO v2 cannot run without wheel speed).
 Mode B: wheel speed ASSUMED 0 rad/s, ONLY with the motor physically disconnected and the wheel at rest. Adds the
-    six-input observation, numpy inference of the frozen PPO v2 seed 2, the command limits and latch/reset
-    behaviour. The assumption is logged in every file. Requires --confirm-motor-disconnected and a typed
+    six-input observation, numpy inference of the frozen PPO v2 seed 2, the command limits and the fail-closed
+    latch. The assumption is logged in every file. Requires --confirm-motor-disconnected and a typed
     confirmation.
+
+Mid-run resets are disabled (#89 decision): every reset request is refused and logged, and the gate, validator and
+controller are left as they are. A latch therefore ends the useful inference part of a run; IMU rows are still logged
+until the operator ends the session (q or Ctrl+C) or the time runs out. Latches, watchdog events and refused resets
+are also shown on the operator's terminal through an optional notify hook, which must not block (the CLI queues the
+text for a separate writer thread).
 
 Reused, not duplicated: the UART protocol, start-up and status checks (pi_tools/bno055_uart_diag.py and
 bno055_diag_logger.py), the frame source, validator and pipeline (hwprep/uart_link.py), the command gate
@@ -56,7 +62,7 @@ MODES = {
     "B": {"wheel": "ASSUMED 0 rad/s (motor physically disconnected, wheel at rest)", "controller": "PPO v2 seed 2",
           "validates": ["everything in Mode A", "the six-input observation from live readings",
                         "numpy inference of the frozen seed 2 and its timing on the Pi",
-                        "command clamp, rate limit, latch and operator reset"],
+                        "command clamp, rate limit and fail-closed latch (mid-run resets are refused)"],
           "does_not_validate": ["wheel-speed sensing (0 is an assumption, not a reading)",
                                 "motor direction, response or actuator delay", "closed-loop behaviour or balancing",
                                 "the mounted lean axis, sign and zero (provisional, breadboard)"]},
@@ -64,6 +70,11 @@ MODES = {
 # operator aid for the upright reference (not a safety limit): 2 s of readings must be valid, still and steady
 ZERO = {"seconds": 2.0, "min_valid_share": 0.9, "max_pitch_range_deg": 0.5, "max_abs_gyro_dps": 2.0}
 WATCHDOG_PERIODS = 2          # safety plan: control loop late by more than 2 periods -> motor off (here: latch)
+RESET_POLICY = ("none (#89): every mid-run reset request is refused and logged; a latch stays until the run ends, "
+                "so it ends the useful inference part of the run")
+LATCH_NOTE = {"A": "command held at 0; Mode A never runs PPO; IMU logging continues until the run ends",
+              "B": "command held at 0 and PPO is not run again in this run; IMU logging continues. Resets are "
+                   "disabled (#89): end the session with q + Enter or Ctrl+C"}
 FORBIDDEN_IMPORTS = ("RPi", "gpiozero", "pigpio", "lgpio", "smbus", "spidev", "pwmio", "pulseio", "board",
                      "busio", "digitalio")
 
@@ -258,19 +269,32 @@ def measure_zero(source, clock, sleep, files, L, input_fn, period=0.01) -> tuple
 class LiveSession:
     """Fixed 10 ms deadlines. Per slot: read one frame, run the existing pipeline, log three rows. Watchdog: a slot
     started more than 2 periods late latches the gate; missed slots are skipped and logged. Operator commands:
-    'r' = reset after a latch (audited; the sensor is re-acquired before the controller runs), 'q' = stop."""
+    'q' = stop; 'r' = reset request, always REFUSED and logged (#89: no mid-run resets; the latch stays).
+    notify(text), if given, shows latches, watchdog events and refused resets on the terminal. It must return at once
+    (the CLI only queues the text); if it raises, the failure is counted and logged and the run carries on unchanged."""
 
-    def __init__(self, mode, source, mapping, cfg, files, clock, sleep, commands, controller, L, period=0.01):
+    def __init__(self, mode, source, mapping, cfg, files, clock, sleep, commands, controller, L, period=0.01,
+                 notify=None):
         self.mode, self.source, self.files, self.clock, self.sleep = mode, source, files, clock, sleep
-        self.commands, self.ctrl, self.L, self.period = commands, controller, L, period
+        self.commands, self.ctrl, self.L, self.period, self.notify = commands, controller, L, period, notify
         self.wheel = AssumedWheelAtRest() if mode == "B" else UnavailableWheel()
         self.gate = C.CommandGate(cfg["command"]["limit"], cfg["command"]["rate_limit_per_step"], V2_SPEC.history)
         self.pipe = UartMotorOffPipeline(controller, V2_SPEC, self.gate, UartFrameValidator(mapping, cfg), self.wheel)
         self.stats = {"slots_planned": 0, "slots_run": 0, "missed_slots": 0, "watchdog_events": 0, "latches": [],
-                      "resets": 0, "controller_calls": 0, "imu_valid": 0, "repeated": 0, "stale": 0,
-                      "rejected_by_kind": {}, "retried_reads": 0, "max_abs_sent": 0.0, "actuated_nonzero": 0,
-                      "read_ms": [], "late_ms": []}
+                      "resets": 0, "resets_refused": 0, "notify_failures": 0, "controller_calls": 0, "imu_valid": 0,
+                      "repeated": 0, "stale": 0, "rejected_by_kind": {}, "retried_reads": 0, "max_abs_sent": 0.0,
+                      "actuated_nonzero": 0, "read_ms": [], "late_ms": []}
         self.status, self.stop_requested = "running", False
+
+    def _notify(self, t, slot, text):
+        """Show a safety message on the terminal. Never changes the run: a failing hook is counted and logged."""
+        if self.notify is None:
+            return
+        try:
+            self.notify(text)
+        except Exception as exc:                          # noqa: BLE001 - the display is an aid, not a control path
+            self.stats["notify_failures"] += 1
+            self.files.event(t, slot, "notify_failed", f"{type(exc).__name__}: {exc}")
 
     def _operator(self, slot):
         for raw in self.commands():
@@ -279,13 +303,13 @@ class LiveSession:
             if cmd == "q":
                 self.stop_requested = True
                 self.files.event(now, slot, "operator_stop", "q")
-            elif cmd == "r":
-                if self.gate.latched:
-                    self.files.event(now, slot, "operator_reset", f"cleared latch: {self.gate.reason}")
-                    self.stats["resets"] += 1
-                    self.pipe.reset()                     # gate, validator and controller start again
-                else:
-                    self.files.event(now, slot, "operator_reset_ignored", "not latched")
+            elif cmd == "r":                              # #89: no mid-run resets; nothing is reset or cleared
+                state = f"latch kept: {self.gate.reason}" if self.gate.latched else "not latched"
+                self.stats["resets_refused"] += 1
+                self.files.event(now, slot, "operator_reset_refused",
+                                 f"refused: mid-run resets are disabled (#89); {state}")
+                self._notify(now, slot, f"[slot {slot}] RESET REFUSED: mid-run resets are disabled (#89); {state}. "
+                                        "End the session with q + Enter or Ctrl+C.")
             elif cmd:
                 self.files.event(now, slot, "operator_unknown", cmd)
 
@@ -313,7 +337,9 @@ class LiveSession:
                     msg = f"watchdog: control loop {1e3 * (now - due):.1f} ms late (limit {WATCHDOG_PERIODS} periods)"
                     already = self.gate.reason if self.gate.latched else ""
                     self.gate.latch(msg)
-                    self.files.event(now, k, "watchdog", msg + (f"; already latched: {already}" if already else ""))
+                    detail = msg + (f"; already latched: {already}" if already else "")
+                    self.files.event(now, k, "watchdog", detail)
+                    self._notify(now, k, f"[slot {k}] WATCHDOG: {detail}")
                 k += skipped
                 if k >= n:
                     break
@@ -324,7 +350,9 @@ class LiveSession:
             self._log(k, due, late, skipped, f, rec, prev_raw)
             if rec.latched and not was_latched:
                 self.stats["latches"].append({"slot": k, "reason": rec.latch_reason})
-                self.files.event(self.clock(), k, "latch", rec.latch_reason)
+                t_ev = self.clock()
+                self.files.event(t_ev, k, "latch", rec.latch_reason)
+                self._notify(t_ev, k, f"[slot {k}] LATCH: {rec.latch_reason} -- {LATCH_NOTE[self.mode]}")
             was_latched = rec.latched
             prev_raw = f.raw if f.raw is not None else prev_raw
             k += 1
@@ -366,10 +394,10 @@ class LiveSession:
 # ---------------------------------------------------------------- orchestration with fail-closed shutdown
 def run_live(mode, seconds, out_dir, cfg, port="/dev/serial0", port_factory=None, model=None, pitch_zero=None,
              sign=1, confirm_motor_disconnected=False, clock=time.monotonic, sleep=time.sleep, input_fn=input,
-             commands=None, label="live") -> dict:
+             commands=None, label="live", notify=None) -> dict:
     """One motor-disabled live run. Returns the summary (also written to run_summary.json). Never raises for a run
     failure: the status says what happened. Raises before anything else only for invalid arguments or a missing
-    Mode B confirmation, and FileExistsError if the output folder exists."""
+    Mode B confirmation, and FileExistsError if the output folder exists. notify: see LiveSession."""
     if mode not in MODES:
         raise ValueError("mode must be 'A' or 'B'")
     actor = None
@@ -399,8 +427,10 @@ def run_live(mode, seconds, out_dir, cfg, port="/dev/serial0", port_factory=None
                               "stale_status": "provisional (#89)", "watchdog_periods": WATCHDOG_PERIODS,
                               "command_limit": cfg["command"]["limit"],
                               "rate_limit_per_step": cfg["command"]["rate_limit_per_step"]},
-               "known_limitation": "on a still sensor, chance repeats trip the stale rule about twice per minute "
-                                   "(docs/uart_link.md); expect latches and use the operator reset",
+               "known_limitation": "on a still sensor, chance repeats trip the stale rule (U4: about 2 per minute, "
+                                   "A1: about 6 per minute; docs/uart_link.md); each latch ends the useful "
+                                   "inference part of the run",
+               "reset_policy": RESET_POLICY,
                "model": None if actor is None else {"file": str(model), "sha256": actor["sha256"], "verified": True,
                                                     "source_checkpoint_sha256": SEED2_CHECKPOINT_SHA256},
                "software": {"python": sys.version.split()[0], "numpy": np.__version__, "platform": platform.platform()}}
@@ -440,7 +470,7 @@ def run_live(mode, seconds, out_dir, cfg, port="/dev/serial0", port_factory=None
              "omega_source": wheel.label, "omega_assumed": bool(getattr(wheel, "assumed", False)),
              "sent_meaning": "what the gate would have sent; no motor output exists (actuated is always 0)"},
             units=COMMAND_UNITS)
-        session = LiveSession(mode, source, mapping, cfg, files, clock, sleep, commands, controller, L)
+        session = LiveSession(mode, source, mapping, cfg, files, clock, sleep, commands, controller, L, notify=notify)
         summary["status"] = "running"
         files.write_summary(summary)
         session.run(seconds)

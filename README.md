@@ -7,8 +7,9 @@ Branch `feature/hardware-prep`: software that prepares the PPO v2 controller for
 - tools for the motor, timing and calibration measurements still to come.
 
 > **Software and bench work only.** No motor has been driven, and nothing here can drive one: the command gate
-> refuses to enable a motor. The pipeline has been tested offline (mocks and a bench recording), not live on the
-> Raspberry Pi or the bicycle. All limits are proposals for the team's safety review.
+> refuses to enable a motor. The pipeline has been tested offline (mocks and a bench recording). Only its IMU input
+> path has run live: one motor-disabled Mode A run on the Raspberry Pi (A1, 2026-11-18). PPO has never run live
+> (Mode B), and nothing has run on the bicycle. All limits are proposals for the team's safety review.
 
 ## Quick links
 
@@ -50,7 +51,8 @@ The earlier I2C tests (A, B) failed their startup checks, which is why the work 
 
 ### Two-layer IMU data contract
 
-Implemented and tested offline. It still needs the IMU owner's agreement and has not been used in a live run.
+Agreed with the IMU owner in #71 (2026-11-18). The live Mode A run A1 wrote all three files in this format, and they
+pass the format check.
 - **`imu_frame` v1:** what the Pi delivers. This is the U4 format: raw bytes, timestamps, retries.
 - **`imu_stream` v1:** what the controller uses: lean, lean rate, freshness, quality flags and wheel-speed
   availability. Older v0 files stay valid.
@@ -74,7 +76,8 @@ analysis. They are tested on synthetic data and listed in the
 
 ### Needs the physical prototype
 
-- A live run through the controller input path, with the motor off.
+- A live Mode B run, with PPO in the loop and the motor disconnected. (The IMU input path ran live in Mode A, run
+  A1.)
 - The mounted IMU: its bicycle-frame lean axis, sign, upright zero and correction direction. The current mapping
   comes from a breadboard.
 - Wheel-speed sensing. No encoder is connected, so PPO v2 cannot run yet.
@@ -86,7 +89,8 @@ analysis. They are tested on synthetic data and listed in the
 Details are in [UART link](simulation/reaction_wheel_rl/docs/uart_link.md).
 
 - **Fail-closed.** The motor is always disabled. Any rejected sample latches the command to 0 until a person
-  resets it.
+  resets it. In the live runner, mid-run resets are disabled (#89): a latch stays until the run ends, and it is
+  shown on the terminal at once.
 - **Unresolved: false stale latches at rest.** On a perfectly still sensor, chance repeats trip the stale rule
   (22 times in 10 min in the U4 replay, never during motion). The rule is kept, not relaxed.
 - **Bit-pattern flag.** It gave 2 false flags during motion in U4. An identical re-read clears the flag, but that

@@ -4,12 +4,15 @@ Test U4 frames and the frozen PPO v2 seed 2. Nothing here runs on the Raspberry 
 import ast
 import csv
 import hashlib
+import io
 import json
 import math
 import os
 import struct
 import subprocess
 import sys
+import threading
+import time
 import tomllib
 import zipfile
 from pathlib import Path
@@ -120,6 +123,23 @@ def rows(path):
 
 def events(tmp_path):
     return [(r["kind"], r["detail"]) for r in rows(tmp_path / "run/events.csv")]
+
+
+# the sensor, stream and command records (#71 Layer A, Layer B, command log) and their metadata
+RECORD_FILES = ("imu_frame.csv", "imu_frame.csv.meta.json", "imu_stream.csv", "imu_stream.csv.meta.json",
+                "command_log.csv", "command_log.csv.meta.json")
+
+
+class Notes:
+    """A terminal stand-in for the notify hook: records (fake time, text) of every message."""
+
+    def __init__(self, clock, fail=False):
+        self.clock, self.fail, self.msgs = clock, fail, []
+
+    def __call__(self, text):
+        if self.fail:
+            raise OSError("terminal gone")
+        self.msgs.append((self.clock.now, text))
 
 
 @pytest.fixture(scope="module")
@@ -316,7 +336,7 @@ def test_mode_b_runs_seed2_on_live_inputs_and_logs_the_assumption(tmp_path, mode
 
 
 # ---------------------------------------------------------------- safety events
-def test_repeated_frames_latch_and_an_audited_reset_restarts_acquisition(tmp_path, model_npz):
+def test_repeated_frames_latch_and_a_reset_request_is_refused(tmp_path, model_npz):
     same = frame(0.0, 1.0)
     items = steady(200) + steady(20) + [same, same, same] + steady(300)
     s, _, _ = run(tmp_path, items, mode="B", seconds=1.5, answers=("MOTOR DISCONNECTED", "", "yes"),
@@ -324,21 +344,26 @@ def test_repeated_frames_latch_and_an_audited_reset_restarts_acquisition(tmp_pat
     ev = events(tmp_path)
     latch = [d for k, d in ev if k == "latch"]
     assert latch and latch[0].startswith("stale input (repeated frame)")
-    assert ("operator_reset", f"cleared latch: {latch[0]}") in ev and s["session"]["resets"] == 1
+    assert ("operator_reset_refused", f"refused: mid-run resets are disabled (#89); latch kept: {latch[0]}") in ev
+    sess = s["session"]
+    assert sess["resets"] == 0 and sess["resets_refused"] == 1 and sess["latched_at_end"] and len(sess["latches"]) == 1
     st = dataio.load(tmp_path / "run/imu_stream.csv")
     assert int(st["stale"].sum()) >= 1 and int(st["repeated"].sum()) >= 2
-    t_reset = float(next(r["t_s"] for r in rows(tmp_path / "run/events.csv") if r["kind"] == "operator_reset"))
-    after = [r for r in rows(tmp_path / "run/command_log.csv") if float(r["t_s"]) >= t_reset]
-    assert after[0]["latched"] == "0.0" and any(r["theta_rad"] != "nan" for r in after)     # controller runs again
+    cl = rows(tmp_path / "run/command_log.csv")
+    after = cl[cl.index(next(r for r in cl if r["latched"] == "1.0")):]
+    assert all(r["latched"] == "1.0" and r["sent_duty"] == "0.0" and r["theta_rad"] == "nan" for r in after)
 
 
-def test_reset_without_latch_is_ignored_and_q_stops(tmp_path):
+def test_mode_a_reset_requests_are_refused_and_q_stops(tmp_path):
     s, _, _ = run(tmp_path, steady(600), seconds=3.0, pitch_zero=1.0, answers=(), commands=[(1.6, "r"), (2.5, "q")])
     ev = events(tmp_path)
-    assert ("operator_reset", "cleared latch: wheel speed: " + U.UnavailableWheel.label) in ev
+    assert ("operator_reset_refused", "refused: mid-run resets are disabled (#89); latch kept: wheel speed: "
+            + U.UnavailableWheel.label) in ev
+    assert not any(k == "operator_reset" for k, _ in ev) and s["session"]["resets"] == 0
     assert s["status"] == "stopped_by_operator" and ("operator_stop", "q") in ev
     s2, _, _ = run(tmp_path / "b", steady(200), seconds=0.5, pitch_zero=1.0, answers=(), commands=[(0.0, "r")])
-    assert ("operator_reset_ignored", "not latched") in events(tmp_path / "b")
+    assert ("operator_reset_refused", "refused: mid-run resets are disabled (#89); not latched") in events(tmp_path / "b")
+    assert s2["session"]["resets_refused"] == 1
 
 
 def test_watchdog_latches_on_a_scheduler_stall_of_more_than_two_periods(tmp_path, model_npz):
@@ -440,7 +465,7 @@ def test_u4_tilt_frames_in_mode_a(tmp_path):
 def test_cli_refuses_mode_b_without_confirmation_and_shows_help(tmp_path):
     out = subprocess.run([sys.executable, str(ROOT / "scripts/live_motor_off.py"), "--help"], capture_output=True,
                          text=True, check=True).stdout
-    assert "--confirm-motor-disconnected" in out and "r + Enter" in out
+    assert "--confirm-motor-disconnected" in out and "r + Enter   is refused" in out
     sys.path.insert(0, str(ROOT / "scripts"))
     import live_motor_off as M
 
@@ -478,31 +503,35 @@ def _calls(tmp_path):
     return [(float(r["t_s"]), r["theta_rad"] != "nan", r["latched"]) for r in rows(tmp_path / "run/command_log.csv")]
 
 
-def test_after_a_reset_inference_waits_for_three_fresh_agreeing_frames(tmp_path, model_npz):
+def test_a_reset_request_after_a_latch_leaves_every_record_unchanged(tmp_path, model_npz):
+    """A refused reset must not touch the gate, validator or controller: the frame, stream and command records are
+    byte-identical to the same run without any request. (Re-acquisition after a pipeline reset is still covered by
+    the offline pipeline tests in test_hwprep_uart_link.py; the live runner no longer resets.)"""
     same = frame(0.0, 1.0)
     items = steady(200) + steady(20) + [same, same, same] + steady(300)
-    run(tmp_path, items, mode="B", seconds=1.5, answers=("MOTOR DISCONNECTED", "", "yes"), model=model_npz,
-        confirm_motor_disconnected=True, commands=[(3.6, "r")])
-    t_reset = float(next(r["t_s"] for r in rows(tmp_path / "run/events.csv") if r["kind"] == "operator_reset"))
-    after = [c for c in _calls(tmp_path) if c[0] >= t_reset]
-    assert [c[1] for c in after[:3]] == [False, False, True]           # acquiring, acquiring, then inference
-    assert all(c[2] == "0.0" for c in after[:3])
-    st = rows(tmp_path / "run/imu_stream.csv")
-    assert [r["flag"].split(":")[0] for r in st if float(r["t_s"]) >= t_reset][:2] == ["acquiring", "acquiring"]
+    b = dict(mode="B", seconds=1.5, answers=("MOTOR DISCONNECTED", "", "yes"), model=model_npz,
+             confirm_motor_disconnected=True)
+    run(tmp_path / "plain", items, **b)
+    s, _, _ = run(tmp_path / "asked", items, commands=[(3.3, "r"), (3.6, "r"), (3.61, "r"), (4.0, "r")], **b)
+    for name in RECORD_FILES:
+        assert (tmp_path / "asked/run" / name).read_bytes() == (tmp_path / "plain/run" / name).read_bytes(), name
+    assert s["session"]["resets_refused"] == 4 and s["session"]["resets"] == 0
+    details = [d for k, d in events(tmp_path / "asked") if k == "operator_reset_refused"]
+    assert details[0].endswith("not latched") and all("latch kept: stale input" in d for d in details[1:])
 
 
-def test_a_reset_never_bypasses_a_fault_that_is_still_present(tmp_path, model_npz):
+def test_a_stalled_sensor_stays_latched_whatever_the_operator_types(tmp_path, model_npz):
     same = frame(0.0, 1.0)
     items = steady(200) + steady(20) + [same] * 400                     # the sensor stalls and never recovers
     s, _, _ = run(tmp_path, items, mode="B", seconds=1.5, answers=("MOTOR DISCONNECTED", "", "yes"), model=model_npz,
                   confirm_motor_disconnected=True, commands=[(3.6, "r"), (4.0, "r")])
     sess = s["session"]
-    assert sess["resets"] == 2 and len(sess["latches"]) == 3
-    assert all(l["reason"].startswith("stale input (repeated frame)") for l in sess["latches"])
-    t_reset = float(next(r["t_s"] for r in rows(tmp_path / "run/events.csv") if r["kind"] == "operator_reset"))
-    assert not any(c[1] for c in _calls(tmp_path) if c[0] >= t_reset)    # no inference after any reset
+    assert sess["resets"] == 0 and sess["resets_refused"] == 2 and len(sess["latches"]) == 1
+    assert sess["latches"][0]["reason"].startswith("stale input (repeated frame)") and sess["latched_at_end"]
+    t_latch = float(next(r["t_s"] for r in rows(tmp_path / "run/events.csv") if r["kind"] == "latch"))
+    assert not any(c[1] for c in _calls(tmp_path) if c[0] >= t_latch)    # no inference after the latch
     assert all(r["sent_duty"] == "0.0" for r in rows(tmp_path / "run/command_log.csv")
-               if float(r["t_s"]) >= t_reset)
+               if float(r["t_s"]) >= t_latch)
 
 
 def test_mode_b_logs_the_zero_wheel_speed_assumption_everywhere(tmp_path, model_npz):
@@ -547,3 +576,181 @@ def test_every_exit_path_stays_motor_disabled(tmp_path, model_npz, monkeypatch, 
     assert all(abs(float(r["sent_duty"])) <= CFG["command"]["limit"] + 1e-9 for r in cl)
     assert json.loads((tmp_path / "run/run_summary.json").read_text())["status"] == s["status"]
     assert dataio.load(tmp_path / "run/command_log.csv").meta["complete"]
+
+
+# ---------------------------------------------------------------- #89: latches shown at once, no mid-run resets
+B_RUN = dict(mode="B", answers=("MOTOR DISCONNECTED", "", "yes"), confirm_motor_disconnected=True)
+SAME = frame(0.0, 1.0)
+# every latch reason the live loop can produce: (mode, run frames after the 200 zero frames, clock, expected reason).
+# Not reachable live and covered by the validator tests instead: "stale input (late)" (a frame is used as soon as it
+# is read), "timestamp not increasing" (monotonic clock), "non-finite reading" (int16 frames are always finite).
+LATCH_CASES = {
+    "stale_repeated_frame": ("B", steady(20) + [SAME] * 3 + steady(300), None, "stale input (repeated frame)"),
+    "uart_read_failed": ("B", steady(20) + [OSError("simulated line fault")] + steady(300), None, "UART read failed"),
+    "slow_read": ("B", steady(20) + [("slow", frame(0.0, 1.125), 0.035)] + steady(300), None,
+                  "stale input (slow read)"),
+    "gap": ("B", steady(400), (3.3, 30, 0.015), "stale input (gap)"),
+    "watchdog": ("B", steady(400), (3.3, 30, 0.025), "watchdog: control loop"),
+    "lean_jump": ("B", steady(20) + [frame(0.0, 25.0)] + steady(300), None, "lean jump"),
+    "gyro_jump": ("B", steady(20) + [frame(500.0, 1.0)] + steady(300), None, "gyro jump"),
+    "outside_sensor_range": ("B", steady(20) + [frame(2040.0, 1.0)] * 2 + steady(300), None,
+                             "outside the sensor range"),
+    "implausible_lean": ("B", steady(20) + [frame(0.0, 100.0)] + steady(300), None, "lean outside the plausible range"),
+    "logger_suspect_flag": ("B", steady(20) + [frame(8.0, 1.0), frame(0.0, 1.0)] + steady(300), None,
+                            "logger suspect flag"),
+    "non_finite_controller_output": ("B", steady(400), None, "non-finite controller output"),
+    "wheel_speed_unavailable": ("A", steady(400), None, "wheel speed: " + U.UnavailableWheel.label),
+}
+
+
+@pytest.mark.parametrize("case", sorted(LATCH_CASES))
+def test_every_latch_reason_is_shown_at_once_and_holds_zero_to_the_end(tmp_path, model_npz, monkeypatch, case):
+    mode, items, late, reason = LATCH_CASES[case]
+    clock = LateClock(*late) if late else Clock()
+    notes = Notes(clock)
+    if case == "non_finite_controller_output":
+        monkeypatch.setattr(R.NumpyActor, "act", lambda self, o: np.float32("nan"))
+    kw = dict(B_RUN, model=model_npz) if mode == "B" else {}
+    s, _, _ = run(tmp_path, steady(200) + items, seconds=1.0, clock=clock, notify=notes, **kw)
+    sess = s["session"]
+    assert s["status"] == "completed" and sess["latches"][0]["reason"].startswith(reason), sess["latches"]
+    slot, full = sess["latches"][0]["slot"], sess["latches"][0]["reason"]
+    latch_ev = next(r for r in rows(tmp_path / "run/events.csv") if r["kind"] == "latch")
+    shown = [(t, m) for t, m in notes.msgs if " LATCH: " in m]
+    assert len(shown) == 1 and shown[0][1].startswith(f"[slot {slot}] LATCH: {full} -- ")
+    assert shown[0][0] == float(latch_ev["t_s"])                     # same clock reading as the logged event
+    assert shown[0][1].endswith(R.LATCH_NOTE[mode])
+    if case == "watchdog":                     # shown at the slot where the lateness was found, before the latch row
+        wd_ev = next(r for r in rows(tmp_path / "run/events.csv") if r["kind"] == "watchdog")
+        wd = [(t, m) for t, m in notes.msgs if " WATCHDOG: " in m]
+        assert len(wd) == 1 and wd[0] == (float(wd_ev["t_s"]), f"[slot {wd_ev['slot']}] WATCHDOG: {wd_ev['detail']}")
+        assert wd[0][0] <= shown[0][0]
+    cl = rows(tmp_path / "run/command_log.csv")
+    first = cl.index(next(r for r in cl if r["latched"] == "1.0"))
+    assert all(r["latched"] == "1.0" and r["sent_duty"] == "0.0" for r in cl[first:])
+    assert all(r["theta_rad"] == "nan" for r in cl[first + 1:])         # no inference after the latching row
+    assert all(r["actuated_duty"] == "0.0" for r in cl) and sess["actuated_nonzero"] == 0
+    assert sess["latched_at_end"] and len(sess["latches"]) == 1 and sess["notify_failures"] == 0
+
+
+def test_refused_resets_are_shown_and_a_later_watchdog_is_still_reported(tmp_path, model_npz):
+    clock = Clock()
+    notes = Notes(clock)
+    items = steady(230) + [("slow", frame(0.0, 1.125), 0.035)] + steady(300)
+    s, _, _ = run(tmp_path, items, seconds=1.0, clock=clock, notify=notes, model=model_npz,
+                  commands=[(3.8, "r")], **B_RUN)                       # latch at about 3.67 s
+    texts = [m for _, m in notes.msgs]
+    assert [m.split(": ")[0].split("] ")[1] for m in texts] == ["LATCH", "WATCHDOG", "RESET REFUSED"]
+    assert "already latched: stale input (slow read)" in texts[1]
+    assert "latch kept: stale input (slow read)" in texts[2] and texts[2].endswith("q + Enter or Ctrl+C.")
+    assert s["session"]["resets_refused"] == 1 and s["session"]["latched_at_end"]
+
+
+def test_a_failing_terminal_never_changes_the_run_or_its_records(tmp_path, model_npz):
+    items = steady(220) + [SAME] * 3 + steady(300)
+    b = dict(B_RUN, seconds=1.5, model=model_npz)
+    run(tmp_path / "plain", items, **b)
+    clock = Clock()
+    s, _, _ = run(tmp_path / "broken", items, clock=clock, notify=Notes(clock, fail=True), commands=[(3.6, "r")], **b)
+    for name in RECORD_FILES:
+        assert (tmp_path / "broken/run" / name).read_bytes() == (tmp_path / "plain/run" / name).read_bytes(), name
+    sess = s["session"]
+    assert s["status"] == "completed" and sess["notify_failures"] == 2 and sess["latched_at_end"]
+    assert [d for k, d in events(tmp_path / "broken") if k == "notify_failed"] == ["OSError: terminal gone"] * 2
+
+
+@pytest.mark.parametrize("mode", ["A", "B"])
+def test_without_reset_requests_the_terminal_hook_changes_no_file(tmp_path, model_npz, mode):
+    items = steady(220) + [SAME] * 3 + steady(300)
+    kw = dict(B_RUN, model=model_npz) if mode == "B" else {}
+    run(tmp_path / "plain", items, seconds=1.5, **kw)
+    clock = Clock()
+    run(tmp_path / "shown", items, seconds=1.5, clock=clock, notify=Notes(clock), **kw)
+    for name in RECORD_FILES + ("events.csv",):
+        assert (tmp_path / "shown/run" / name).read_bytes() == (tmp_path / "plain/run" / name).read_bytes(), name
+
+
+def test_ctrl_c_or_q_after_a_latch_ends_the_session_fail_closed(tmp_path, model_npz):
+    items = steady(220) + [SAME] * 3 + steady(30) + [KeyboardInterrupt()]
+    clock = Clock()
+    notes = Notes(clock)
+    s, port, _ = run(tmp_path / "c", items, seconds=1.5, clock=clock, notify=notes, model=model_npz, **B_RUN)
+    assert s["status"] == "interrupted" and port.closed and s["session"]["latched_at_end"]
+    assert any(" LATCH: stale input (repeated frame)" in m for _, m in notes.msgs)
+    for name in ("imu_frame.csv", "imu_stream.csv", "command_log.csv"):
+        assert dataio.load(tmp_path / "c/run" / name).meta["status"] == "interrupted"
+    s2, _, _ = run(tmp_path / "q", steady(220) + [SAME] * 3 + steady(300), seconds=1.5, model=model_npz,
+                   commands=[(3.6, "q")], **B_RUN)
+    assert s2["status"] == "stopped_by_operator" and s2["session"]["latched_at_end"]
+    for s_ in (s, s2):
+        assert s_["session"]["actuated_nonzero"] == 0 and s_["reset_policy"] == R.RESET_POLICY
+
+
+def _cli():
+    sys.path.insert(0, str(ROOT / "scripts"))
+    import live_motor_off as M
+    return M
+
+
+def test_console_notify_never_waits_for_a_slow_terminal():
+    M = _cli()
+    release = threading.Event()
+
+    class SlowTerminal:
+        def __init__(self):
+            self.text = []
+
+        def write(self, s):
+            release.wait(5)
+            self.text.append(s)
+
+        def flush(self):
+            pass
+    out = SlowTerminal()
+    con = M.Console(stream=io.StringIO(""), out=out)
+    queued = threading.Event()
+
+    def send():                               # in a helper thread, so a blocking notify fails fast instead of hanging
+        for i in range(200):
+            con.notify(f"msg {i}")
+        queued.set()
+    t0 = time.perf_counter()
+    threading.Thread(target=send, daemon=True).start()
+    ok = queued.wait(1.0)
+    elapsed = time.perf_counter() - t0
+    release.set()
+    assert ok and elapsed < 0.5                # 200 messages queued while the terminal is stuck
+    con.drain(5)
+    assert "".join(out.text).count("msg ") == 200
+
+
+def test_console_reports_a_broken_terminal_through_notify():
+    M = _cli()
+
+    class Broken:
+        def write(self, s):
+            raise OSError("terminal gone")
+
+        def flush(self):
+            pass
+    con = M.Console(stream=io.StringIO(""), out=Broken())
+    con.notify("first")
+    con.drain(2)
+    with pytest.raises(RuntimeError, match="terminal output failed"):
+        con.notify("second")
+
+
+def test_cli_shows_the_latch_on_the_terminal(tmp_path):
+    """End to end through scripts/live_motor_off.py (real clock, mocked port): Mode A latches at once on the missing
+    wheel speed, the message reaches the terminal, and r is refused."""
+    M = _cli()
+    out = io.StringIO()
+    con = M.Console(stream=io.StringIO("\nyes\n"), out=out)
+    con_cmds = iter([[], [], [], ["r"]])
+    con.commands = lambda: next(con_cmds, [])
+    port = LivePort(Clock(), steady(400))
+    rc = M.main(["--out", str(tmp_path / "cli"), "--seconds", "0.3"], port_factory=lambda p: port, console=con)
+    text = out.getvalue()
+    assert rc == 0 and " LATCH: wheel speed: " in text and " RESET REFUSED: " in text
+    ev = rows(tmp_path / "cli/events.csv")
+    assert any(r["kind"] == "operator_reset_refused" for r in ev)

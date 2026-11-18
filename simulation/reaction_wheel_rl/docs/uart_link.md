@@ -1,8 +1,9 @@
 # BNO055 UART to PPO v2 input path (motor disabled)
 
 **Status: software integration only, tested offline.** It was tested with mocks, synthetic frames and a read-only
-replay of the Test U4 bench recording. It has not been run live on the Raspberry Pi, and it is not approved for
-powered operation. The lean mapping is the provisional breadboard mapping (`docs/bno055_adapter.md`).
+replay of the Test U4 bench recording. Its IMU input path ran live once, in the motor-disabled Mode A run A1 on the
+Raspberry Pi (2026-11-18); PPO has not run live (Mode B). It is not approved for powered operation. The lean
+mapping is the provisional breadboard mapping (`docs/bno055_adapter.md`).
 
 Code: `hwprep/uart_link.py`. Tests: `tests/test_hwprep_uart_link.py`. CLI: `scripts/hwprep.py uart-replay`.
 Live motor-disabled run on the Pi (Modes A and B, operator checklist): [live_motor_off.md](live_motor_off.md).
@@ -170,6 +171,11 @@ not been run on hardware.
 The path stays fail-closed. No threshold was relaxed, and no safety event is suppressed. The 22 still-board
 latches are unresolved, and decision 1 below is open. Until it is decided, a motor-off session with the board at
 rest should expect frequent latches.
+
+**Live runner (#89 interim decision):** mid-run resets are disabled. Every reset request is refused and logged, a
+latch ends the useful inference part of a live run, and each latch, watchdog event and refused reset is shown on the
+operator's terminal ([live_motor_off.md](live_motor_off.md)). The offline replay option `--reset-after-latch` is
+unchanged; it is an analysis tool, not an operating mode.
 
 ## Decisions for the safety review (#89)
 
