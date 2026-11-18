@@ -30,11 +30,12 @@ Run in `simulation/reaction_wheel_rl` (environment, training, selection, compari
 Expected last line (about 30 s):
 
 ```
-196 passed, 10 skipped
+278 passed, 11 skipped
 ```
 
-The 10 skipped tests need the PPO v2 checkpoints, which are not stored in this branch (see the
-[artifact manifest](ARTIFACT_MANIFEST.md)).
+The 11 skipped tests need model files that are not stored in this branch. 10 need the PPO v2 checkpoints from the
+evidence Release (see the [artifact manifest](ARTIFACT_MANIFEST.md)), and 1 needs the PPO v2.2 runs, which are kept
+local only.
 
 Run in `simulation/reaction_wheel_prototype` (physics):
 
@@ -141,5 +142,5 @@ unregistered held-out run. The results and the evidence needed to check them are
 | `No module named rwrl` / `No module named rwp` | wrong folder | Run the commands from the folder stated above each block |
 | `.venv/bin/python: No such file or directory` | environment not created, or wrong folder | Step 1, in `simulation/reaction_wheel_rl` |
 | `pip` cannot find `torch==2.15.0` | Python version or platform without that wheel | The pins were tested with Python 3.13 on macOS (arm64); other platforms may need a matching PyTorch build |
-| more than 10 skipped tests | trained PPO v1 runs missing | check that `runs/ppo/main_rewardB/seed_*/best.zip` exists |
+| more than 11 skipped tests | trained PPO v1 runs missing | check that `runs/ppo/main_rewardB/seed_*/best.zip` exists |
 | `freeze record ... missing` from `eval_controllers_v80.py` | the archived #80 evidence is not in the branch | expected; do **not** run `--freeze`; see the [artifact manifest](ARTIFACT_MANIFEST.md) |
