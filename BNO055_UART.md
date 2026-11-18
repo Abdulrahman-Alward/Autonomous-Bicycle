@@ -78,7 +78,7 @@ These mappings are provisional. Recheck the mounting orientation, stationary ref
 
 `t_end_s` is when the data became available to the Pi, after any retry. The sensor's measurement timestamp is unavailable. Use a common clock and time origin when calculating frame age. An identical payload alone does not show that the data is stale. The proposed 20 ms freshness limit remains subject to [#89](https://github.com/Abdulrahman-Alward/Autonomous-Bicycle/issues/89). Wheel speed is a separate encoder input, not an IMU field.
 
-The controller teammate reports offline mocks and a U4 replay in [#71](https://github.com/Abdulrahman-Alward/Autonomous-Bicycle/issues/71). Live integration is pending: run the controller's input path on the Pi for 60 seconds with the motor disconnected, and record continuous reception plus how missing and stale readings are identified.
+The controller teammate reports offline mocks and a U4 replay in [#71](https://github.com/Abdulrahman-Alward/Autonomous-Bicycle/issues/71). A1 has now completed a 60-second live Mode A run on the Pi with no motor or reaction wheel connected. All 6,000 run slots were logged; 5,985 stream rows were accepted and 15 were rejected by acquisition/freshness rules. All sent and actuated outputs remained zero, with no PPO calls. See [the A1 review and original logs](A1_RESULTS.md). The results await teammate review in #71.
 
 ## Test U4 results and limitations
 
