@@ -101,3 +101,5 @@ Rows are written as they happen; the metadata shows `complete` and the final sta
 - The whole run folder.
 - A note of what was done during the run (held still, tilted by hand and how far), when each latch was shown, and
   how the session was ended (`q`, Ctrl+C or time).
+
+The returned folders can be checked offline, read-only, with the [Mode B evidence analyzer](mode_b_evidence.md).

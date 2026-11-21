@@ -18,6 +18,7 @@ Branch `feature/hardware-prep`: software that prepares the PPO v2 controller for
 | Readiness and tools | [Readiness overview](simulation/reaction_wheel_rl/docs/sprint3_readiness.md) |
 | UART pipeline and safety review | [UART link](simulation/reaction_wheel_rl/docs/uart_link.md) |
 | Live motor-disabled runner | [Operator checklist](simulation/reaction_wheel_rl/docs/live_motor_off.md) |
+| Mode B evidence check (offline, read-only) | [Mode B evidence analyzer](simulation/reaction_wheel_rl/docs/mode_b_evidence.md) |
 | Data formats | [Data contracts](simulation/reaction_wheel_rl/docs/data_contracts_v0.md) |
 | Lean mapping and validator | [BNO055 adapter](simulation/reaction_wheel_rl/docs/bno055_adapter.md) |
 | Bench tests | [Test U4 guide](simulation/reaction_wheel_rl/pi_tools/BNO055_TEST_U4.md), [result summaries](simulation/reaction_wheel_rl/pi_tools/test_results/) |
