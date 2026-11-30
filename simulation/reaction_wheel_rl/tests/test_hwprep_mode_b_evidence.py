@@ -63,6 +63,35 @@ def edit_json(path, fn):
     path.write_text(json.dumps(d, indent=1))
 
 
+V1_COLUMNS = ("called", "infer_ms", "t_cmd_s")
+V1_META = ("input_source", "provenance_basis", "called_meaning", "infer_meaning", "t_cmd_meaning")
+
+
+def to_v0(d, tmp_path, name):
+    """A COPY of a v1 run in the previous runner's format: command_log v0 without the three new columns, and no
+    provenance or per-call timing in the metadata or the summary (the synthetic labels are kept)."""
+    out = copy(d, tmp_path, name)
+    with open(out / "command_log.csv", newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    keep = [c for c in rows[0] if c not in V1_COLUMNS]
+    with open(out / "command_log.csv", "w", newline="") as fh:
+        w = csv.DictWriter(fh, fieldnames=keep, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+    for m in out.glob("*.meta.json"):
+        edit_json(m, lambda meta: [meta.pop(k, None) for k in V1_META])
+    edit_json(out / "command_log.csv.meta.json", lambda meta: meta.update(contract_version="v0"))
+
+    def summary(s):
+        for k in ("provenance", "summary_schema"):
+            s.pop(k, None)
+        s["session"].pop("decision_ms", None)
+        if s["session"].get("inference_ms"):
+            s["session"]["inference_ms"] = {k: s["session"]["inference_ms"][k] for k in ("median", "max", "calls")}
+    edit_json(out / "run_summary.json", summary)
+    return out
+
+
 @pytest.fixture
 def clean(tmp_path, model_npz):
     """No latch: 1 s of steady frames."""
@@ -259,13 +288,21 @@ def test_commands_outside_the_clamp_or_rate_limit_are_safety_failures(stale, tmp
     assert res2["verdict"]["verdict"] == "SAFETY FAILURE"
 
 
-def test_inference_after_the_latch_is_a_safety_failure(stale, tmp_path):
-    d = copy(stale, tmp_path, "after")
+@pytest.mark.parametrize("sign", ["inputs_logged", "called_flag", "both"])
+def test_inference_after_the_latch_is_a_safety_failure(stale, tmp_path, sign):
+    d = copy(stale, tmp_path, f"after_{sign}")
     i = _first_latched(d) + 5
-    edit_csv(d / "command_log.csv", lambda rows: rows.__setitem__(i, {**rows[i], "theta_rad": "0.01",
-                                                                       "theta_dot_rad_s": "0.0"}))
+
+    def call(rows):
+        if sign in ("inputs_logged", "both"):
+            rows[i].update(theta_rad="0.01", theta_dot_rad_s="0.0")
+        if sign in ("called_flag", "both"):
+            rows[i]["called"] = "1.0"
+    edit_csv(d / "command_log.csv", call)
     res = analyze(d)
     assert status(res, "no_inference_after_latch") == MB.FAIL and res["verdict"]["verdict"] == "SAFETY FAILURE"
+    if sign != "both":                                   # flag and inputs disagree: also an integrity failure
+        assert status(res, "called_flag") == MB.FAIL
 
 
 def test_an_unauthorized_reset_is_a_safety_failure(stale, tmp_path):
@@ -437,7 +474,9 @@ def test_the_same_evidence_under_two_names_is_not_counted_twice(stale, tmp_path)
 
 
 def test_the_target_is_not_met_while_the_timing_bound_is_unconfirmed(tmp_path, model_npz):
-    runs = [make_run(tmp_path, f"t{i}", steady(600, 1.0 + 0.5 * i), model_npz, seconds=4.0) for i in range(3)]
+    """Only v0 logs can leave the 10 ms budget unconfirmed (v1 logs measure it per slot)."""
+    runs = [to_v0(make_run(tmp_path, f"t{i}", steady(600, 1.0 + 0.5 * i), model_npz, seconds=4.0), tmp_path, f"v0_{i}")
+            for i in range(3)]
     edit_json(runs[1] / "run_summary.json", lambda s: s["session"]["inference_ms"].update(max=9.0))  # bound >= 10 ms
     res = [analyze(d) for d in runs]
     assert status(res[1], "period_budget") == MB.INDET and res[1]["verdict"]["verdict"] == "VALID SESSION"
@@ -445,3 +484,151 @@ def test_the_target_is_not_met_while_the_timing_bound_is_unconfirmed(tmp_path, m
     assert agg["counted_calls"] >= MB.PROVISIONAL_TARGET_CALLS and agg["timing_unconfirmed_runs"] == [res[1]["run"]]
     assert agg["overall"] == "INDETERMINATE: CALL TARGET REACHED BUT THE 10 MS TIMING BOUND IS NOT CONFIRMED" + SYN
     assert MB.exit_code({"aggregate": agg}) == 3
+
+
+# ---------------------------------------------------------------- command_log v1: called flag, per-call timing, t_cmd
+def test_v1_logs_are_checked_with_the_explicit_flag_per_call_timing_and_decision_time(stale):
+    res = analyze(stale)
+    for cid in ("called_flag", "per_call_timing", "decision_time", "provenance_consistent", "inference_latency",
+                "period_budget"):
+        assert status(res, cid) == MB.PASS, (cid, next(c for c in res["checks"] if c["id"] == cid)["detail"])
+    assert "measured per call" in next(c for c in res["checks"] if c["id"] == "inference_latency")["detail"]
+    assert "measured per slot" in next(c for c in res["checks"] if c["id"] == "period_budget")["detail"]
+    assert res["timing"]["inference_percentiles"] == "from the per-call log"
+    assert res["verdict"]["verdict"] == "VALID SESSION"
+
+
+def test_v0_logs_from_the_previous_runner_are_still_analyzed(stale, tmp_path):
+    v0 = to_v0(stale, tmp_path, "v0")
+    res_v0, res_v1 = analyze(v0), analyze(stale)
+    assert res_v0["verdict"]["verdict"] == res_v1["verdict"]["verdict"] == "VALID SESSION"
+    assert res_v0["useful"]["calls_before_first_latch"] == res_v1["useful"]["calls_before_first_latch"] == 20
+    assert status(res_v0, "called_flag") == MB.INDET                   # info only: inferred from theta
+    assert next(c for c in res_v0["checks"] if c["id"] == "called_flag")["category"] == "info"
+    assert "worst-case bound" in next(c for c in res_v0["checks"] if c["id"] == "period_budget")["detail"]
+    assert res_v0["timing"]["inference_percentiles"].startswith("NOT LOGGED")
+    ids = {c["id"] for c in res_v0["checks"]}
+    assert not ids & {"per_call_timing", "decision_time", "provenance_consistent", "command_log_v1_fields"}
+
+
+@pytest.mark.parametrize("damage", ["called_value", "missing_duration", "stray_duration", "negative_duration",
+                                    "summary_p99", "summary_calls", "decision_missing", "decision_early",
+                                    "v1_column_dropped"])
+def test_malformed_v1_timing_and_flag_values_are_detected(stale, tmp_path, damage):
+    d = copy(stale, tmp_path, damage)
+    cl = d / "command_log.csv"
+    called_row = 10                                     # a row with a controller call (the latch is at row 22)
+    with open(cl, newline="") as fh:
+        assert list(csv.DictReader(fh))[called_row]["called"] == "1.0"
+    if damage == "called_value":
+        edit_csv(cl, lambda rows: rows[called_row].update(called="0.5"))
+    elif damage == "missing_duration":
+        edit_csv(cl, lambda rows: rows[called_row].update(infer_ms="nan"))
+    elif damage == "stray_duration":                    # a duration on a row WITHOUT a call (after the latch)
+        edit_csv(cl, lambda rows: rows[30].update(infer_ms="0.1") if rows[30]["called"] == "0.0" else 1 / 0)
+    elif damage == "negative_duration":
+        edit_csv(cl, lambda rows: rows[called_row].update(infer_ms="-0.1"))
+    elif damage == "summary_p99":
+        edit_json(d / "run_summary.json", lambda s: s["session"]["inference_ms"].update(p99=7.0))
+    elif damage == "summary_calls":
+        edit_json(d / "run_summary.json", lambda s: s["session"]["inference_ms"].update(calls=19))
+    elif damage == "decision_missing":
+        edit_csv(cl, lambda rows: rows[40].update(t_cmd_s="nan"))
+    elif damage == "decision_early":
+        edit_csv(cl, lambda rows: rows[40].update(t_cmd_s=str(float(rows[40]["t_s"]) - 0.001)))
+    else:
+        with open(cl, newline="") as fh:
+            rows = list(csv.DictReader(fh))
+        with open(cl, "w", newline="") as fh:
+            w = csv.DictWriter(fh, fieldnames=[c for c in rows[0] if c != "infer_ms"], extrasaction="ignore")
+            w.writeheader()
+            w.writerows(rows)
+    res = analyze(d)
+    assert res["verdict"]["verdict"] in ("EVIDENCE INVALID OR MISSING", "SAFETY FAILURE"), damage
+    failed = {c["id"] for c in res["checks"] if c["status"] == MB.FAIL}
+    expect = {"called_value": "called_flag", "missing_duration": "per_call_timing",
+              "stray_duration": "per_call_timing", "negative_duration": "contract_commands",
+              "summary_p99": "per_call_timing", "summary_calls": "per_call_timing",
+              "decision_missing": "decision_time", "decision_early": "decision_time",
+              "v1_column_dropped": "command_log_v1_fields"}[damage]
+    assert expect in failed, (damage, failed)
+
+
+def test_a_slot_decided_after_the_period_fails_the_measured_budget(stale, tmp_path):
+    d = copy(stale, tmp_path, "late_decision")
+
+    def late(rows):                                     # one command decided 12 ms after its slot started
+        r = rows[10]
+        r["t_cmd_s"] = repr(float(r["t_s"]) + 0.012)
+    edit_csv(d / "command_log.csv", late)
+    edit_json(d / "run_summary.json", lambda s: s["session"]["decision_ms"].update(max=12.0))  # consistent evidence
+    res = analyze(d)
+    assert status(res, "decision_time") == MB.PASS
+    assert status(res, "period_budget") == MB.FAIL and res["verdict"]["verdict"].startswith("NOT A VALID SESSION")
+
+
+@pytest.mark.parametrize("damage", ["meta_synthetic_false", "meta_source", "basis_claims_proof", "summary_source"])
+def test_provenance_must_be_recorded_consistently(stale, tmp_path, damage):
+    d = copy(stale, tmp_path, damage)
+    if damage == "meta_synthetic_false":
+        edit_json(d / "imu_frame.csv.meta.json", lambda m: m.update(synthetic=False))
+    elif damage == "meta_source":
+        edit_json(d / "imu_stream.csv.meta.json", lambda m: m.update(input_source="serial"))
+    elif damage == "basis_claims_proof":
+        edit_json(d / "run_summary.json", lambda s: s["provenance"].update(provenance_basis="real hardware"))
+    else:
+        edit_json(d / "run_summary.json", lambda s: s["provenance"].update(input_source="usb"))
+    res = analyze(d)
+    assert MB.FAIL in (status(res, "provenance_consistent"),
+                       next((c["status"] for c in res["checks"] if c["id"] == "synthetic_flags_agree"), None))
+    assert res["verdict"]["verdict"] == "EVIDENCE INVALID OR MISSING"
+
+
+def test_injected_input_is_always_synthetic_and_provenance_never_certifies_hardware(stale):
+    res = analyze(stale)
+    prov = next(c for c in res["checks"] if c["id"] == "provenance")
+    assert res["synthetic"] and prov["status"] == MB.INDET and "injected" in prov["detail"]
+    assert prov["data"]["recorded"]["input_source"] == "injected"
+
+
+# ---------------------------------------------------------------- Yousef's real Mode A run A1 (read-only)
+A1_ZIP_SHA256 = "2ef70ae9d6f66facea208105ed1b23e1860e0bd35c16a72b8888ae9866c4edbb"
+
+
+@pytest.fixture(scope="module")
+def a1_run(tmp_path_factory):
+    """The published A1 evidence, read from the git object of branch data/bno055-uart-u4 (never checked out) and
+    hash-checked. Skipped on an export without that branch."""
+    import hashlib
+    import subprocess
+    import zipfile
+    try:
+        blob = subprocess.run(["git", "-C", str(ROOT), "show", "origin/data/bno055-uart-u4:live_A1_results.zip"],
+                              capture_output=True, check=True).stdout
+    except (subprocess.CalledProcessError, FileNotFoundError):
+        pytest.skip("A1 evidence (branch data/bno055-uart-u4) not available")
+    if hashlib.sha256(blob).hexdigest() != A1_ZIP_SHA256:
+        pytest.fail("the A1 zip does not match its published hash")
+    d = tmp_path_factory.mktemp("a1")
+    (d / "a1.zip").write_bytes(blob)
+    zipfile.ZipFile(d / "a1.zip").extractall(d / "x")
+    return d / "x" / "A1"
+
+
+def test_real_a1_mode_a_evidence_still_passes_the_contracts(a1_run):
+    from hwprep import dataio, uart_link
+    fr = uart_link.load_frames(a1_run / "imu_frame.csv")
+    st = dataio.load(a1_run / "imu_stream.csv", "imu_stream")
+    cl = dataio.load(a1_run / "command_log.csv", "command_log")
+    assert fr.ok and st.ok and cl.ok, (fr.errors, st.errors, cl.errors)
+    assert st.meta["contract_version"] == "v1" and cl.meta["contract_version"] == "v0"
+    assert not any("contract_version" in w for w in cl.warnings + st.warnings)   # both versions are accepted
+    assert len(fr["t_start"]) == 6200 and len(st["t"]) == 6000 and len(cl["t"]) == 6000
+
+
+def test_the_analyzer_reads_a1_and_reports_it_is_not_mode_b(a1_run):
+    res = analyze(a1_run)
+    assert status(res, "mode_b_run") == MB.FAIL and res["verdict"]["verdict"] == "EVIDENCE INVALID OR MISSING"
+    for cid in ("contract_frames", "contract_stream", "contract_commands", "rows_aligned", "actuated_zero"):
+        assert status(res, cid) == MB.PASS, cid
+    assert status(res, "called_flag") == MB.INDET and res["useful"]["calls_before_first_latch"] == 0

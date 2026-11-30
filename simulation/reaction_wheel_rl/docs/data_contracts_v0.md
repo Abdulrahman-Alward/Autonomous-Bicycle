@@ -127,7 +127,7 @@ Nominal rate: 100 Hz.
 
 Metadata: `sensor_model`, `filter`, `sample_rate_hz`, `positive_lean`, `balancing_axis`, `upright_reference`.
 
-## `command_log` v0 (#83, #84; data from controller side (malhuwaivi-lab))
+## `command_log` v1 (#83, #84; data from controller side (malhuwaivi-lab))
 
 Controller commands computed from measured tilt with the MOTOR DISABLED.
 
@@ -143,8 +143,15 @@ Nominal rate: 100 Hz.
 | sent | `sent_duty` | yes | -1 to 1 | gated command (what would be sent; 0 when latched) |
 | actuated | `actuated_duty` | yes | 0 to 0 | command reaching the driver: always 0 (motor disabled) |
 | latched | `latched` | yes | 0 to 1 |  |
+| called | `called` | no | 0 to 1 | v1: 1 = the controller was evaluated in this slot (its output may still be rejected, for example a non-finite output that latches the gate); 0 = not evaluated (acquiring, latched, or no controller). Recorded where the call happens, not inferred from the output |
+| infer | `infer_ms` | no | 0 to inf | v1: measured duration of that controller evaluation (the numpy forward pass, perf_counter on the computer running the loop); empty when called = 0. Not a motor-response or end-to-end delay |
+| t_cmd | `t_cmd_s` | no |  | v1: monotonic time at which the slot's command was decided (after acquisition, validation, inference and the gate; before logging), same clock as t |
 
 Metadata: `controller`, `command_limit`, `rate_limit_per_step`, `motor_enabled`.
+Also required in v1 files: `input_source`, `provenance_basis`.
+Accepted versions: v0, v1 (files of an earlier version stay valid).
+- v1 metadata: input_source ('serial' = the normal serial-port code path, 'injected' = a port supplied by the caller, for example a mock: SYNTHETIC) and provenance_basis (a software-reported code path, NOT independent proof of physical hardware).
+- v0 files (no called, infer, t_cmd) stay valid; there a controller call can only be inferred from a logged theta.
 
 ## `motor_run` v0 (#62, #86, #88; data from Abdullah (#62/#63) via #86)
 

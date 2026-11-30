@@ -42,14 +42,19 @@ GOOD_STATUS = ("completed", "stopped_by_operator")
 CATEGORIES = ("integrity", "safety", "faults", "timing", "inference", "info")
 EPS = 1e-9
 LIMITATIONS = (
-    "Per-call PPO inference times are not logged (run_summary.json keeps only the median and maximum), so inference "
-    "percentiles cannot be computed and the period check is a worst-case bound, not a per-slot measurement.",
+    "command_log v1 logs each PPO call's measured duration (infer), an explicit called flag and the decision time "
+    "t_cmd. Older v0 logs have none of these: there calls are inferred from a logged theta, inference percentiles "
+    "cannot be computed, and the 10 ms check is only a worst-case bound.",
+    "t_cmd - t_sched covers acquisition, validation, inference and the gate up to the decided command. It excludes "
+    "the logging after the decision (visible as the next slot's lateness) and anything physical.",
     "Inference time is the numpy forward pass on the Pi only. It is not a motor-response or end-to-end delay; no "
     "motor, driver or encoder exists in Mode B (#87 measures the real delay).",
     "Acquisition latency is the UART read time on the Pi clock (t_end - t_start). The sensor's own measurement time "
     "is unknown, so the true data age is larger.",
-    "The files cannot prove they were recorded on real hardware: the runner writes synthetic = false even with a "
-    "mocked port. Provenance rests on the operator's note and the platform recorded in run_summary.json.",
+    "The files cannot prove they were recorded on real hardware. A v1 run records which code path supplied the data "
+    "('serial' or 'injected'); 'serial' is a software-reported fact, not proof of a physical sensor or Raspberry Pi. "
+    "Older runs write synthetic = false even with a mocked port. Authenticity rests on the operator's note and the "
+    "uploaded raw folder.",
     "Wheel speed in Mode B is ASSUMED 0 rad/s, never measured; the six-input observation is therefore not the "
     "closed-loop one.",
     "Kernel serial counters are reported as recorded; they cannot be re-derived from the logs.",
@@ -235,9 +240,33 @@ def analyze_run(run_dir, cfg: dict, expected_npz_sha256: str = SEED2_NPZ_SHA256,
 
     # per-row quantities. The command safety checks need command_log only, so a safety violation is reported even
     # when the other logs are damaged; slot numbers need the aligned imu_frame.
-    slots = called = latched = sent = None
+    slots = called = latched = sent = theta_logged = None
+    v1 = CL is not None and CL.meta.get("contract_version") == "v1"
     if CL is not None and all(k in CL.si for k in ("theta", "sent", "latched")) and len(CL["t"]):
-        called, latched, sent = np.isfinite(CL["theta"]), CL["latched"], CL["sent"]
+        latched, sent = CL["latched"], CL["sent"]
+        theta_logged = np.isfinite(CL["theta"])
+        if "called" in CL.si:                             # v1: recorded where the controller is called
+            flag = CL["called"]
+            called = flag == 1
+            probs = []
+            bad = int(np.sum(~np.isin(flag, (0.0, 1.0))))
+            if bad:
+                probs.append(f"{bad} rows whose called value is not 0 or 1")
+            mism = int(np.sum(called != theta_logged))
+            if mism:
+                probs.append(f"{mism} rows where the called flag and the logged controller inputs disagree")
+            add("called_flag", "integrity", FAIL if probs else PASS, "; ".join(probs) or
+                f"explicit called flag: {int(called.sum())} controller calls, consistent with the logged inputs")
+        else:                                             # v0: the only sign of a call is a logged theta
+            called = theta_logged
+            add("called_flag", "info", INDET, "command_log v0 has no called column: controller calls are inferred "
+                                              "from a logged theta")
+    if v1:
+        missing = [k for k in ("called", "infer", "t_cmd") if k not in CL.si]
+        meta_missing = [k for k in ("input_source", "provenance_basis") if k not in CL.meta]
+        if missing or meta_missing:
+            add("command_log_v1_fields", "integrity", FAIL,
+                f"a v1 command_log lacks columns {missing} / metadata {meta_missing}")
     if aligned and "t_sched" in F.si:
         tsch = F["t_sched"][run_mask]
         skipped = F["skipped"][run_mask] if "skipped" in F.si else np.zeros(len(tsch))
@@ -349,9 +378,25 @@ def analyze_run(run_dir, cfg: dict, expected_npz_sha256: str = SEED2_NPZ_SHA256,
 
     flags = {n: ds.meta.get("synthetic") for n, ds in (("imu_frame", F), ("imu_stream", ST), ("command_log", CL))
              if ds is not None}
-    synthetic = any(v is not False for v in flags.values())
+    prov = (S or {}).get("provenance") if isinstance((S or {}).get("provenance"), dict) else None
+    synthetic = any(v is not False for v in flags.values()) or bool(prov and prov.get("input_source") != "serial")
     if len(set(map(str, flags.values()))) > 1:
         add("synthetic_flags_agree", "integrity", FAIL, f"synthetic flags disagree: {flags}")
+    if prov is not None:                                  # v1 runs: the recorded code path must agree everywhere
+        probs = []
+        src = prov.get("input_source")
+        if src not in ("serial", "injected"):
+            probs.append(f"input_source {src!r}")
+        if prov.get("synthetic") is not (src != "serial"):
+            probs.append(f"provenance synthetic {prov.get('synthetic')!r} with input_source {src!r}")
+        for n, ds in (("imu_frame", F), ("imu_stream", ST), ("command_log", CL)):
+            if ds is not None and (ds.meta.get("input_source") != src
+                                   or ds.meta.get("synthetic") is not (src != "serial")):
+                probs.append(f"{n} metadata disagrees with the recorded input source")
+        if "NOT independent proof" not in str(prov.get("provenance_basis", "")):
+            probs.append("provenance_basis does not state that it is not proof of hardware")
+        add("provenance_consistent", "integrity", FAIL if probs else PASS, "; ".join(probs) or
+            f"input source '{src}' recorded consistently in the summary and all three logs")
 
     # events
     if E is not None and S is not None:
@@ -429,9 +474,12 @@ def analyze_run(run_dir, cfg: dict, expected_npz_sha256: str = SEED2_NPZ_SHA256,
         else:
             add("no_mid_run_reset", "safety", PASS, "the first latch is never cleared" if first is not None else
                 "no latch occurred; nothing was reset")
-        after = int(np.sum(called[first + 1:])) if first is not None else 0
+        # any sign of a call counts here: the called flag OR logged controller inputs (they must agree anyway)
+        any_call = called | theta_logged
+        after = int(np.sum(any_call[first + 1:])) if first is not None else 0
         add("no_inference_after_latch", "safety", FAIL if after else PASS,
-            f"{after} controller calls after the first latch (row {first})" if after else
+            f"{after} rows after the first latch (row {first}) show a controller call (called flag or logged "
+            "inputs)" if after else
             "no controller call after the first latch" if first is not None else "no latch occurred")
         # latch and watchdog events against the logs (needs events.csv and run_summary.json)
         probs = [] if (E is not None and S is not None) else None
@@ -548,8 +596,75 @@ def analyze_run(run_dir, cfg: dict, expected_npz_sha256: str = SEED2_NPZ_SHA256,
         add("failed_reads", "timing", INDET, "imu_frame not available")
     inf = sess.get("inference_ms") if sess else None
     timing["inference_ms"] = inf
-    timing["inference_percentiles"] = "NOT LOGGED (only the median and maximum are recorded)"
-    if not isinstance(inf, dict) or inf.get("calls", 0) == 0:
+    timing["inference_percentiles"] = "NOT LOGGED (command_log v0: only the median and maximum are recorded)"
+    per_call = per_slot = None
+    if CL is not None and called is not None and "infer" in CL.si:
+        col = CL["infer"] * 1e3
+        probs = []
+        bad_called = int(np.sum(called & ~(np.isfinite(col) & (col >= 0))))
+        stray = int(np.sum(~called & np.isfinite(col)))
+        if bad_called:
+            probs.append(f"{bad_called} controller calls without a valid measured duration")
+        if stray:
+            probs.append(f"{stray} rows with a duration but no controller call")
+        per_call = _stats(col[called]) if called.any() else None
+        if per_call:
+            if not isinstance(inf, dict):
+                probs.append("run_summary has no inference_ms block")
+            else:
+                for key in ("median", "max", "p95", "p99"):
+                    if not (isinstance(inf.get(key), (int, float)) and abs(inf[key] - per_call[key]) <= 1e-6):
+                        probs.append(f"inference_ms.{key}: summary {inf.get(key)!r}, per-call log {per_call[key]:.6f}")
+                if inf.get("calls") != per_call["n"]:
+                    probs.append(f"inference_ms.calls {inf.get('calls')!r}, {per_call['n']} timed calls")
+        elif isinstance(inf, dict) and inf.get("calls"):
+            probs.append(f"summary reports {inf.get('calls')} timed calls but none is logged")
+        add("per_call_timing", "integrity", FAIL if probs else PASS, "; ".join(probs) or
+            (f"{per_call['n']} per-call durations logged, consistent with the calls and the summary" if per_call
+             else "no controller call, and no duration logged"))
+        timing["inference_per_call_ms"] = per_call
+        timing["inference_percentiles"] = "from the per-call log" if per_call else "no call"
+    if aligned and "t_cmd" in CL.si and "t_sched" in F.si:
+        tc, tsch, te = CL["t_cmd"], F["t_sched"][run_mask], F["t_end"][run_mask]
+        probs = []
+        if not np.all(np.isfinite(tc)):
+            probs.append(f"{int(np.sum(~np.isfinite(tc)))} rows without a decision time")
+        else:
+            if np.any(tc < te - 1e-9):
+                probs.append(f"{int(np.sum(tc < te - 1e-9))} commands decided before their data was available")
+            if np.any(np.diff(tc) < 0):
+                probs.append("decision times go backwards")
+        add("decision_time", "integrity", FAIL if probs else PASS, "; ".join(probs) or
+            "every row has a decision time after its data became available, in time order")
+        if not probs:
+            per_slot = _stats((tc - tsch) * 1e3)
+            timing["decision_after_slot_start_ms"] = per_slot
+            rec = sess.get("decision_ms") if sess else None
+            if isinstance(rec, dict) and not (abs(rec.get("max", math.nan) - per_slot["max"]) <= 1e-6
+                                              and abs(rec.get("median", math.nan) - per_slot["median"]) <= 1e-6):
+                add("decision_summary", "integrity", FAIL, f"summary decision_ms {rec} disagrees with the log")
+    has_infer = CL is not None and "infer" in CL.si      # v1 log
+    if per_call:
+        add("inference_latency", "timing", PASS,
+            f"numpy PPO forward pass, measured per call: median {per_call['median']:.3f}, p95 {per_call['p95']:.3f}, "
+            f"p99 {per_call['p99']:.3f}, max {per_call['max']:.3f} ms over {per_call['n']} calls", {"ms": per_call})
+    elif has_infer:
+        add("inference_latency", "timing", INDET, "no controller call: no inference to time")
+    if per_slot:
+        loop_ok = sess.get("missed_slots") == 0 and sess.get("watchdog_events") == 0
+        over = int(np.sum((CL["t_cmd"] - F["t_sched"][run_mask]) * 1e3 >= 1e3 * period))
+        if loop_ok and not over:
+            add("period_budget", "timing", PASS, f"measured per slot: the command was decided at most "
+                                                 f"{per_slot['max']:.2f} ms after the slot start (median "
+                                                 f"{per_slot['median']:.2f}, p99 {per_slot['p99']:.2f}) < "
+                                                 f"{1e3 * period:.0f} ms, and no slot was missed")
+        else:
+            add("period_budget", "timing", FAIL, f"{over} slots decided {1e3 * period:.0f} ms or more after the "
+                                                 "slot start" + ("" if loop_ok else "; the loop missed slots or the "
+                                                                                    "watchdog fired"))
+    elif has_infer:
+        add("period_budget", "timing", INDET, "no usable decision times: the 10 ms budget is not measured")
+    elif not isinstance(inf, dict) or inf.get("calls", 0) == 0:
         add("inference_latency", "timing", INDET, "no PPO inference timing recorded (no controller call)")
         add("period_budget", "timing", INDET, "cannot bound acquisition + inference without inference timing")
     else:
@@ -601,12 +716,22 @@ def analyze_run(run_dir, cfg: dict, expected_npz_sha256: str = SEED2_NPZ_SHA256,
 
     # provenance: informational, never a pass (the files cannot prove where they were recorded)
     plat = ((S or {}).get("software") or {}).get("platform") or ""
-    looks_pi = "rpi" in plat.lower() or "raspi" in plat.lower()
-    add("provenance", "info", INDET,
-        ("files marked SYNTHETIC: not a Raspberry Pi result" if synthetic else
-         f"platform {plat!r} " + ("looks like a Raspberry Pi kernel (not proof of a real run)" if looks_pi else
-                                  "does NOT look like a Raspberry Pi: treat as offline or synthetic evidence")),
-        {"platform": plat, "synthetic_flags": flags})
+    model = (prov or {}).get("device_model") or ""
+    looks_pi = any(s in (plat + " " + model).lower() for s in ("rpi", "raspi", "raspberry pi"))
+    if synthetic:
+        why = ("input injected by the caller (mock, test or replay): SYNTHETIC, not a Raspberry Pi result"
+               if prov and prov.get("input_source") == "injected" else "files marked SYNTHETIC: not a Raspberry Pi "
+                                                                       "result")
+    elif prov:
+        why = (f"software-reported serial code path ({prov.get('serial_device')}), device model "
+               f"{model or 'unknown'!r}, "
+               f"platform {plat!r}: " + ("consistent with a Raspberry Pi run" if looks_pi else "does NOT look like a "
+                                         "Raspberry Pi") + "; not independent proof of hardware")
+    else:
+        why = (f"older run without a provenance record; platform {plat!r} " +
+               ("looks like a Raspberry Pi kernel (not proof of a real run)" if looks_pi else
+                "does NOT look like a Raspberry Pi: treat as offline or synthetic evidence"))
+    add("provenance", "info", INDET, why, {"platform": plat, "synthetic_flags": flags, "recorded": prov})
 
     after = _hashes(run_dir)
     unchanged = before == after

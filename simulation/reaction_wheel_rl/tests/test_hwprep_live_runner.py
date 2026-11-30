@@ -130,6 +130,25 @@ RECORD_FILES = ("imu_frame.csv", "imu_frame.csv.meta.json", "imu_stream.csv", "i
                 "command_log.csv", "command_log.csv.meta.json")
 
 
+class StepPerf:
+    """Deterministic stand-in for perf_counter in NumpyActor: every reading is 0.125 ms after the previous one, so
+    each measured inference is exactly 0.125 ms and two runs on the same input write identical files."""
+
+    def __init__(self, step_s=0.000125):
+        self.n, self.step = 0, step_s
+
+    def __call__(self):
+        self.n += 1
+        return self.n * self.step
+
+
+@pytest.fixture
+def fixed_inference_clock(monkeypatch):
+    clock = StepPerf()
+    monkeypatch.setattr(R.NumpyActor.__init__, "__defaults__", (clock,))
+    return clock
+
+
 class Notes:
     """A terminal stand-in for the notify hook: records (fake time, text) of every message."""
 
@@ -503,7 +522,7 @@ def _calls(tmp_path):
     return [(float(r["t_s"]), r["theta_rad"] != "nan", r["latched"]) for r in rows(tmp_path / "run/command_log.csv")]
 
 
-def test_a_reset_request_after_a_latch_leaves_every_record_unchanged(tmp_path, model_npz):
+def test_a_reset_request_after_a_latch_leaves_every_record_unchanged(tmp_path, model_npz, fixed_inference_clock):
     """A refused reset must not touch the gate, validator or controller: the frame, stream and command records are
     byte-identical to the same run without any request. (Re-acquisition after a pipeline reset is still covered by
     the offline pipeline tests in test_hwprep_uart_link.py; the live runner no longer resets.)"""
@@ -609,7 +628,8 @@ def test_every_latch_reason_is_shown_at_once_and_holds_zero_to_the_end(tmp_path,
     clock = LateClock(*late) if late else Clock()
     notes = Notes(clock)
     if case == "non_finite_controller_output":
-        monkeypatch.setattr(R.NumpyActor, "act", lambda self, o: np.float32("nan"))
+        # a NaN from the forward pass itself, so the real (timed) NumpyActor.act still runs
+        monkeypatch.setattr(R, "forward", lambda actor, obs: np.array([[np.nan]], dtype=np.float32))
     kw = dict(B_RUN, model=model_npz) if mode == "B" else {}
     s, _, _ = run(tmp_path, steady(200) + items, seconds=1.0, clock=clock, notify=notes, **kw)
     sess = s["session"]
@@ -646,7 +666,7 @@ def test_refused_resets_are_shown_and_a_later_watchdog_is_still_reported(tmp_pat
     assert s["session"]["resets_refused"] == 1 and s["session"]["latched_at_end"]
 
 
-def test_a_failing_terminal_never_changes_the_run_or_its_records(tmp_path, model_npz):
+def test_a_failing_terminal_never_changes_the_run_or_its_records(tmp_path, model_npz, fixed_inference_clock):
     items = steady(220) + [SAME] * 3 + steady(300)
     b = dict(B_RUN, seconds=1.5, model=model_npz)
     run(tmp_path / "plain", items, **b)
@@ -660,7 +680,7 @@ def test_a_failing_terminal_never_changes_the_run_or_its_records(tmp_path, model
 
 
 @pytest.mark.parametrize("mode", ["A", "B"])
-def test_without_reset_requests_the_terminal_hook_changes_no_file(tmp_path, model_npz, mode):
+def test_without_reset_requests_the_terminal_hook_changes_no_file(tmp_path, model_npz, mode, fixed_inference_clock):
     items = steady(220) + [SAME] * 3 + steady(300)
     kw = dict(B_RUN, model=model_npz) if mode == "B" else {}
     run(tmp_path / "plain", items, seconds=1.5, **kw)
@@ -754,3 +774,130 @@ def test_cli_shows_the_latch_on_the_terminal(tmp_path):
     assert rc == 0 and " LATCH: wheel speed: " in text and " RESET REFUSED: " in text
     ev = rows(tmp_path / "cli/events.csv")
     assert any(r["kind"] == "operator_reset_refused" for r in ev)
+
+
+# ---------------------------------------------------------------- command_log v1: called flag, per-call timing, t_cmd
+def _cmd(tmp_path):
+    return rows(tmp_path / "run/command_log.csv")
+
+
+@pytest.mark.parametrize("case", sorted(LATCH_CASES))
+def test_the_called_flag_is_exact_in_every_latch_scenario(tmp_path, model_npz, monkeypatch, case):
+    mode, items, late, _ = LATCH_CASES[case]
+    if case == "non_finite_controller_output":
+        monkeypatch.setattr(R, "forward", lambda actor, obs: np.array([[np.nan]], dtype=np.float32))
+    kw = dict(B_RUN, model=model_npz) if mode == "B" else {}
+    s, _, _ = run(tmp_path, steady(200) + items, seconds=1.0, clock=LateClock(*late) if late else Clock(), **kw)
+    cl = _cmd(tmp_path)
+    called = [r["called"] for r in cl]
+    assert set(called) <= {"0.0", "1.0"}
+    first = next(i for i, r in enumerate(cl) if r["latched"] == "1.0")
+    # recorded at the call: exactly the rows whose controller inputs were logged
+    assert all((r["called"] == "1.0") == (r["theta_rad"] != "nan") for r in cl)
+    assert all(r["called"] == "0.0" for r in cl[first + 1:])                  # never after the latch
+    assert called.count("1.0") == s["session"]["controller_calls"]
+    inf = s["session"]["inference_ms"]
+    assert (inf or {}).get("calls", 0) == called.count("1.0")
+    if case == "non_finite_controller_output":                               # the call happened; its output failed
+        assert cl[first]["called"] == "1.0" and cl[first]["raw_duty"] == "nan" and cl[first]["sent_duty"] == "0.0"
+        assert cl[first]["infer_ms"] != "nan"
+    if mode == "A":
+        assert called.count("1.0") == 0 and all(r["infer_ms"] == "nan" for r in cl)
+    assert all(r["actuated_duty"] == "0.0" for r in cl) and s["session"]["actuated_nonzero"] == 0
+
+
+def test_per_call_inference_time_is_the_measured_duration(tmp_path, model_npz, fixed_inference_clock):
+    s, _, _ = run(tmp_path, steady(220) + [SAME] * 3 + steady(300), seconds=1.5, model=model_npz, **B_RUN)
+    cl = _cmd(tmp_path)
+    timed = [float(r["infer_ms"]) for r in cl if r["called"] == "1.0"]
+    assert timed and all(v == pytest.approx(0.125, abs=1e-9) for v in timed)          # the fake perf_counter step
+    assert all(r["infer_ms"] == "nan" for r in cl if r["called"] == "0.0")
+    inf = s["session"]["inference_ms"]
+    assert inf["calls"] == len(timed) == 20
+    for k in ("median", "max", "p95", "p99"):
+        assert inf[k] == pytest.approx(0.125, abs=1e-9), k
+
+
+def test_decision_time_follows_the_read_and_adds_no_time_to_the_loop(tmp_path, model_npz):
+    s, _, _ = run(tmp_path, steady(400), seconds=1.0, model=model_npz, **B_RUN)
+    fr = [r for r in rows(tmp_path / "run/imu_frame.csv") if r["phase"] == "run"]
+    cl = _cmd(tmp_path)
+    t_sched = np.array([float(r["t_sched_s"]) for r in fr])
+    t_end = np.array([float(r["t_end_s"]) for r in fr])
+    t_cmd = np.array([float(r["t_cmd_s"]) for r in cl])
+    assert np.allclose(np.diff(t_sched), 0.01, atol=1e-9)                     # the 10 ms schedule is unchanged
+    assert np.all(t_cmd >= t_end - 1e-9) and np.all(np.diff(t_cmd) > 0)
+    dec = s["session"]["decision_ms"]
+    assert dec["rows"] == len(cl) == 100
+    assert dec["max"] == pytest.approx(float(np.max((t_cmd - t_sched) * 1e3)), abs=1e-6)
+    assert s["session"]["missed_slots"] == 0 and s["session"]["watchdog_events"] == 0
+
+
+def test_a_call_without_its_timing_record_fails_the_run_closed(tmp_path, model_npz, monkeypatch):
+    monkeypatch.setattr(R.NumpyActor, "act", lambda self, o: np.float32(0.0))   # a call that records no timing
+    s, _, _ = run(tmp_path, steady(400), seconds=1.0, model=model_npz, **B_RUN)
+    assert s["status"] == "failed" and "timing records (0) do not match the call (True)" in s["error"]
+    assert all(r["actuated_duty"] == "0.0" for r in _cmd(tmp_path))
+
+
+def test_the_measurements_do_not_load_the_loop(tmp_path, model_npz):
+    """Wall-clock cost of a whole slot (read, validation, inference, gate, logging) on this computer, with the fake
+    clock. Loose bound: far below the 10 ms period. Not a Raspberry Pi measurement."""
+    t0 = time.perf_counter()
+    s, _, _ = run(tmp_path, steady(1200), seconds=10.0, model=model_npz, **B_RUN)
+    per_slot_ms = 1e3 * (time.perf_counter() - t0) / s["session"]["slots_run"]
+    assert s["session"]["slots_run"] == 1000 and per_slot_ms < 2.0, per_slot_ms
+
+
+# ---------------------------------------------------------------- input provenance
+def test_injected_input_is_marked_synthetic_everywhere(tmp_path, model_npz):
+    s, _, _ = run(tmp_path, steady(400), seconds=1.0, model=model_npz, **B_RUN)
+    p = s["provenance"]
+    assert p["input_source"] == "injected" and p["synthetic"] is True
+    assert "NOT independent proof" in p["provenance_basis"]
+    assert p["device_model"] is None and s["summary_schema"] == 2
+    for f in ("imu_frame", "imu_stream", "command_log"):
+        m = json.loads((tmp_path / f"run/{f}.csv.meta.json").read_text())
+        assert m["synthetic"] is True and m["input_source"] == "injected" and "NOT independent" in m["provenance_basis"]
+    cl = dataio.load(tmp_path / "run/command_log.csv")
+    assert cl.ok and cl.meta["contract_version"] == "v1"
+
+
+def test_the_serial_code_path_is_recorded_but_never_called_proof(tmp_path, model_npz, monkeypatch):
+    """The normal path (no port_factory): open_uart is replaced by the mock port, so this is still synthetic data
+    that the runner reports as 'serial' - exactly why the record says it is not proof of hardware."""
+    clock = Clock()
+    port = LivePort(clock, steady(400))
+    monkeypatch.setattr(R.pi_tool("bno055_uart_diag"), "open_uart", lambda p: port)
+    sc = Script(clock, ("MOTOR DISCONNECTED", "", "yes"))
+    s = R.run_live("B", 1.0, tmp_path / "run", CFG, clock=clock, sleep=clock.sleep, input_fn=sc.input,
+                   commands=sc.commands, model=model_npz, confirm_motor_disconnected=True)
+    p = s["provenance"]
+    assert s["status"] == "completed" and p["input_source"] == "serial" and p["synthetic"] is False
+    assert p["serial_device"] == "/dev/serial0" and "NOT independent proof" in p["provenance_basis"]
+    assert "device_model" in p and "serial_device_resolved" in p
+    m = json.loads((tmp_path / "run/command_log.csv.meta.json").read_text())
+    assert m["input_source"] == "serial" and m["synthetic"] is False
+
+
+def test_provenance_records_the_board_model_when_the_kernel_reports_one():
+    p = R.input_provenance("/dev/serial0", injected=False, device_model=lambda: "Raspberry Pi 4 Model B Rev 1.5")
+    assert p["device_model"] == "Raspberry Pi 4 Model B Rev 1.5" and p["input_source"] == "serial"
+    assert set(p) == {"input_source", "synthetic", "provenance_basis", "input_detail", "device_model",
+                      "serial_device", "serial_device_resolved"}                  # nothing else (no host or user)
+    q = R.input_provenance("/dev/serial0", injected=True, device_model=lambda: "should not be read")
+    assert q["synthetic"] is True and q["device_model"] is None
+
+
+# ---------------------------------------------------------------- compatibility of the earlier format
+def test_v0_command_logs_stay_valid_and_new_writers_choose_v1_only_on_request(tmp_path):
+    cols = {"t": np.arange(3) * 0.01, "theta": np.zeros(3), "theta_dot": np.zeros(3), "raw": np.zeros(3),
+            "sent": np.zeros(3), "actuated": np.zeros(3), "latched": np.zeros(3)}
+    meta = {"synthetic": True, "source": "unit test", "date": "", "clock": "test", "controller": "none",
+            "command_limit": 0.3, "rate_limit_per_step": 0.1, "motor_enabled": False}
+    p = dataio.write(tmp_path / "v0.csv", "command_log", cols, meta)               # the default stays v0
+    ds = dataio.load(p)
+    assert ds.ok and ds.meta["contract_version"] == "v0" and not any("contract_version" in w for w in ds.warnings)
+    assert not ({"called", "infer", "t_cmd"} & set(ds.si))
+    with pytest.raises(ValueError, match="needs metadata"):
+        dataio.write(tmp_path / "v1.csv", "command_log", cols, meta, version="v1")  # v1 needs the provenance keys

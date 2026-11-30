@@ -89,9 +89,9 @@ controller call to the first latch; `run_summary.json` gives the controller call
 |---|---|
 | `imu_frame.csv` | Layer A (`imu_frame` v1): every frame, zero phase and run, raw bytes, timing, retries |
 | `imu_stream.csv` | Layer B (`imu_stream` v1): lean, lean rate, validity, repeated, stale, age, wheel-speed availability, reason |
-| `command_log.csv` | raw and sent command, `actuated` (always 0), latched |
+| `command_log.csv` | `command_log` v1: raw and sent command, `actuated` (always 0), latched, `called` (the controller was evaluated in that slot), `infer_ms` (measured duration of that call), `t_cmd_s` (when the command was decided) |
 | `events.csv` | start-up, zero, latches, watchdog, missed slots, refused reset requests, operator stops, end |
-| `run_summary.json` | status, mode and its scope, model hash, zero, counts, timing, kernel serial counters, any error with traceback |
+| `run_summary.json` | status, mode and its scope, model hash, zero, counts, timing (including per-call inference percentiles and the slot-start-to-decision time), input provenance (`serial` or `injected`; not proof of hardware), kernel serial counters, any error with traceback |
 
 Rows are written as they happen; the metadata shows `complete` and the final status. A status of `interrupted`,
 `stopped_by_operator`, `startup_failed`, `zero_failed` or `failed` still leaves every file readable.

@@ -183,7 +183,30 @@ FRAME_COLUMNS = ("seq", "t_sched", "t_start", "t_end", "read", "late", "skipped"
 FRAME_UNITS = {"gyro_x": "dps", "gyro_y": "dps", "gyro_z": "dps", "heading": "deg", "roll": "deg", "pitch": "deg"}
 STREAM_COLUMNS = ("t", "seq", "t_avail", "theta", "theta_dot", "valid", "attempts", "repeated", "stale", "age",
                   "omega", "omega_ok")
-COMMAND_COLUMNS = ("t", "seq", "theta", "theta_dot", "raw", "sent", "actuated", "latched")
+COMMAND_COLUMNS = ("t", "seq", "theta", "theta_dot", "raw", "sent", "actuated", "latched", "called", "infer", "t_cmd")
+# command_log v1: the three new columns come after the v0 ones, so every v0 column keeps its name, unit and position
+PROVENANCE_BASIS = ("software-reported code path: 'serial' means the normal pyserial path was used; it is NOT "
+                    "independent proof that the data came from a physical sensor or a Raspberry Pi")
+
+
+def _device_model():
+    """The board model the kernel reports (/proc/device-tree/model on a Raspberry Pi), or None. Non-sensitive."""
+    try:
+        return Path("/proc/device-tree/model").read_bytes().rstrip(b"\x00").decode("ascii", "replace").strip() or None
+    except OSError:
+        return None
+
+
+def input_provenance(port: str, injected: bool, device_model=_device_model) -> dict:
+    """Which code path supplied the sensor data. A software fact about this run, never proof of hardware."""
+    if injected:
+        return {"input_source": "injected", "synthetic": True, "provenance_basis": PROVENANCE_BASIS,
+                "input_detail": "a port_factory was supplied by the caller (mock, test or replay): SYNTHETIC data",
+                "device_model": None, "serial_device": None, "serial_device_resolved": None}
+    return {"input_source": "serial", "synthetic": False, "provenance_basis": PROVENANCE_BASIS,
+            "input_detail": f"normal path: pyserial opened {port} through pi_tools/bno055_uart_diag.open_uart",
+            "device_model": device_model(), "serial_device": port,
+            "serial_device_resolved": os.path.realpath(port)}
 
 
 class RunFiles:
@@ -283,7 +306,7 @@ class LiveSession:
         self.stats = {"slots_planned": 0, "slots_run": 0, "missed_slots": 0, "watchdog_events": 0, "latches": [],
                       "resets": 0, "resets_refused": 0, "notify_failures": 0, "controller_calls": 0, "imu_valid": 0,
                       "repeated": 0, "stale": 0, "rejected_by_kind": {}, "retried_reads": 0, "max_abs_sent": 0.0,
-                      "actuated_nonzero": 0, "read_ms": [], "late_ms": []}
+                      "actuated_nonzero": 0, "read_ms": [], "late_ms": [], "decision_ms": []}
         self.status, self.stop_requested = "running", False
 
     def _notify(self, t, slot, text):
@@ -346,8 +369,10 @@ class LiveSession:
                 due = start + k * self.period
             late = now - due
             f = self.source.read()
+            n_timed = len(getattr(self.ctrl, "inference_ms", ()))
             rec = self.pipe.step(f, self.clock())
-            self._log(k, due, late, skipped, f, rec, prev_raw)
+            t_cmd = self.clock()                          # the command for this slot is decided here
+            self._log(k, due, late, skipped, f, rec, prev_raw, n_timed, t_cmd)
             if rec.latched and not was_latched:
                 self.stats["latches"].append({"slot": k, "reason": rec.latch_reason})
                 t_ev = self.clock()
@@ -358,12 +383,20 @@ class LiveSession:
             k += 1
         self.status = "completed"
 
-    def _log(self, k, due, late, skipped, f, rec, prev_raw):
+    def _log(self, k, due, late, skipped, f, rec, prev_raw, n_timed=0, t_cmd=math.nan):
         row, text = frame_row(self.L, f, due, late, skipped, prev_raw)
         self.files.frames.write(row, {**text, "phase": "run"})
         srow, flag = stream_row(rec)
         self.files.stream.write(srow, {"flag": flag})
-        self.files.commands.write(command_row(rec))       # raises if anything shows an actuated command
+        crow = command_row(rec)                           # raises if anything shows an actuated command
+        called = rec.obs is not None                      # set only where the pipeline calls the controller
+        timed = getattr(self.ctrl, "inference_ms", None)
+        new = (len(timed) - n_timed) if timed is not None else 0
+        if timed is not None and new != int(called):      # one timing record per call, never more or fewer
+            raise RuntimeError(f"controller timing records ({new}) do not match the call ({called}) at slot {k}")
+        infer_s = timed[-1] / 1e3 if (called and timed is not None) else math.nan
+        crow.update(called=float(called), infer=infer_s, t_cmd=t_cmd)
+        self.files.commands.write(crow)
         s = self.stats
         s["slots_run"] += 1
         s["controller_calls"] += rec.obs is not None
@@ -378,14 +411,22 @@ class LiveSession:
         s["actuated_nonzero"] += rec.actuated != 0.0
         s["read_ms"].append(1e3 * (f.t_end - f.t_start))
         s["late_ms"].append(1e3 * late)
+        s["decision_ms"].append(1e3 * (t_cmd - due))
 
     def summary(self) -> dict:
         s = dict(self.stats)
         for key in ("read_ms", "late_ms"):
             v = s.pop(key)
             s[key] = {"median": float(np.median(v)), "max": float(np.max(v))} if v else None
+        d = [x for x in s.pop("decision_ms") if math.isfinite(x)]
+        # slot start (t_sched) to the decided command: acquisition + validation + inference + gate, before logging
+        s["decision_ms"] = ({"median": float(np.median(d)), "p95": float(np.percentile(d, 95)),
+                             "p99": float(np.percentile(d, 99)), "max": float(np.max(d)), "rows": len(d)}
+                            if d else None)
         inf = getattr(self.ctrl, "inference_ms", [])
-        s["inference_ms"] = ({"median": float(np.median(inf)), "max": float(np.max(inf)), "calls": len(inf)}
+        # the same per-call values as the command_log infer column
+        s["inference_ms"] = ({"median": float(np.median(inf)), "max": float(np.max(inf)), "calls": len(inf),
+                              "p95": float(np.percentile(inf, 95)), "p99": float(np.percentile(inf, 99))}
                              if inf else None)
         s["latched_at_end"] = self.gate.latched
         return s
@@ -414,8 +455,11 @@ def run_live(mode, seconds, out_dir, cfg, port="/dev/serial0", port_factory=None
     files = RunFiles(out_dir)
     L = pi_tool("bno055_diag_logger")
     U = pi_tool("bno055_uart_diag")
+    prov = input_provenance(port, injected=port_factory is not None)
     port_factory = port_factory or U.open_uart
     commands = commands or (lambda: [])
+    pmeta = {"synthetic": prov["synthetic"], "input_source": prov["input_source"],
+             "provenance_basis": prov["provenance_basis"]}
     summary = {"label": LABEL, "run": label, "mode": mode, "mode_scope": MODES[mode], "seconds_requested": seconds,
                "status": "starting", "started_monotonic": clock(), "port": port, "baud": U.BAUD,
                "motor_output": "none: no GPIO/PWM/driver code; gate refuses motor_enabled; actuated always 0",
@@ -433,7 +477,8 @@ def run_live(mode, seconds, out_dir, cfg, port="/dev/serial0", port_factory=None
                "reset_policy": RESET_POLICY,
                "model": None if actor is None else {"file": str(model), "sha256": actor["sha256"], "verified": True,
                                                     "source_checkpoint_sha256": SEED2_CHECKPOINT_SHA256},
-               "software": {"python": sys.version.split()[0], "numpy": np.__version__, "platform": platform.platform()}}
+               "software": {"python": sys.version.split()[0], "numpy": np.__version__, "platform": platform.platform()},
+               "provenance": prov, "summary_schema": 2}
     files.write_summary(summary)
     sensor, session = None, None
     try:
@@ -446,7 +491,7 @@ def run_live(mode, seconds, out_dir, cfg, port="/dev/serial0", port_factory=None
         files.frames = dataio.IncrementalWriter(
             files.dir / "imu_frame.csv", "imu_frame", FRAME_COLUMNS,
             {"interface": "uart", "port": port, "baud": U.BAUD, "clock": "time.monotonic()", "rate_hz_target": 100.0,
-             "retry_overrun": True, "synthetic": False, "source": f"live run {label}, mode {mode}", "label": LABEL},
+             "retry_overrun": True, "source": f"live run {label}, mode {mode}", "label": LABEL, **pmeta},
             units=FRAME_UNITS, text=("raw_hex", "error", "phase"), version="v1")
         if pitch_zero is None:
             zero, zinfo = measure_zero(source, clock, sleep, files, L, input_fn)
@@ -462,14 +507,20 @@ def run_live(mode, seconds, out_dir, cfg, port="/dev/serial0", port_factory=None
         src = f"live run {label}, mode {mode} (MOTOR DISABLED)"
         files.stream = dataio.IncrementalWriter(
             files.dir / "imu_stream.csv", "imu_stream", STREAM_COLUMNS,
-            layer_b_meta(mapping, cfg, wheel, src, False, 100.0, mode=mode, label=LABEL),
+            {**layer_b_meta(mapping, cfg, wheel, src, False, 100.0, mode=mode, label=LABEL), **pmeta},
             units=STREAM_UNITS, text=("flag",), version="v1")
         files.commands = dataio.IncrementalWriter(
             files.dir / "command_log.csv", "command_log", COMMAND_COLUMNS,
             {**command_log_meta(mapping, cfg, controller.name, src, False), "mode": mode, "label": LABEL,
              "omega_source": wheel.label, "omega_assumed": bool(getattr(wheel, "assumed", False)),
-             "sent_meaning": "what the gate would have sent; no motor output exists (actuated is always 0)"},
-            units=COMMAND_UNITS)
+             "sent_meaning": "what the gate would have sent; no motor output exists (actuated is always 0)",
+             "called_meaning": "1 = the controller was evaluated in this slot (recorded at the call, not inferred "
+                               "from the output); 0 = not evaluated",
+             "infer_meaning": "measured duration of that numpy forward pass (perf_counter); not a motor or "
+                              "end-to-end delay",
+             "t_cmd_meaning": "monotonic time the slot's command was decided, before logging; t_cmd - t_sched = "
+                              "acquisition + validation + inference + gate", **pmeta},
+            units=COMMAND_UNITS, version="v1")
         session = LiveSession(mode, source, mapping, cfg, files, clock, sleep, commands, controller, L, notify=notify)
         summary["status"] = "running"
         files.write_summary(summary)

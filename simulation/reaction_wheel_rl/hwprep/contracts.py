@@ -178,8 +178,25 @@ COMMAND_LOG = Contract(
      Field("raw", ("duty",), lo=-1.0, hi=1.0, desc="controller output before the gate"),
      Field("sent", ("duty",), lo=-1.0, hi=1.0, desc="gated command (what would be sent; 0 when latched)"),
      Field("actuated", ("duty",), lo=0.0, hi=0.0, desc="command reaching the driver: always 0 (motor disabled)"),
-     Field("latched", ("",), lo=0, hi=1)),
-    COMMON_META + ("controller", "command_limit", "rate_limit_per_step", "motor_enabled"), 100.0)
+     Field("latched", ("",), lo=0, hi=1),
+     Field("called", ("",), required=False, lo=0, hi=1,
+           desc="v1: 1 = the controller was evaluated in this slot (its output may still be rejected, for example "
+                "a non-finite output that latches the gate); 0 = not evaluated (acquiring, latched, or no "
+                "controller). Recorded where the call happens, not inferred from the output"),
+     Field("infer", ("ms",), required=False, lo=0.0,
+           desc="v1: measured duration of that controller evaluation (the numpy forward pass, perf_counter on the "
+                "computer running the loop); empty when called = 0. Not a motor-response or end-to-end delay"),
+     Field("t_cmd", ("s",), required=False,
+           desc="v1: monotonic time at which the slot's command was decided (after acquisition, validation, "
+                "inference and the gate; before logging), same clock as t")),
+    COMMON_META + ("controller", "command_limit", "rate_limit_per_step", "motor_enabled"), 100.0,
+    ("v1 metadata: input_source ('serial' = the normal serial-port code path, 'injected' = a port supplied by the "
+     "caller, for example a mock: SYNTHETIC) and provenance_basis (a software-reported code path, NOT independent "
+     "proof of physical hardware).",
+     "v0 files (no called, infer, t_cmd) stay valid; there a controller call can only be inferred from a logged "
+     "theta."),
+    version="v1", accepted_versions=("v0", "v1"), meta_required_by_version={"v1": ("input_source",
+                                                                                   "provenance_basis")})
 
 MOTOR_RUN = Contract(
     "motor_run", "#62, #86, #88", "Abdullah (#62/#63) via #86",
