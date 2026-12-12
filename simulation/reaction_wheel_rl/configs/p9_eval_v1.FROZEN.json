@@ -1,0 +1,11 @@
+{
+ "written": "2026-12-12T22:11:05",
+ "sha256": {
+  "configs/p9_eval_v1.toml": "df785f479c87b51e86925eecbbc39ff6a82b2594152cf0e23dbe208c739b49e4",
+  "p9/evaluate.py": "18083dfb6deab7a5ab60c633ce64c26377244d69f5e9cb9960072ceba34fe4e5",
+  "p9/simenv.py": "4615f48a19a9f863b9fa7cb0a33dc0e2223d238149e325459cf467034decbdfe",
+  "p9/pi/p9_core.py": "a9d9f0257dea0a11c895ecae902674ad000c1a8b31f45e7a2d04f5af70ae208c",
+  "configs/train_p9_fit.toml": "a9264870745de24dcdda428c89d344cfa84221597434c94a09dd56703c5126fd"
+ },
+ "note": "Written before the first candidate evaluation. configs/p9_eval_v1.toml (mtime 21:38) predates the first training run (run.json 21:44). p9/evaluate.py was edited at 21:49 to add one import line (rwrl._rwp path setup); no metric or suite changed."
+}

@@ -1,0 +1,7 @@
+# Simulation evaluation of the P9-fit v0 demo actor (re-run 2026-12-10T15:31:16+03:00, evaluation only, no training)
+# env: configs/train_p9_fit.toml (p9_estimate_v0, 30% randomisation, delays, IMU lag, bias), pushes disabled, 10 s episodes
+# 200 episodes, seeds 2000000-2000199, deterministic policy; actor sha256 91a4c19bdb4b06c5
+PPO p9-fit max_duty 1.0: >=5 s 96%, full 10 s 68%, median 10.0 s
+PPO p9-fit max_duty 0.8: >=5 s 91%, full 10 s 53%, median 10.0 s
+PD kp=3 kd=0.25 (gyro rate, max duty 1.0): >=5 s 0%, full 10 s 0%, median 1.1 s
+PD kp=25 kd=1.8 (gyro rate, max duty 1.0): >=5 s 91%, full 10 s 48%, median 9.6 s

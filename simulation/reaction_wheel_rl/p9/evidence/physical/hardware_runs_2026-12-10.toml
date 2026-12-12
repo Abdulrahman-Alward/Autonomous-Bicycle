@@ -1,0 +1,113 @@
+# Hardware runs of the P9 pendulum reported in the handoff (4_evidence/physical/CONSOLE_TRANSCRIPTS.md).
+# SOURCE: console lines transcribed from a chat, NOT the log files. The CSV logs are on the Raspberry Pi (~/Downloads)
+# and are expected 2026-12-13. Values below are exactly as reported; "unknown" means not reported.
+# p9/logs.py uses this table to attach metadata (zero, sign, settings) to each CSV when the files arrive, and
+# cross-checks every reported value (duration, end) against the file itself.
+
+[defaults]
+operator = "Abdulrahman"
+time_zone = "Europe/London (operator report)"
+supply_V = 12.0
+supply_current_limit_A = "unknown"          # 5 A recommended; actual setting not reported
+enables = "unknown"                         # R_EN/L_EN on GPIO5/6 or tied to VCC: not reported
+motor_lead_on_Mplus = "unknown"
+pi_files_verified_by_sha256 = false
+
+[[run]]
+log = "balance_162437.csv"
+date = "2026-12-09"
+controller = "pd_kp3_kd0.25"
+script = "p9_balance.py run (sha256 55959e39aa49d024...)"
+arguments = "unknown"                       # exact command-line arguments not reported; script defaults: max_duty 0.40, rate from differentiated lean
+max_duty = "unknown"
+cutoff_deg = 20.0
+seconds_limit = 30.0
+zero_deg = "unknown"
+reported_end = "fell"
+reported_seconds = 1.7
+reported_text = "stopped: lean +20.6 deg beyond cutoff. Ran 1.7 s."
+
+[[run]]
+log = "rl_073543.csv"
+date = "2026-12-10"
+controller = "p9_fit_v0"
+script = "p9_rl_run.py demo (sha256 a649b131fe4f5520...)"
+arguments = "run --sign 1 --gyro z+"
+max_duty = 1.0
+cutoff_deg = 20.0
+seconds_limit = 30.0
+zero_deg = 88.78
+reported_end = "fell"
+reported_seconds = 22.2
+reported_text = "stopped: lean -20.1 deg beyond cutoff. Ran 22.2 s"
+excerpts = ["rl_073543_EXCERPT_every50th_row.csv", "rl_073543_EXCERPT_last40_rows.csv"]
+
+[[run]]
+log = "rl_073827.csv"
+date = "2026-12-10"
+controller = "p9_fit_v0"
+script = "p9_rl_run.py demo (sha256 a649b131fe4f5520...)"
+arguments = "run --sign 1 --gyro z+"
+max_duty = 1.0
+cutoff_deg = 20.0
+seconds_limit = 30.0
+zero_deg = 88.85
+reported_end = "fell"
+reported_seconds = 22.2
+reported_text = "stopped: lean -21.2 deg beyond cutoff. Ran 22.2 s"
+
+[[run]]
+log = "rl_073948.csv"
+date = "2026-12-10"
+controller = "p9_fit_v0"
+script = "p9_rl_run.py demo (sha256 a649b131fe4f5520...)"
+arguments = "run --sign 1 --gyro z+"
+max_duty = 1.0
+cutoff_deg = 20.0
+seconds_limit = 30.0
+zero_deg = 90.32
+reported_end = "time"
+reported_seconds = 30.0
+reported_text = "stopped: time limit. Ran 30.0 s"
+
+[[run]]
+log = "rl_075025.csv"
+date = "2026-12-10"
+controller = "p9_fit_v0"
+script = "p9_rl_run.py demo (identified from the output format)"
+arguments = "run --sign 1 --gyro z+ --seconds 60"
+max_duty = 1.0
+cutoff_deg = 20.0
+seconds_limit = 60.0
+zero_deg = 88.51
+reported_end = "fell"
+reported_seconds = 6.7
+reported_text = "stopped: lean -20.0 deg beyond cutoff. Ran 6.7 s"
+
+[[run]]
+log = "rl_075056.csv"
+date = "2026-12-10"
+controller = "p9_fit_v0"
+script = "p9_rl_run.py demo (identified from the output format)"
+arguments = "run --sign 1 --gyro z+ --seconds 60"
+max_duty = 1.0
+cutoff_deg = 20.0
+seconds_limit = 60.0
+zero_deg = 90.36
+reported_end = "fell"
+reported_seconds = 4.7
+reported_text = "stopped: lean +21.3 deg beyond cutoff. Ran 4.7 s"
+
+[[run]]
+log = "rl_075130.csv"
+date = "2026-12-10"
+controller = "p9_fit_v0"
+script = "p9_rl_run.py demo (identified from the output format)"
+arguments = "run --sign 1 --gyro z+ --seconds 60"
+max_duty = 1.0
+cutoff_deg = 20.0
+seconds_limit = 60.0
+zero_deg = 93.12
+reported_end = "fell"
+reported_seconds = 3.5
+reported_text = "stopped: lean +20.4 deg beyond cutoff. Ran 3.5 s"

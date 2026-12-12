@@ -1,0 +1,123 @@
+[
+ {
+  "init": "v0",
+  "robot": 0,
+  "trials": 60,
+  "updates": 4,
+  "ab_rounds": [
+   "rollback",
+   "inconclusive",
+   "promote"
+  ],
+  "final_incumbent": 4,
+  "learning_stopped": false,
+  "start_mean_s": 5.79225,
+  "final_mean_s": 5.68875,
+  "start_full60": 0.0,
+  "final_full60": 0.0,
+  "paired_diff_s": -0.10349999999999988,
+  "trial_rows": 60
+ },
+ {
+  "init": "v0",
+  "robot": 1,
+  "trials": 60,
+  "updates": 5,
+  "ab_rounds": [
+   "inconclusive",
+   "inconclusive",
+   "inconclusive"
+  ],
+  "final_incumbent": 0,
+  "learning_stopped": false,
+  "start_mean_s": 5.693250000000001,
+  "final_mean_s": 5.693250000000001,
+  "start_full60": 0.0,
+  "final_full60": 0.0,
+  "paired_diff_s": 0.0,
+  "trial_rows": 60
+ },
+ {
+  "init": "v0",
+  "robot": 2,
+  "trials": 60,
+  "updates": 6,
+  "ab_rounds": [
+   "inconclusive",
+   "inconclusive",
+   "rollback",
+   "inconclusive"
+  ],
+  "final_incumbent": 0,
+  "learning_stopped": false,
+  "start_mean_s": 8.355250000000002,
+  "final_mean_s": 8.355250000000002,
+  "start_full60": 0.0,
+  "final_full60": 0.0,
+  "paired_diff_s": 0.0,
+  "trial_rows": 60
+ },
+ {
+  "init": "v1_seed11",
+  "robot": 0,
+  "trials": 60,
+  "updates": 6,
+  "ab_rounds": [
+   "inconclusive",
+   "inconclusive",
+   "inconclusive",
+   "promote",
+   "inconclusive"
+  ],
+  "final_incumbent": 5,
+  "learning_stopped": false,
+  "start_mean_s": 10.8125,
+  "final_mean_s": 11.842,
+  "start_full60": 0.0,
+  "final_full60": 0.0,
+  "paired_diff_s": 1.0295,
+  "trial_rows": 60
+ },
+ {
+  "init": "v1_seed11",
+  "robot": 1,
+  "trials": 60,
+  "updates": 6,
+  "ab_rounds": [
+   "inconclusive",
+   "inconclusive",
+   "inconclusive",
+   "inconclusive"
+  ],
+  "final_incumbent": 0,
+  "learning_stopped": false,
+  "start_mean_s": 8.370000000000001,
+  "final_mean_s": 8.370000000000001,
+  "start_full60": 0.0,
+  "final_full60": 0.0,
+  "paired_diff_s": 0.0,
+  "trial_rows": 60
+ },
+ {
+  "init": "v1_seed11",
+  "robot": 2,
+  "trials": 60,
+  "updates": 8,
+  "ab_rounds": [
+   "rollback",
+   "inconclusive",
+   "inconclusive",
+   "promote",
+   "rollback",
+   "rollback"
+  ],
+  "final_incumbent": 5,
+  "learning_stopped": false,
+  "start_mean_s": 26.67625,
+  "final_mean_s": 33.876,
+  "start_full60": 0.025,
+  "final_full60": 0.05,
+  "paired_diff_s": 7.19975,
+  "trial_rows": 60
+ }
+]

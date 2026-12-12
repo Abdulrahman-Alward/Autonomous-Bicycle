@@ -1,0 +1,65 @@
+# P9-fit v1 candidate: CONTINUE training from P9-fit v0 (runs/ppo/p9_fit_v0/seed_0/best.zip, actor + critic + Adam state)
+# in simulation, to remove the failure mode found on 2026-12-12 (p9/docs/P9_CONTINUAL_LEARNING.md):
+#   v0 fails by wheel wind-up after ~13 s in simulation (median, 60 s episodes) and was trained and evaluated only on
+#   10 s episodes, so the failure never appeared in training. On hardware the falls came after 3.5-22 s.
+# Changes vs train_p9_fit.toml (everything else identical: physics, estimated P9 parameters, reward B, delays, lags,
+# randomisation, PPO hyperparameters except the learning rate):
+#   sim.episode_steps 1000 -> 3000 (30 s): wind-up must be able to end an episode during training
+#   sensors.theta_bias_max_deg 1.5 -> 2.5: hand-measured zeros spread 88.5-93.1 deg on hardware
+#   extra random pushes ([p9] push_rate_hz/push_max): disturbance recovery (task 3), on top of the built-in push
+#   learning_rate 3e-4 -> 1e-4 (continuation, linear to 0); n_envs 8 x n_steps 1024 (same 8192-sample rollout)
+#   [p9] obs: "v1" adds w_hat (wheel-speed estimate from the sent commands, p9/pi/p9_core.py); "v0" = ablation
+#   (same new conditions, 5 inputs) to test whether observability or only the training distribution matters.
+# ALL PARAMETERS REMAIN ESTIMATES (p9_estimate_v0.toml). Simulation only.
+
+[meta]
+status = "illustrative"
+version = "p9-fit-v1-candidate"
+description = "Continue P9-fit v0 with 30 s episodes, wider zero error, repeated pushes; optional wheel-speed estimate input"
+based_on = "train_p9_fit.toml (P9-fit v0, Abdulrahman 2026-12-09)"
+
+[env]
+config = "env_default.toml"
+overrides = { sim = { params = "p9_estimate_v0.toml", episode_steps = 3000 }, init = { theta0_max_deg = 4.0, theta_dot0_max = 0.3, omega0_max = 5.0 }, reward = { reference = "equilibrium" }, actuator = { delay_steps = 1, delay_steps_max = 3, lag_tau_max = 0.005, deadband_max = 0.08 }, observation = { action_history = 3 }, sensors = { wheel_speed_sensor = false, theta_bias_max_deg = 2.5, imu_lag_tau_max = 0.02, gyro_lag_tau_max = 0.005, gyro_noise = 0.03 }, randomize = { scale = 0.30 } }
+
+[p9]
+obs = "v1"
+init = "runs/ppo/p9_fit_v0/seed_0/best.zip"
+push_rate_hz = 0.15                 # extra pushes ~ Poisson(0.15 /s) in [1, 28] s, |J| ~ U(0, push_max)
+push_max = 0.012                    # N m s; v0 tolerates ~0.010 (scan 2026-12-12)
+push_window = [1.0, 28.0]
+max_duty = 1.0
+
+[ppo]
+n_envs = 8
+vec_env = "subproc"
+n_steps = 1024
+batch_size = 256
+n_epochs = 10
+learning_rate = 1.0e-4
+lr_schedule = "linear"
+gamma = 0.995
+gae_lambda = 0.95
+clip_range = 0.2
+ent_coef = 0.0
+vf_coef = 0.5
+max_grad_norm = 0.5
+target_kl = 0.03
+net_arch = [64, 64]
+activation = "tanh"
+log_std_init = -1.0                 # overwritten by v0's learned log std (-1.887) at the warm start
+torch_threads = 1
+
+[training]
+seeds = [10, 11, 12]
+total_timesteps = 2_000_000
+pilot_timesteps = 100_000
+checkpoint_every = 250_000
+env_seed_stride = 10_000
+
+[validation]
+every = 250_000
+seed_start = 900_000
+episodes = 48
+workers = 8
+select_by = "return"

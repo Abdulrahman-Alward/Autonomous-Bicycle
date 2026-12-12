@@ -1,0 +1,16 @@
+=== run p9_fit_v0, training seed 0, 1,500,000 steps ===
+  [  250000] validation: success 0.26, return 582.8, final |w| 327.3 rad/s, TV 10.3/s, saturated 0.131
+  [  500000] validation: success 0.46, return 690.3, final |w| 348.1 rad/s, TV 22.6/s, saturated 0.261
+  [  750000] validation: success 0.50, return 713.8, final |w| 342.7 rad/s, TV 28.2/s, saturated 0.316
+  [ 1000000] validation: success 0.56, return 722.2, final |w| 339.8 rad/s, TV 29.1/s, saturated 0.358
+  [ 1250000] validation: success 0.56, return 722.8, final |w| 337.8 rad/s, TV 34.1/s, saturated 0.369
+  [ 1500000] validation: success 0.54, return 724.6, final |w| 340.8 rad/s, TV 35.4/s, saturated 0.377
+  [ 1507328] validation: success 0.54, return 724.6, final |w| 340.8 rad/s, TV 35.4/s, saturated 0.377
+{
+ "timesteps_done": 1507328,
+ "wall_seconds": 1092.779751142,
+ "validation_seconds": 40.318832759000315,
+ "steps_per_second_overall": 1379.3520592093512,
+ "steps_per_second_excluding_validation": 1432.193798051768,
+ "best_timesteps": 1500000
+}

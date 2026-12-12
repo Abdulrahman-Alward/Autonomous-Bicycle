@@ -1,0 +1,341 @@
+{
+ "run": "p9_fit_v1",
+ "seed": 11,
+ "obs": "v1",
+ "timesteps_requested": 2000000,
+ "train_config": {
+  "meta": {
+   "status": "illustrative",
+   "version": "p9-fit-v1-candidate",
+   "description": "Continue P9-fit v0 with 30 s episodes, wider zero error, repeated pushes; optional wheel-speed estimate input",
+   "based_on": "train_p9_fit.toml (P9-fit v0, Abdulrahman 2026-12-09)"
+  },
+  "env": {
+   "config": "env_default.toml",
+   "overrides": {
+    "sim": {
+     "params": "p9_estimate_v0.toml",
+     "episode_steps": 3000
+    },
+    "init": {
+     "theta0_max_deg": 4.0,
+     "theta_dot0_max": 0.3,
+     "omega0_max": 5.0
+    },
+    "reward": {
+     "reference": "equilibrium"
+    },
+    "actuator": {
+     "delay_steps": 1,
+     "delay_steps_max": 3,
+     "lag_tau_max": 0.005,
+     "deadband_max": 0.08
+    },
+    "observation": {
+     "action_history": 3
+    },
+    "sensors": {
+     "wheel_speed_sensor": false,
+     "theta_bias_max_deg": 2.5,
+     "imu_lag_tau_max": 0.02,
+     "gyro_lag_tau_max": 0.005,
+     "gyro_noise": 0.03
+    },
+    "randomize": {
+     "scale": 0.3
+    }
+   }
+  },
+  "p9": {
+   "obs": "v1",
+   "init": "runs/ppo/p9_fit_v0/seed_0/best.zip",
+   "push_rate_hz": 0.15,
+   "push_max": 0.012,
+   "push_window": [
+    1.0,
+    28.0
+   ],
+   "max_duty": 1.0
+  },
+  "ppo": {
+   "n_envs": 8,
+   "vec_env": "subproc",
+   "n_steps": 1024,
+   "batch_size": 256,
+   "n_epochs": 10,
+   "learning_rate": 0.0001,
+   "lr_schedule": "linear",
+   "gamma": 0.995,
+   "gae_lambda": 0.95,
+   "clip_range": 0.2,
+   "ent_coef": 0.0,
+   "vf_coef": 0.5,
+   "max_grad_norm": 0.5,
+   "target_kl": 0.03,
+   "net_arch": [
+    64,
+    64
+   ],
+   "activation": "tanh",
+   "log_std_init": -1.0,
+   "torch_threads": 1
+  },
+  "training": {
+   "seeds": [
+    10,
+    11,
+    12
+   ],
+   "total_timesteps": 2000000,
+   "pilot_timesteps": 100000,
+   "checkpoint_every": 250000,
+   "env_seed_stride": 10000
+  },
+  "validation": {
+   "every": 250000,
+   "seed_start": 900000,
+   "episodes": 48,
+   "workers": 8,
+   "select_by": "return"
+  }
+ },
+ "env_config": {
+  "meta": {
+   "status": "illustrative",
+   "description": "Default reaction-wheel balancing environment; all values illustrative"
+  },
+  "sim": {
+   "params": "p9_estimate_v0.toml",
+   "mode": "voltage",
+   "dt": 0.01,
+   "max_substep": 0.001,
+   "episode_steps": 3000
+  },
+  "init": {
+   "theta0_max_deg": 4.0,
+   "theta_dot0_max": 0.3,
+   "omega0_max": 5.0
+  },
+  "sensors": {
+   "theta_noise_deg": 0.2,
+   "theta_bias_max_deg": 2.5,
+   "gyro_noise": 0.03,
+   "gyro_bias_max": 0.01,
+   "encoder_cpr": 1000,
+   "wheel_speed_noise": 0.0,
+   "wheel_speed_sensor": false,
+   "imu_lag_tau_max": 0.02,
+   "gyro_lag_tau_max": 0.005
+  },
+  "actuator": {
+   "delay_steps": 1,
+   "delay_steps_max": 3,
+   "deadband_max": 0.08,
+   "lag_tau_max": 0.005
+  },
+  "randomize": {
+   "params": true,
+   "scale": 0.3,
+   "supply_scale": 0.1,
+   "friction_range": [
+    0.0,
+    2.0
+   ],
+   "y_c_max": 0.002
+  },
+  "disturbance": {
+   "push_prob": 0.5,
+   "push_max": 0.006,
+   "push_time": [
+    0.5,
+    4.0
+   ]
+  },
+  "reward": {
+   "alive": 0.5,
+   "theta_scale_deg": 3.0,
+   "w_theta_dot": 0.1,
+   "theta_dot_scale": 5.0,
+   "w_omega": 0.5,
+   "w_u": 0.01,
+   "w_du": 0.05,
+   "reference": "equilibrium",
+   "omega_scale": 0.0
+  },
+  "observation": {
+   "theta_dot_scale": 5.0,
+   "action_history": 3,
+   "clip": 5.0
+  }
+ },
+ "p9": {
+  "obs": "v1",
+  "push_rate_hz": 0.15,
+  "push_max": 0.012,
+  "push_window": [
+   1.0,
+   28.0
+  ],
+  "max_duty": 1.0,
+  "init": "runs/ppo/p9_fit_v0/seed_0/best.zip"
+ },
+ "init": "runs/ppo/p9_fit_v0/seed_0/best.zip",
+ "init_sha256": "01574a1ee6e027c2aa27c3f7a34221b00b4b9c0e07669bd2a0fa933d0659cd66",
+ "warm_start": {
+  "src_obs_dim": 5,
+  "dst_obs_dim": 6,
+  "adam_entries": 13,
+  "adam_step": 58560.0
+ },
+ "warm_start_check": {
+  "mean": 0.0,
+  "value": 0.0,
+  "log_prob": 0.0
+ },
+ "training_env_seeds": [
+  110000,
+  110001,
+  110002,
+  110003,
+  110004,
+  110005,
+  110006,
+  110007
+ ],
+ "validation_seeds": [
+  900000,
+  900047
+ ],
+ "python": "3.13.13",
+ "platform": "macOS-15.0.1-arm64-arm-64bit-Mach-O",
+ "cpu_count": 8,
+ "versions": {
+  "numpy": "2.5.4",
+  "torch": "2.15.0",
+  "stable_baselines3": "2.9.2",
+  "gymnasium": "1.4.0"
+ },
+ "rwrl_source_hash": "48c8063eeb5debf0",
+ "rwp_source_hash": "bd04e8389f92bfd2",
+ "param_file_hash": "c59daa3538b0ca6a",
+ "illustrative": true,
+ "p9_source_hash": "c8599bb872cf4e65",
+ "wheel_tau_s": 1.0,
+ "started": "2026-12-12 21:50:07",
+ "status": "SIMULATION ONLY - estimated P9 parameters",
+ "finished": "2026-12-12 21:55:10",
+ "timesteps_done": 2007040,
+ "wall_seconds": 299.19484783289954,
+ "steps_per_second": 6708.136903216104,
+ "best_timesteps": 2000000,
+ "validation_history": [
+  {
+   "timesteps": 0,
+   "episodes": 48,
+   "success_rate": 0.041666666666666664,
+   "mean_return": 770.8453139266862,
+   "mean_duration_s": 9.34375,
+   "mean_final_w": 0.5984104292937292,
+   "mean_sat_frac": 0.28932743588896676,
+   "mean_osc_2_8hz": 0.28917090872457646
+  },
+  {
+   "timesteps": 250000,
+   "episodes": 48,
+   "success_rate": 0.0625,
+   "mean_return": 837.9048671097325,
+   "mean_duration_s": 9.986875,
+   "mean_final_w": 0.5920210465226147,
+   "mean_sat_frac": 0.27026364507754835,
+   "mean_osc_2_8hz": 0.2743850156491409
+  },
+  {
+   "timesteps": 500000,
+   "episodes": 48,
+   "success_rate": 0.0625,
+   "mean_return": 897.381811140996,
+   "mean_duration_s": 10.611875,
+   "mean_final_w": 0.6045319087963936,
+   "mean_sat_frac": 0.27432656086001933,
+   "mean_osc_2_8hz": 0.2735722902976873
+  },
+  {
+   "timesteps": 750000,
+   "episodes": 48,
+   "success_rate": 0.0625,
+   "mean_return": 984.4932451062135,
+   "mean_duration_s": 11.525625,
+   "mean_final_w": 0.6079894717067487,
+   "mean_sat_frac": 0.2674250401197164,
+   "mean_osc_2_8hz": 0.2643430587539388
+  },
+  {
+   "timesteps": 1000000,
+   "episodes": 48,
+   "success_rate": 0.125,
+   "mean_return": 1068.8647491415534,
+   "mean_duration_s": 12.339999999999998,
+   "mean_final_w": 0.5900721856639944,
+   "mean_sat_frac": 0.272074954251554,
+   "mean_osc_2_8hz": 0.26624226757378494
+  },
+  {
+   "timesteps": 1250000,
+   "episodes": 48,
+   "success_rate": 0.16666666666666666,
+   "mean_return": 1127.533533620992,
+   "mean_duration_s": 12.876041666666666,
+   "mean_final_w": 0.5604058729022102,
+   "mean_sat_frac": 0.2717365432456394,
+   "mean_osc_2_8hz": 0.2686418896559415
+  },
+  {
+   "timesteps": 1500000,
+   "episodes": 48,
+   "success_rate": 0.16666666666666666,
+   "mean_return": 1180.4058410023645,
+   "mean_duration_s": 13.380833333333333,
+   "mean_final_w": 0.5408441202739015,
+   "mean_sat_frac": 0.26858855765859796,
+   "mean_osc_2_8hz": 0.25987631589536014
+  },
+  {
+   "timesteps": 1750000,
+   "episodes": 48,
+   "success_rate": 0.20833333333333334,
+   "mean_return": 1214.786270267524,
+   "mean_duration_s": 13.744375,
+   "mean_final_w": 0.5482352799824107,
+   "mean_sat_frac": 0.27000938033795613,
+   "mean_osc_2_8hz": 0.24701610772627394
+  },
+  {
+   "timesteps": 2000000,
+   "episodes": 48,
+   "success_rate": 0.2708333333333333,
+   "mean_return": 1361.5681043473658,
+   "mean_duration_s": 15.296666666666667,
+   "mean_final_w": 0.5515296788313194,
+   "mean_sat_frac": 0.29397526477594765,
+   "mean_osc_2_8hz": 0.27366184551129796
+  },
+  {
+   "timesteps": 2007040,
+   "episodes": 48,
+   "success_rate": 0.2708333333333333,
+   "mean_return": 1361.5681043473658,
+   "mean_duration_s": 15.296666666666667,
+   "mean_final_w": 0.5515296788313194,
+   "mean_sat_frac": 0.29397526477594765,
+   "mean_osc_2_8hz": 0.27366184551129796
+  }
+ ],
+ "export_parity": {
+  "best": {
+   "max_abs_diff_vs_predict": 8.344650268554688e-07
+  },
+  "final": {
+   "max_abs_diff_vs_predict": 8.344650268554688e-07
+  }
+ }
+}

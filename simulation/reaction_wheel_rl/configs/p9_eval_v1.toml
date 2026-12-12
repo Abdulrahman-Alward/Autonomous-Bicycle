@@ -1,0 +1,51 @@
+# P9 simulation evaluation suite v1 - FROZEN before any candidate was trained (2026-12-12).
+# Compares candidates with the frozen P9-fit v0 on identical seeds (paired). SIMULATION ONLY, estimated parameters.
+# Seeds 5,000,000+ are used nowhere else (training: seed*10000+i; validation 900000+; handoff evals 2,000,000/3,000,000;
+# diagnostics 3,100,000/3,200,000/4,000,000). The handoff10 suite reuses the handoff's seeds on purpose (continuity).
+
+base_config = "train_p9_fit.toml"   # P9-fit v0 conditions: estimated params, 30 % randomisation, delays, IMU lag
+max_duty = 1.0
+
+[suites.release60]                  # long-horizon balancing from release: exposes wheel wind-up (hardware falls at 3.5-22 s)
+seconds = 60
+episodes = 200
+seed_start = 5_000_000
+bias_max_deg = 2.5                  # operator zero error ~ U(-2.5, 2.5) deg: hand zeros 88.5-93.1 deg in the hardware runs
+env_bias_max_deg = 0.0
+
+[suites.push_levels]                # disturbance recovery: one push at 3 s, 7 s to recover (short enough that wind-up does not dominate)
+seconds = 10
+episodes = 300                      # 5 levels x 2 signs x 30
+seed_start = 5_100_000
+push_time_s = 3.0
+push_levels = [0.004, 0.008, 0.010, 0.012, 0.014]   # N m s; v0 tolerates ~0.010 (scan 2026-12-12), 0.012+ mostly falls
+bias_max_deg = 1.0
+env_bias_max_deg = 0.0
+
+[suites.push_random60]              # repeated random pushes while balancing for 60 s
+seconds = 60
+episodes = 100
+seed_start = 5_200_000
+push_rate_hz = 0.2
+push_max = 0.010
+bias_max_deg = 1.0
+env_bias_max_deg = 0.0
+
+[suites.handoff10]                  # the handoff's own evaluation (10 s, pushes off, env bias up to 1.5 deg): continuity check
+seconds = 10
+episodes = 200
+seed_start = 2_000_000
+
+[decision]
+# A candidate replaces P9-fit v0 as the SIMULATION reference only if ALL hold, for at least 2 of its 3 training seeds:
+#  A  release60 survival (60 s): paired difference vs v0, bootstrap CI95 lower bound > 0
+#  B  push_levels recovered fraction: paired difference CI95 lower bound > 0, and no level more than 0.05 below v0
+#  G1 release60 mean saturated fraction <= v0 + 0.05;   G2 release60 mean 2-8 Hz command share <= v0 + 0.05
+#  G3 handoff10 full-10 s rate >= v0 - 0.03
+# Among qualifying seeds, the one with the highest VALIDATION return is named (never chosen from these test results).
+# Replacing v0 ON THE ROBOT additionally needs the hardware A/B trials of p9_learn.py (operator-authorised).
+min_seeds_passing = 2
+guard_sat = 0.05
+guard_osc = 0.05
+guard_handoff10 = 0.03
+level_tolerance = 0.05

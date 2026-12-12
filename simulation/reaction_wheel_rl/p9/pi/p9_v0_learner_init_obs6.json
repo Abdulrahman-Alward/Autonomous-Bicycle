@@ -1,0 +1,11 @@
+{
+ "model": "runs/ppo/p9_fit_v0/seed_0/best.zip",
+ "model_sha256": "01574a1ee6e027c2aa27c3f7a34221b00b4b9c0e07669bd2a0fa933d0659cd66",
+ "obs_dim": 6,
+ "adam_t": 58560,
+ "log_std": -1.8869093656539917,
+ "max_abs_diff_mean": 4.2628102614461483e-07,
+ "max_abs_diff_value": 1.3675024618464704e-05,
+ "max_abs_diff_logp": 1.8731897344359538e-06,
+ "sha256": "2a742995251a2dcabe1f83df76cd8ba46f34d919342b93ee0a88ba63a86a684b"
+}

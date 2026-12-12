@@ -1,0 +1,26 @@
+# P9 powered-trial safety approval - copy to approval_YYYY-MM-DD.toml, fill in AFTER the physical inspection, and pass it
+# to `p9_learn.py run --approval FILE`. As shipped, every check is false/empty, so p9_learn.py REFUSES it.
+# The file is valid only on its date. It does not replace the team's #89 procedure: it records that it was followed.
+# Each powered trial still needs the operator to type "GO <n>" at the console.
+
+[approval]
+inspected_by = ""                            # who did the physical inspection (name)
+approved_by = ""                             # who approves powered trials today (name; may not be the same person if the team requires two)
+date = "YYYY-MM-DD"                          # today's date; any other date is refused
+
+# Physical inspection (all must be true)
+wheel_turns_freely_no_scraping = false       # spun by hand, motor unpowered: no rubbing on the frame/stand, no wobble
+collet_and_wheel_retention_checked = false   # collet/set screw tight, wheel cannot slide or come off the shaft
+motor_mount_firm_not_heat_softened = false   # PLA mount not softened or cracked near the motor, screws tight
+wiring_and_driver_checked = false            # BTS7960 wiring, enable pins, no loose or hot connectors
+emergency_stop_tested = false                # supply off switch / Ctrl-C stop tested with the motor running at low duty
+clear_area_and_catch_ready = false           # clear area, someone ready to catch the arm, hands away from the wheel
+
+# Limits for today (the learner uses the stricter of these and its own settings)
+supply_current_limit_A = 0.0                 # bench-supply current limit actually set, (0, 5] A
+max_duty = 0.0                               # (0, 1]; v0 was demonstrated at 1.0
+cutoff_deg = 20.0                            # (0, 20]
+
+# What is permitted today
+powered_trials = false                       # evaluation trials of fixed policies (no exploration noise)
+exploration = false                          # learning trials with exploration noise (autonomous exploration)

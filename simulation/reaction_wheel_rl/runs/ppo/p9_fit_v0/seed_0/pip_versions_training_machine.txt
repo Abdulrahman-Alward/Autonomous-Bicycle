@@ -1,0 +1,9 @@
+cloudpickle==3.1.2
+gymnasium==1.4.0
+matplotlib==3.11.2
+numpy==2.5.3
+pandas==3.0.5
+scipy==1.18.1
+stable_baselines3==2.9.2
+torch==2.15.0
+Python 3.13.18

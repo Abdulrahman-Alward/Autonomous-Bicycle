@@ -1,0 +1,69 @@
+{
+ "status": "illustrative - simulation-trained, not validated on hardware",
+ "forward": "x -> [Linear -> act] x N -> Linear -> clip(low, high)",
+ "activations": [
+  "tanh",
+  "tanh"
+ ],
+ "hidden": [
+  64,
+  64
+ ],
+ "observation_layout": [
+  "theta_m / theta_max",
+  "theta_dot_m / theta_dot_scale",
+  "a_(k-1)",
+  "a_(k-2)",
+  "a_(k-3)"
+ ],
+ "observation_clip": 5.0,
+ "scales": {
+  "theta_max_rad": 0.3490658503988659,
+  "theta_dot_scale": 5.0,
+  "omega_nl_rad_s": 666.6666666666667
+ },
+ "action": {
+  "mode": "voltage",
+  "meaning": "PWM duty",
+  "u_scale": 1.0,
+  "low": [
+   -1.0
+  ],
+  "high": [
+   1.0
+  ]
+ },
+ "control_period_s": 0.01,
+ "nominal_delay_steps": 1,
+ "parameter_set": "p9_estimate_v0",
+ "parameter_role": "prototype-illustrative",
+ "source_model": "runs/ppo/p9_fit_v0/seed_0/best.zip",
+ "run": "p9_fit_v0",
+ "training_seed": 0,
+ "parameters": 4609,
+ "multiply_accumulates": 4480,
+ "float32_bytes": 18436,
+ "parity": {
+  "random": {
+   "n": 10000,
+   "max_abs_diff_vs_predict": 4.172325134277344e-07,
+   "max_abs_diff_premean": 7.152557373046875e-07,
+   "fraction_clipped": 0.9809
+  },
+  "boundary": {
+   "n": 243,
+   "max_abs_diff_vs_predict": 2.086162567138672e-07,
+   "max_abs_diff_premean": 4.76837158203125e-07,
+   "fraction_clipped": 0.9547325102880658
+  },
+  "rollout": {
+   "n": 1200,
+   "max_abs_diff_vs_predict": 2.384185791015625e-07,
+   "max_abs_diff_premean": 2.384185791015625e-07,
+   "fraction_clipped": 0.41583333333333333
+  },
+  "ok": true,
+  "c_header_max_abs_diff": 7.74860382e-07
+ },
+ "tolerance": 1e-06
+}
