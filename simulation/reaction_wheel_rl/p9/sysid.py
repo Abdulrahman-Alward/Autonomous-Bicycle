@@ -193,6 +193,9 @@ def _refine(data, nl0, d, db, idx=None, max_nfev=60):
 def _params(nl, coef, d, db):
     a, p, b, cp = coef
     out = dict(nl, alpha=float(a), p=float(p), beta=float(b), c_p=float(cp), d=int(d), deadband=float(db))
+    # tau and phi_v trade off in balancing data (only about (1 + phi_v) / tau is seen when the wheel moves slowly):
+    # tau_eff, the wheel's small-signal time constant including viscous friction, is the identifiable combination
+    out["tau_eff"] = float(nl["tau"] / (1.0 + nl["phi_v"]))
     out["theta_e_deg"] = math.degrees(math.atan2(-p, a)) if a > 0 else math.nan
     return out
 
@@ -269,7 +272,7 @@ def _identify(logs, n_boot, block_s, seed, delays, dbs, refine) -> dict:
         else:
             nlb, cb = nl, _project(X, y, idx)[0]
         boots.append(_params(nlb, cb, d_b, db_b))
-    keys = ("alpha", "beta", "tau", "theta_e_deg", "c_p", "sat", "phi_c", "phi_v")
+    keys = ("alpha", "beta", "tau", "tau_eff", "theta_e_deg", "c_p", "sat", "phi_c", "phi_v")
     ci = {k: [float(np.nanpercentile([b[k] for b in boots], 2.5)), float(np.nanpercentile([b[k] for b in boots], 97.5))]
           for k in keys}
     rel = lambda k: (ci[k][1] - ci[k][0]) / abs(est[k]) if est[k] else math.inf  # noqa: E731
@@ -279,6 +282,7 @@ def _identify(logs, n_boot, block_s, seed, delays, dbs, refine) -> dict:
     at_bound = {k: bool(min(abs(est[k] - BOUNDS[k][0]), abs(est[k] - BOUNDS[k][1])) < 1e-3 * max(1.0, abs(est[k])))
                 for k in NONLIN}
     ident = {"alpha": rel("alpha") < 0.4, "beta": rel("beta") < 0.4, "tau": rel("tau") < 1.0 and not at_bound["tau"],
+             "tau_eff": rel("tau_eff") < 1.0,
              "theta_e": (ci["theta_e_deg"][1] - ci["theta_e_deg"][0]) < 1.5, "sat": rel("sat") < 0.5 and not at_bound["sat"],
              "delay": sorted(d_prof.values())[1] > 1.02 if len(d_prof) > 1 else False}
     return {"estimate": est, "ci95": ci, "r2": float(r2), "samples": n, "logs": [D.name for D in data],
@@ -286,6 +290,45 @@ def _identify(logs, n_boot, block_s, seed, delays, dbs, refine) -> dict:
             "at_bound": at_bound, "identifiable": ident, "boot": boots, "n_boot": n_boot,
             "estimate_outside_own_ci": outside,
             "warning": None if excitation > 0.2 else "low excitation: command is close to state feedback - estimates unreliable"}
+
+
+TAU_PROFILE_MULT = (0.5, 2.0)
+TAU_PROFILE_FLAT = 0.005     # SSE rises by less than 0.5 % when tau is halved AND doubled: the logs cannot tell them apart
+
+
+def tau_profile(logs, ident: dict, mults=TAU_PROFILE_MULT) -> dict:
+    """Is tau identifiable from these logs? tau is held at mults x the estimate and (phi_c, phi_v, sat) plus the linear
+    part are refitted. If the fit is (almost) as good at half and at twice the estimate, the data cannot support a tau
+    estimate, whatever the bootstrap says (the bootstrap only resamples noise around one optimum). Validated on
+    simulator logs in scripts/p9_tau87.py."""
+    from scipy.optimize import least_squares
+    global FIXED_ALPHA
+    logs = list(logs) if isinstance(logs, (list, tuple)) else [logs]
+    e = ident["estimate"]
+    FIXED_ALPHA = ident.get("alpha_fixed")
+    try:
+        data = [_Data(lg) for lg in logs]
+        d, db = int(e["d"]), float(e["deadband"])
+        keys = ("phi_c", "phi_v", "sat")
+        lo = np.array([BOUNDS[k][0] for k in keys])
+        hi = np.array([BOUNDS[k][1] for k in keys])
+        x0 = np.clip(np.array([e[k] for k in keys]), lo + 1e-6, hi - 1e-6)
+
+        def sse(tau, x):
+            X, y = _design(data, {"tau": tau, "phi_c": x[0], "phi_v": x[1], "sat": x[2]}, d, db)
+            r = _project(X, y)[1]
+            return float(r @ r)
+        base = sse(e["tau"], x0)
+        rel = {}
+        for m in mults:
+            tau = min(max(m * e["tau"], BOUNDS["tau"][0]), BOUNDS["tau"][1])
+            sol = least_squares(lambda x: _project(*_design(data, {"tau": tau, "phi_c": x[0], "phi_v": x[1], "sat": x[2]},
+                                                            d, db))[1], x0, bounds=(lo, hi), diff_step=0.01, max_nfev=60)
+            rel[str(m)] = sse(tau, sol.x) / base
+    finally:
+        FIXED_ALPHA = None
+    rise = min(rel.values()) - 1.0
+    return {"sse_rel": rel, "min_rise": float(rise), "flat": bool(rise < TAU_PROFILE_FLAT), "threshold": TAU_PROFILE_FLAT}
 
 
 def identify_release(logs, max_lean_deg=15.0, min_lean_deg=0.0, n_boot=500, seed=0, damping=False) -> dict:
@@ -375,7 +418,11 @@ def physical(ident: dict, priors=None, n=4000, seed=1) -> dict:
     out["not_identifiable_from_these_logs"] = ["m and h separately (only m*h enters)", "I_w vs I_m split",
                                                "y_c vs operator zero error (both shift the balance point)",
                                                "pivot damping b_p (absorbs sensor lag)",
-                                               "wheel Coulomb friction tau_c to better than ~2x (simulation check)"]
+                                               "wheel Coulomb friction tau_c to better than ~2x (simulation check)",
+                                               "tau and viscous friction b_w separately (they trade off; tau_eff = tau / "
+                                               "(1 + phi_v) is the identifiable combination). K_t, R, omega_nl, b_w and "
+                                               "tau_c are derived from tau and inherit this: usable only when tau_eff is "
+                                               "reliable and phi_v is small (p9/evidence/simulation/tau_identifiability.md)"]
     return out
 
 
