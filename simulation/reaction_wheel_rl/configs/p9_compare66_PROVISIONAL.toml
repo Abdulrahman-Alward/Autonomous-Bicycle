@@ -1,0 +1,72 @@
+# #66 held-out comparison protocol for P9: P9-fit (PPO) vs P9 LQR and LQG - PROVISIONAL, NOT AGREED, NOT FROZEN.
+#
+# Every definition and limit below is a PROPOSAL awaiting team agreement (2026-12-13 #66 comment). Until [meta] status is
+# "AGREED" with an agreement reference, p9/compare66.py refuses to freeze the protocol or run the held-out comparison.
+# The held-out comparison also needs the model calibrated under #65/#88 (a reviewed parameter file with a [calibration]
+# table from real logs); the CAD estimate below is used ONLY for tuning/development machinery checks.
+
+[meta]
+status = "PROVISIONAL"           # PROVISIONAL -> AGREED (team) -> frozen by `p9_compare66.py freeze`
+agreement_ref = ""               # link to the team's agreement (GitHub comment) once given
+issue = "#66"
+created = "2026-12-21"
+
+[model]
+base_config = "configs/train_p9_fit.toml"     # P9-fit training conditions (sensor model, lags, deadband)
+# For the held-out comparison: the calibrated file written from the #88 analysis and reviewed. Development only:
+params = "../reaction_wheel_prototype/params/p9_estimate_v0.toml"
+
+[conditions]
+delays = [1, 2, 3]               # control steps (10 ms each); #66 requires the delay over at least 1-3 steps
+nominal_delay = 1                # PROPOSED: replace by the delay identified under #87 if it differs
+randomize_scale = 0.30           # parameter randomisation per episode (training value); PROPOSED: the calibrated
+                                 # model's stated uncertainty once #88 reports it
+
+[scenarios.release30]            # balancing from release with an operator zero error (the hardware failure mode)
+seconds = 30
+episodes = 200                   # held-out
+episodes_tuning = 40
+episodes_development = 20
+seed_offset = 0
+zero_error_max_deg = 1.5
+
+[scenarios.push10]               # disturbance recovery: one push at 3 s
+seconds = 10
+episodes = 200
+episodes_tuning = 40
+episodes_development = 20
+seed_offset = 20_000
+push_time_s = 3.0
+push_levels = [0.004, 0.008, 0.010]   # N m s (the levels P9-fit v0 tolerates in the frozen p9_eval_v1 suite)
+zero_error_max_deg = 1.0
+
+[controllers]
+# PPO: the frozen P9-fit v0 (physically demonstrated) and P9-fit v1 seed 11 (named by validation return, #67 revision)
+ppo = [
+  { name = "p9_fit_v0", kind = "ppo", policy = "runs/ppo/p9_fit_v0/seed_0/export/actor.npz" },
+  { name = "p9_fit_v1_s11", kind = "ppo", policy = "runs/ppo/p9_fit_v1/seed_11/export/best_actor.npz" },
+]
+# Reference only (not required by #66): the PD of the hardware script p9_balance.py (duty per rad, duty per rad/s)
+reference = [{ name = "p9_pd_script_defaults", kind = "pd", kp = 3.0, kd = 0.25 }]
+
+[tuning]
+# LQR and LQG are designed on the model under test; weights chosen on TUNING seeds at the nominal delay:
+# highest mean success rate over the suites; among those within success_tie of it, the lowest mean electrical power.
+suites = ["release30", "push10"]
+q_omega = [50.0, 100.0, 300.0, 1000.0]   # rad/s scale of the wheel-speed weight
+r = [0.3, 1.0, 3.0]
+process_std = [0.02, 0.05, 0.1, 0.2]     # LQG process noise (duty units)
+success_tie = 0.02
+
+[criteria]
+status = "PROVISIONAL"
+# Sustained oscillation (checked at every delay and suite), PROPOSED definition: mean strong command reversals per
+# second (direction changes between excursions with |command| >= 0.5, rwrl.compare.strong_reversals_per_s, all episodes
+# including failed ones) <= 0.5 - the limit of the #80 protocol (P1b_max_strong_reversals). The share of command power
+# at 2-8 Hz (the #78 oscillation measure) is reported next to it; no limit is proposed for it.
+oscillation_max_strong_reversals_per_s = 0.5
+# Chatter safety stop (nominal delay): the provisional rule of docs/hardware_safety_test_plan.md section 3a
+# (rolling 1.0 s: |command| >= 0.5 in >= 30 % of samples and >= 6 sign reversals) must not trip in any episode.
+# Open question for the team: the rule's 0.5 level was set for the illustrative driver; P9's current limit is reached at
+# a different duty (about 0.4 in the CAD estimate). P9-fit v0 saturates often (handoff: ~1/3 of steps at +-1).
+chatter_rule = "docs/hardware_safety_test_plan.md section 3a (rwrl.compare.provisional_chatter_trip_time)"
