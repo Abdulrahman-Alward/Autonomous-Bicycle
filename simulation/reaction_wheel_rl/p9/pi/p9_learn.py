@@ -164,7 +164,8 @@ def load_approval(path, today=None) -> dict:
         problems.append("cutoff_deg must be in (0, 20]")
     if problems:
         raise ApprovalError("; ".join(problems))
-    return dict(a, date=str(d))
+    # which file approved the trials (recorded in every trial's metadata, so the evidence can be traced to it)
+    return dict(a, date=str(d), approval_file=os.path.abspath(path), approval_sha256=core.file_sha256(path))
 
 
 class ConsoleAuthorizer:
@@ -209,7 +210,10 @@ class HardwareIO:
         return lean, self.gs * g[self.ax], (gx, gy, g["x"], g["y"], g["z"])
 
     def set_max_duty(self, d):
-        self.pb.MAX_DUTY = min(1.0, float(d))       # p9_balance.Motor clamps to this as well
+        d = float(d)
+        if not (math.isfinite(d) and 0.0 < d <= 1.0):  # a negative limit would invert p9_balance.Motor's clamp
+            raise ValueError(f"max duty must be in (0, 1], got {d!r}")
+        self.pb.MAX_DUTY = d                          # p9_balance.Motor clamps to this as well
 
     def drive(self, duty: float):
         self.motor.set(self.sign * duty)
@@ -538,7 +542,7 @@ class Session:
                "max_duty": max_duty, "cutoff_deg": cutoff, "duty_seconds": round(heat, 2),
                "mean_reward": round(float(np.mean(R)), 5) if n else None, "authorization": authorization_text,
                "io": "hardware" if io.is_hardware else "simulation", "obs_dim": obs_dim,
-               "csv_sha256": core.file_sha256(base + ".csv")}
+               "approval": getattr(self, "approval_rec", None), "csv_sha256": core.file_sha256(base + ".csv")}
         atomic_json(base + ".json", rec)
         append_csv(os.path.join(self.dir, "trials.csv"), {k: rec[k] for k in (
             "trial", "kind", "arm", "version", "started", "seconds", "steps", "end", "zero_deg", "max_duty", "cutoff_deg",
@@ -597,6 +601,10 @@ def run_session(sess: Session, io, authorizer, approval: dict, zero_deg: float, 
     limits = {"cutoff_deg": min(c["cutoff_deg"], float(approval["cutoff_deg"])),
               "max_duty": min(c["max_duty"], float(approval["max_duty"]))}
     io.set_max_duty(limits["max_duty"])
+    sess.approval_rec = {k: approval.get(k) for k in ("inspected_by", "approved_by", "date", "supply_current_limit_A",
+                                                      "max_duty", "cutoff_deg", "powered_trials", "exploration")}
+    sess.approval_rec.update(file=approval.get("approval_file"), sha256=approval.get("approval_sha256"),
+                             simulation=bool(approval.get("simulation")))
     done = 0
     while max_trials is None or done < max_trials:
         plan = sess.next_trial()
@@ -693,7 +701,8 @@ def record_releases(io, out_dir, zero, n=10, seconds=2.5, stop_deg=15.0, out=pri
             fh.flush()
             os.fsync(fh.fileno())
         os.replace(base + ".csv.tmp", base + ".csv")
-        meta = {"kind": "motor_off_release", "zero_deg": zero, "rows": len(rows), "stop_deg": stop_deg,
+        meta = {"kind": "motor_off_release", "io": "hardware" if io.is_hardware else "simulation",
+                "zero_deg": zero, "rows": len(rows), "stop_deg": stop_deg,
                 "wall_time": _dt.datetime.now().isoformat(timespec="seconds"), "supply_off_confirmed": True,
                 "csv_sha256": core.file_sha256(base + ".csv"),
                 "scripts_sha256": {f: core.file_sha256(os.path.join(HERE, f)) for f in ("p9_learn.py", "p9_core.py", "p9_balance.py")
@@ -725,6 +734,13 @@ def main(argv=None):
     p.add_argument("--out", required=True); p.add_argument("--gyro", required=True, choices=[f"{x}{s}" for x in "xyz" for s in "+-"])
     p.add_argument("--n", type=int, default=10); p.add_argument("--zero", type=float, default=None)
     a = ap.parse_args(argv)
+    import signal
+
+    def _stop_on_signal(signum, frame):              # SSH drop / kill -> same path as Ctrl+C: the motor is stopped
+        raise KeyboardInterrupt(f"signal {signum}")
+    for name in ("SIGTERM", "SIGHUP"):
+        if hasattr(signal, name):
+            signal.signal(getattr(signal, name), _stop_on_signal)
     if a.cmd == "init":
         ov = {k: getattr(a, k) for k in ("lr", "min_steps", "min_trials", "eval_pairs", "max_explore_std",
                                         "learn_trial_s", "eval_trial_s", "rest_s") if getattr(a, k) is not None}
