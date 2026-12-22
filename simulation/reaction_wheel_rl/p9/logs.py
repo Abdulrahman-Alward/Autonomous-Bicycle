@@ -56,6 +56,8 @@ def load(path, meta=None, excerpt=False) -> RunLog:
     p = Path(path)
     data = p.read_bytes()
     rows = list(csv.reader(data.decode("utf-8-sig").splitlines()))
+    if not rows:
+        raise ValueError("empty file (no header)")
     fmt = detect(rows[0])
     body = [r for r in rows[1:] if r and any(x.strip() for x in r)]
     A = np.array([[float(x) for x in r] for r in body], float) if body else np.zeros((0, len(rows[0])))
@@ -114,8 +116,104 @@ def load_manifest(path) -> dict:
     return {r["log"]: dict(d, **r) for r in m.get("run", [])}
 
 
+SYNTHETIC, HARDWARE, UNLABELLED = "SYNTHETIC", "HARDWARE", "UNLABELLED"
+
+
+def provenance(path, manifest_entry=None) -> dict:
+    """Where a log came from (#88: synthetic evidence is never mixed with hardware evidence).
+    SYNTHETIC   any simulation marker: <file>.provenance.json with synthetic = true (written by write_synthetic), the
+                p9_learn.py trial/release sidecar <stem>.json with io = "simulation", or a manifest entry synthetic = true
+    HARDWARE    the sidecar says io = "hardware" (p9_learn.py with the real driver), or the run is in a hardware run
+                manifest (the 2026-12-10 rl_/balance_ logs: those scripts write no sidecar)
+    UNLABELLED  neither: reported as such, never counted as hardware evidence by the #92/#86 checkers"""
+    import json
+    p = Path(path)
+    marks, basis = [], []
+    side = p.with_name(p.name + ".provenance.json")
+    if side.exists():
+        try:
+            d = json.loads(side.read_text())
+        except ValueError:
+            d = {"synthetic": False, "io": "unreadable"}           # cannot be trusted either way -> UNLABELLED
+            basis.append(f"{side.name} unreadable")
+        io = str(d.get("io", "")).lower()
+        if d.get("synthetic", True) is not False or io == "simulation":
+            marks.append(SYNTHETIC)
+        else:
+            marks.append(HARDWARE if io == "hardware" else UNLABELLED)
+        basis.append(side.name)
+    js = p.with_suffix(".json")
+    if js.exists():
+        try:
+            d = json.loads(js.read_text())
+        except ValueError:
+            d = {}
+        io = str(d.get("io", "")).lower()
+        if io in ("simulation", "hardware"):
+            marks.append(SYNTHETIC if io == "simulation" else HARDWARE)
+            basis.append(f"{js.name} io={io}")
+            if not d.get("csv_sha256"):
+                if io == "hardware":                                  # fail closed: an unverifiable file is not hardware
+                    marks.append(UNLABELLED)
+                    basis.append(f"{js.name} has no csv_sha256")
+            elif d["csv_sha256"] != hashlib.sha256(p.read_bytes()).hexdigest():
+                marks.append(UNLABELLED)
+                basis.append(f"{js.name} csv_sha256 does not match the file")
+    if manifest_entry:
+        if manifest_entry.get("synthetic") is True:
+            marks.append(SYNTHETIC)
+            basis.append("manifest synthetic = true")
+        else:
+            marks.append(HARDWARE)
+            basis.append("run manifest")
+    if SYNTHETIC in marks:
+        cls = SYNTHETIC
+    elif UNLABELLED in marks or not marks:
+        cls = UNLABELLED
+    else:
+        cls = HARDWARE
+    return {"class": cls, "basis": "; ".join(basis) or "no sidecar, not in a run manifest"}
+
+
+def write_synthetic(log: "RunLog", path, fmt=None, source="p9.sysid synthetic") -> Path:
+    """Write a simulated RunLog in the exact column layout and number format of a Pi script, and ALWAYS mark it
+    SYNTHETIC with <file>.provenance.json (there is deliberately no way to write an unmarked synthetic log)."""
+    import json
+    fmt = fmt or log.fmt
+    p = Path(path)
+    t, th, thd, u = log.t, np.degrees(log.theta), log.theta_dot, log.u
+    loop = (log.loop_s * 1e3) if log.loop_s is not None else np.full(t.size, 4.0)
+    rows = []
+    if fmt in ("rl_demo", "rl_autotrim"):                       # p9_rl_run.py
+        raw = log.raw if log.raw is not None else u
+        for i in range(t.size):
+            r = [f"{t[i]:.3f}", f"{th[i]:.3f}", f"{thd[i]:.3f}", f"{raw[i]:+.3f}", f"{u[i]:+.3f}", f"{loop[i]:.2f}"]
+            rows.append(r + (["0.000"] if fmt == "rl_autotrim" else []))
+    elif fmt == "pd":                                           # p9_balance.py
+        rows = [[f"{t[i]:.3f}", f"{th[i]:.3f}", f"{math.degrees(thd[i]):.2f}", f"{u[i]:.3f}"] for i in range(t.size)]
+    elif fmt == "learn_trial":                                  # p9_learn.py trial
+        from .sysid import lowpass_w
+        w, _ = lowpass_w(u, t, 1.0)
+        rows = [[i, f"{t[i]:.3f}", f"{th[i] + 90.0:.3f}", f"{th[i]:.3f}", f"{thd[i]:.4f}", f"{w[i]:+.4f}", f"{u[i]:+.4f}",
+                 f"{u[i]:+.4f}", f"{u[i]:+.4f}", "0.00000", f"{loop[i]:.2f}"] for i in range(t.size)]
+    elif fmt == "release":                                      # p9_learn.py release
+        rows = [[i, f"{t[i]:.6f}", f"{th[i] + 90.0:.6f}", f"{th[i]:.6f}", f"{thd[i]:.6f}", "0.000000", f"{loop[i]:.6f}"]
+                for i in range(t.size)]
+    else:
+        raise ValueError(f"unknown format {fmt!r}")
+    with open(p, "w", newline="") as fh:
+        w_ = csv.writer(fh)
+        w_.writerow(FORMATS[fmt])
+        w_.writerows(rows)
+    p.with_name(p.name + ".provenance.json").write_text(json.dumps(
+        {"synthetic": True, "io": "simulation", "source": source, "format": fmt,
+         "csv_sha256": hashlib.sha256(p.read_bytes()).hexdigest()}, indent=1))
+    return p
+
+
 def load_dir(directory, manifest=None) -> list:
-    """Every rl_*.csv / balance_*.csv / trial_*.csv / release_*.csv in a directory, with manifest metadata where the name matches."""
+    """Every rl_*.csv / balance_*.csv / trial_*.csv / release_*.csv in a directory, with manifest metadata where the name
+    matches, and its provenance (SYNTHETIC / HARDWARE / UNLABELLED) in meta["provenance"]."""
     man = load_manifest(manifest) if manifest else {}
     for name, m in list(man.items()):          # excerpts carry their run's metadata (without the reported duration)
         for ex in m.get("excerpts", []):
@@ -124,25 +222,32 @@ def load_dir(directory, manifest=None) -> list:
     for p in sorted(Path(directory).glob("*.csv")):
         if not (p.name.startswith(("rl_", "balance_", "trial_", "release_"))):
             continue
+        prov = provenance(p, man.get(p.name))
         try:
-            logs.append(load(p, man.get(p.name), excerpt="EXCERPT" in p.name))
+            lg = load(p, man.get(p.name), excerpt="EXCERPT" in p.name)
         except ValueError as e:
-            logs.append(RunLog(p.name, "unreadable", *(np.zeros(0),) * 4, None, None, issues=[str(e)]))
+            lg = RunLog(p.name, "unreadable", *(np.zeros(0),) * 4, None, None, issues=[str(e)])
+        lg.meta["provenance"] = prov
+        logs.append(lg)
     return logs
 
 
-def to_balance_log(log: RunLog, out_path, controller=None, trial_id=None, safety_checks_confirmed=False):
+def to_balance_log(log: RunLog, out_path, controller=None, trial_id=None, safety_checks_confirmed=False,
+                   session_order=None):
     """Write a hwprep balance_log v0 file (+ .meta.json) so `scripts/hwprep.py balance` (#92) can analyse the run.
     safety_checks_confirmed stays False unless the caller has the team's written #89 confirmation for that trial;
     hwprep then EXCLUDES the trial from the #92 counts, as the contract requires."""
     from hwprep import dataio
-    meta = {"synthetic": False, "source": f"{log.name} (sha256 {log.sha256[:16]}) converted by p9/logs.py",
+    synthetic = (log.meta.get("provenance") or {}).get("class") == SYNTHETIC or log.meta.get("synthetic") is True
+    meta = {"synthetic": bool(synthetic), "source": f"{log.name} (sha256 {log.sha256[:16]}) converted by p9/logs.py",
             "date": str(log.meta.get("date", "unknown")), "clock": "Raspberry Pi time.time() relative to the start",
             "trial_id": trial_id or Path(log.name).stem, "controller": controller or log.meta.get("controller", "unknown"),
             "safety_checks_confirmed": bool(safety_checks_confirmed), "tether": "none (software cutoff only)",
             "start_angle_deg": float(np.degrees(log.theta[0])), "outcome": log.meta.get("reported_end", "unknown"),
             "command_limit": float(log.meta["max_duty"]) if isinstance(log.meta.get("max_duty"), (int, float)) else 1.0,
             "excerpt": log.excerpt}
+    if session_order is not None:
+        meta["session_order"] = int(session_order)
     return dataio.write(out_path, "balance_log", {"t": log.t, "theta": log.theta, "theta_dot": log.theta_dot, "cmd": log.u},
                         meta, units={"t": "s", "theta": "deg", "theta_dot": "rad_s", "cmd": "duty"})
 
