@@ -1,0 +1,2689 @@
+{
+ "synthetic": true,
+ "n_boot": 30,
+ "rule_file_sha256": "07b7e9d15949f5131a4d6de92a69af8bf1e78d05ad0ffa3e19a267646a09987d",
+ "rows": [
+  {
+   "truth": "draw_87001",
+   "log_seeds": [
+    24,
+    25,
+    26,
+    27
+   ],
+   "seconds": 32.44,
+   "true": {
+    "tau": 1.1476982682717038,
+    "phi_v": 0.15318501550268415,
+    "phi_c": 0.001959521816352029,
+    "sat": 0.5195372579040703,
+    "beta": 37.2431132580428
+   },
+   "true_tau_eff": 0.9952420928496122,
+   "est_tau_eff": 1.0907401516572506,
+   "tau_eff_rel_error": 0.09595460189410288,
+   "tau_rel_error": 0.0806029871667222,
+   "r2": 0.8298351956533518,
+   "d_hat": 1,
+   "profile_min_rise": 0.006066216983809936,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.9580479018734697,
+    1.1918511825564784
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.8906789965048788,
+    1.1819742283751213
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87001",
+   "log_seeds": [
+    28,
+    29,
+    30,
+    31
+   ],
+   "seconds": 31.3,
+   "true": {
+    "tau": 1.1476982682717038,
+    "phi_v": 0.15318501550268415,
+    "phi_c": 0.001959521816352029,
+    "sat": 0.5195372579040703,
+    "beta": 37.2431132580428
+   },
+   "true_tau_eff": 0.9952420928496122,
+   "est_tau_eff": 0.9928769242675378,
+   "tau_eff_rel_error": -0.0023764756324788916,
+   "tau_rel_error": 0.06410330609515458,
+   "r2": 0.8387862586163308,
+   "d_hat": 1,
+   "profile_min_rise": 0.006754761659081732,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.8945899466948415,
+    1.0852034183329933
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.8107656266396899,
+    1.0759253105787927
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87001",
+   "log_seeds": [
+    32,
+    33,
+    34,
+    35
+   ],
+   "seconds": 32.3,
+   "true": {
+    "tau": 1.1476982682717038,
+    "phi_v": 0.15318501550268415,
+    "phi_c": 0.001959521816352029,
+    "sat": 0.5195372579040703,
+    "beta": 37.2431132580428
+   },
+   "true_tau_eff": 0.9952420928496122,
+   "est_tau_eff": 0.9997487761434318,
+   "tau_eff_rel_error": 0.004528228183070526,
+   "tau_rel_error": -0.12871463300565977,
+   "r2": 0.7732067404368522,
+   "d_hat": 1,
+   "profile_min_rise": 0.006579098842877107,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.9003474023360475,
+    1.0916693165597775
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.8163770585867507,
+    1.0833719529401078
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87002",
+   "log_seeds": [
+    28,
+    29,
+    30,
+    31
+   ],
+   "seconds": 36.52,
+   "true": {
+    "tau": 1.22328572516195,
+    "phi_v": 0.1451722333184402,
+    "phi_c": 0.03490730667242821,
+    "sat": 0.410417960697532,
+    "beta": 16.76466868258237
+   },
+   "true_tau_eff": 1.068211129794123,
+   "est_tau_eff": 1.1938833708642764,
+   "tau_eff_rel_error": 0.11764738033985322,
+   "tau_rel_error": 0.29496118488747114,
+   "r2": 0.37190926330231766,
+   "d_hat": 1,
+   "profile_min_rise": 0.0014162417102263625,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "fit R2 0.37 < 0.5",
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    0.934116492894057,
+    1.297979719670008
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.7545875196760716,
+    1.970260384418908
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87002",
+   "log_seeds": [
+    32,
+    33,
+    34,
+    35
+   ],
+   "seconds": 39.6,
+   "true": {
+    "tau": 1.22328572516195,
+    "phi_v": 0.1451722333184402,
+    "phi_c": 0.03490730667242821,
+    "sat": 0.410417960697532,
+    "beta": 16.76466868258237
+   },
+   "true_tau_eff": 1.068211129794123,
+   "est_tau_eff": 1.1442603054073401,
+   "tau_eff_rel_error": 0.07119301933118227,
+   "tau_rel_error": 0.20606857058199268,
+   "r2": 0.27183724349130367,
+   "d_hat": 1,
+   "profile_min_rise": 0.0017244351227134747,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "fit R2 0.27 < 0.5",
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    0.8654628651718506,
+    1.1724501583478792
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.7232235298629246,
+    1.8883676615539853
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87002",
+   "log_seeds": [
+    36,
+    37,
+    38,
+    39
+   ],
+   "seconds": 39.16,
+   "true": {
+    "tau": 1.22328572516195,
+    "phi_v": 0.1451722333184402,
+    "phi_c": 0.03490730667242821,
+    "sat": 0.410417960697532,
+    "beta": 16.76466868258237
+   },
+   "true_tau_eff": 1.068211129794123,
+   "est_tau_eff": 1.0363591252531388,
+   "tau_eff_rel_error": -0.029818079640420048,
+   "tau_rel_error": -0.06944766660428292,
+   "r2": 0.37023177170145405,
+   "d_hat": 1,
+   "profile_min_rise": 0.006349598777396492,
+   "flat": false,
+   "accepted": false,
+   "why": [
+    "fit R2 0.37 < 0.5"
+   ],
+   "boot_ci95": [
+    0.9438642307852102,
+    1.1758631367709331
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.6550251732313739,
+    1.7102988267933756
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87003",
+   "log_seeds": [
+    32,
+    33,
+    34,
+    35
+   ],
+   "seconds": 48.12,
+   "true": {
+    "tau": 0.5068255676108262,
+    "phi_v": 0.02203530472943778,
+    "phi_c": 0.02056514732970973,
+    "sat": 0.3988873779075746,
+    "beta": 71.62075071247672
+   },
+   "true_tau_eff": 0.49589829751037573,
+   "est_tau_eff": 0.5628929748887607,
+   "tau_eff_rel_error": 0.1350976152060357,
+   "tau_rel_error": 0.15342994579310454,
+   "r2": 0.9514196954343583,
+   "d_hat": 1,
+   "profile_min_rise": 0.02590146987234032,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.5309880119916801,
+    0.6917397752173927
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    0.4596483857789729,
+    0.6099757019497604
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87003",
+   "log_seeds": [
+    36,
+    37,
+    38,
+    39
+   ],
+   "seconds": 47.46,
+   "true": {
+    "tau": 0.5068255676108262,
+    "phi_v": 0.02203530472943778,
+    "phi_c": 0.02056514732970973,
+    "sat": 0.3988873779075746,
+    "beta": 71.62075071247672
+   },
+   "true_tau_eff": 0.49589829751037573,
+   "est_tau_eff": 0.5424903946444867,
+   "tau_eff_rel_error": 0.09395494472964216,
+   "tau_rel_error": 0.09335268546455433,
+   "r2": 0.9619547070280683,
+   "d_hat": 1,
+   "profile_min_rise": 0.025729943482431183,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.5142513140243496,
+    0.6405763340532031
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    0.44298800184566867,
+    0.587866564402704
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87003",
+   "log_seeds": [
+    54,
+    55,
+    56,
+    57
+   ],
+   "seconds": 48.54,
+   "true": {
+    "tau": 0.5068255676108262,
+    "phi_v": 0.02203530472943778,
+    "phi_c": 0.02056514732970973,
+    "sat": 0.3988873779075746,
+    "beta": 71.62075071247672
+   },
+   "true_tau_eff": 0.49589829751037573,
+   "est_tau_eff": 0.5719648076569686,
+   "tau_eff_rel_error": 0.15339135167125928,
+   "tau_rel_error": 0.16379532569826916,
+   "r2": 0.9531008426082358,
+   "d_hat": 1,
+   "profile_min_rise": 0.026093831169942794,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.5541710915050928,
+    0.7279975015241691
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    0.4670562829707749,
+    0.6198063408236102
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87004",
+   "log_seeds": [
+    36,
+    37,
+    38,
+    39
+   ],
+   "seconds": 19.35,
+   "true": {
+    "tau": 0.5733576786656515,
+    "phi_v": 0.016857326947199984,
+    "phi_c": 0.023578370270388976,
+    "sat": 0.4763205209518991,
+    "beta": 27.49432796994331
+   },
+   "true_tau_eff": 0.5638526305228885,
+   "est_tau_eff": 0.6970263475399993,
+   "tau_eff_rel_error": 0.23618532539896497,
+   "tau_rel_error": 0.21826013492260055,
+   "r2": 0.664937866363038,
+   "d_hat": 1,
+   "profile_min_rise": 0.005712112624284282,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.5825855865364995,
+    0.7813495897750091
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    0.5691793107837047,
+    0.755328551936913
+   ],
+   "validated_covers": false
+  },
+  {
+   "truth": "draw_87004",
+   "log_seeds": [
+    54,
+    55,
+    56,
+    57
+   ],
+   "seconds": 19.79,
+   "true": {
+    "tau": 0.5733576786656515,
+    "phi_v": 0.016857326947199984,
+    "phi_c": 0.023578370270388976,
+    "sat": 0.4763205209518991,
+    "beta": 27.49432796994331
+   },
+   "true_tau_eff": 0.5638526305228885,
+   "est_tau_eff": 0.5368832079213873,
+   "tau_eff_rel_error": -0.04783062300603447,
+   "tau_rel_error": 0.1894544994657117,
+   "r2": 0.6030442773304011,
+   "d_hat": 1,
+   "profile_min_rise": 0.002782010576686922,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    0.5038150004016531,
+    0.6622117633486874
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.3393341243440336,
+    0.8860159555296313
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87004",
+   "log_seeds": [
+    92,
+    93,
+    94,
+    95
+   ],
+   "seconds": 20.32,
+   "true": {
+    "tau": 0.5733576786656515,
+    "phi_v": 0.016857326947199984,
+    "phi_c": 0.023578370270388976,
+    "sat": 0.4763205209518991,
+    "beta": 27.49432796994331
+   },
+   "true_tau_eff": 0.5638526305228885,
+   "est_tau_eff": 0.5883501029374547,
+   "tau_eff_rel_error": 0.04344658708401972,
+   "tau_rel_error": 0.026153486227173284,
+   "r2": 0.6519576765689961,
+   "d_hat": 1,
+   "profile_min_rise": 0.004568764160987948,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    0.4980396506590909,
+    0.6518510718080912
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.37186349664569207,
+    0.9709515420650202
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87005",
+   "log_seeds": [
+    54,
+    55,
+    56,
+    57
+   ],
+   "seconds": 34.15,
+   "true": {
+    "tau": 0.49881429598832056,
+    "phi_v": 0.035764064060507944,
+    "phi_c": 0.007101107798507101,
+    "sat": 0.39529278183050204,
+    "beta": 29.45049362107346
+   },
+   "true_tau_eff": 0.4815906568845591,
+   "est_tau_eff": 0.5360288394995967,
+   "tau_eff_rel_error": 0.11303828643022618,
+   "tau_rel_error": 0.07460600830993891,
+   "r2": 0.6612920362853972,
+   "d_hat": 1,
+   "profile_min_rise": 0.007421713788757556,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.4490347622616969,
+    0.6125071307317138
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.437711610907307,
+    0.5808645377102049
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87005",
+   "log_seeds": [
+    92,
+    93,
+    94,
+    95
+   ],
+   "seconds": 34.9,
+   "true": {
+    "tau": 0.49881429598832056,
+    "phi_v": 0.035764064060507944,
+    "phi_c": 0.007101107798507101,
+    "sat": 0.39529278183050204,
+    "beta": 29.45049362107346
+   },
+   "true_tau_eff": 0.4815906568845591,
+   "est_tau_eff": 0.4982511121903066,
+   "tau_eff_rel_error": 0.03459463979954491,
+   "tau_rel_error": 0.035834164646917355,
+   "r2": 0.6894259839115418,
+   "d_hat": 1,
+   "profile_min_rise": 0.006881179919291602,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.464688381839429,
+    0.5566186455944818
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.4068629910972179,
+    0.5399269229920522
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87005",
+   "log_seeds": [
+    96,
+    97,
+    98,
+    99
+   ],
+   "seconds": 34.94,
+   "true": {
+    "tau": 0.49881429598832056,
+    "phi_v": 0.035764064060507944,
+    "phi_c": 0.007101107798507101,
+    "sat": 0.39529278183050204,
+    "beta": 29.45049362107346
+   },
+   "true_tau_eff": 0.4815906568845591,
+   "est_tau_eff": 0.5667537016138249,
+   "tau_eff_rel_error": 0.17683699530258945,
+   "tau_rel_error": 0.17835934611363546,
+   "r2": 0.6895185407383579,
+   "d_hat": 1,
+   "profile_min_rise": 0.008003569356913598,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.5379451923152937,
+    0.6362478497866091
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    0.46280098651530327,
+    0.6141593560353752
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87006",
+   "log_seeds": [
+    92,
+    93,
+    94,
+    95
+   ],
+   "seconds": 46.25,
+   "true": {
+    "tau": 1.2285502847593681,
+    "phi_v": 0.21868178098249025,
+    "phi_c": 0.05314212784102619,
+    "sat": 0.40957540653879243,
+    "beta": 21.76029367166421
+   },
+   "true_tau_eff": 1.0080976871328313,
+   "est_tau_eff": 0.9994585279796201,
+   "tau_eff_rel_error": -0.008569763886456472,
+   "tau_rel_error": 0.02302435851724627,
+   "r2": 0.48874023406523837,
+   "d_hat": 1,
+   "profile_min_rise": 0.006869589388797559,
+   "flat": false,
+   "accepted": false,
+   "why": [
+    "fit R2 0.49 < 0.5"
+   ],
+   "boot_ci95": [
+    0.9144573710300095,
+    1.1843381852433104
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.6317023505413881,
+    1.6494019362396706
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87006",
+   "log_seeds": [
+    96,
+    97,
+    98,
+    99
+   ],
+   "seconds": 46.05,
+   "true": {
+    "tau": 1.2285502847593681,
+    "phi_v": 0.21868178098249025,
+    "phi_c": 0.05314212784102619,
+    "sat": 0.40957540653879243,
+    "beta": 21.76029367166421
+   },
+   "true_tau_eff": 1.0080976871328313,
+   "est_tau_eff": 1.20429866183667,
+   "tau_eff_rel_error": 0.1946249626480756,
+   "tau_rel_error": 0.17492736653520935,
+   "r2": 0.4824754488556945,
+   "d_hat": 1,
+   "profile_min_rise": 0.008450536108771667,
+   "flat": false,
+   "accepted": false,
+   "why": [
+    "fit R2 0.48 < 0.5"
+   ],
+   "boot_ci95": [
+    1.155260244433567,
+    1.3250494222178995
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    0.7611704479363703,
+    1.987448692503179
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87006",
+   "log_seeds": [
+    24,
+    25,
+    26,
+    27
+   ],
+   "seconds": 45.51,
+   "true": {
+    "tau": 1.2285502847593681,
+    "phi_v": 0.21868178098249025,
+    "phi_c": 0.05314212784102619,
+    "sat": 0.40957540653879243,
+    "beta": 21.76029367166421
+   },
+   "true_tau_eff": 1.0080976871328313,
+   "est_tau_eff": 1.05845296316324,
+   "tau_eff_rel_error": 0.04995079015965809,
+   "tau_rel_error": 0.034570317513181514,
+   "r2": 0.5181768228334309,
+   "d_hat": 1,
+   "profile_min_rise": 0.008478284610220044,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.8998689303595319,
+    1.2058150665008882
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.8643138529790669,
+    1.146986404145284
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87007",
+   "log_seeds": [
+    96,
+    97,
+    98,
+    99
+   ],
+   "seconds": 44.44,
+   "true": {
+    "tau": 0.7118780484127217,
+    "phi_v": 0.04743277025789594,
+    "phi_c": 0.046764314307881055,
+    "sat": 0.552076474670219,
+    "beta": 41.14737197232041
+   },
+   "true_tau_eff": 0.6796408023757412,
+   "est_tau_eff": 0.7567014397771648,
+   "tau_eff_rel_error": 0.11338435999141261,
+   "tau_rel_error": 0.16186755205713865,
+   "r2": 0.889709794092108,
+   "d_hat": 1,
+   "profile_min_rise": 0.012833697549921697,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.6975824793770492,
+    0.8799489366435571
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    0.6179089290978169,
+    0.8199951189401256
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87007",
+   "log_seeds": [
+    24,
+    25,
+    26,
+    27
+   ],
+   "seconds": 44.1,
+   "true": {
+    "tau": 0.7118780484127217,
+    "phi_v": 0.04743277025789594,
+    "phi_c": 0.046764314307881055,
+    "sat": 0.552076474670219,
+    "beta": 41.14737197232041
+   },
+   "true_tau_eff": 0.6796408023757412,
+   "est_tau_eff": 0.8271762174482934,
+   "tau_eff_rel_error": 0.21707851346892326,
+   "tau_rel_error": 0.22349743489084872,
+   "r2": 0.8832167481881676,
+   "d_hat": 1,
+   "profile_min_rise": 0.012713034706545834,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.7810737152496466,
+    0.9985082697281391
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    0.6754573783408865,
+    0.8963647023199772
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87007",
+   "log_seeds": [
+    28,
+    29,
+    30,
+    31
+   ],
+   "seconds": 41.83,
+   "true": {
+    "tau": 0.7118780484127217,
+    "phi_v": 0.04743277025789594,
+    "phi_c": 0.046764314307881055,
+    "sat": 0.552076474670219,
+    "beta": 41.14737197232041
+   },
+   "true_tau_eff": 0.6796408023757412,
+   "est_tau_eff": 0.754765905223932,
+   "tau_eff_rel_error": 0.11053648130833937,
+   "tau_rel_error": 0.134133847428751,
+   "r2": 0.8890902959100406,
+   "d_hat": 1,
+   "profile_min_rise": 0.008869848998510621,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.6960317578753158,
+    0.8377195660750391
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    0.6163284060273546,
+    0.817897688166559
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87008",
+   "log_seeds": [
+    24,
+    25,
+    26,
+    27
+   ],
+   "seconds": 53.97,
+   "true": {
+    "tau": 1.5356459061792649,
+    "phi_v": 0.01758666165372348,
+    "phi_c": 0.06280477444772888,
+    "sat": 0.520179713009124,
+    "beta": 26.787334936236793
+   },
+   "true_tau_eff": 1.5091057735403304,
+   "est_tau_eff": 1.5170060214675143,
+   "tau_eff_rel_error": 0.005235052483200109,
+   "tau_rel_error": -0.011954634361411087,
+   "r2": 0.6878596010548048,
+   "d_hat": 1,
+   "profile_min_rise": 0.009450160091740267,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    1.43129469166044,
+    1.7991408029406457
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    1.238760119758687,
+    1.6438947616809856
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87008",
+   "log_seeds": [
+    28,
+    29,
+    30,
+    31
+   ],
+   "seconds": 51.03,
+   "true": {
+    "tau": 1.5356459061792649,
+    "phi_v": 0.01758666165372348,
+    "phi_c": 0.06280477444772888,
+    "sat": 0.520179713009124,
+    "beta": 26.787334936236793
+   },
+   "true_tau_eff": 1.5091057735403304,
+   "est_tau_eff": 1.5943495951491915,
+   "tau_eff_rel_error": 0.05648631335421972,
+   "tau_rel_error": 0.06807826758525404,
+   "r2": 0.6738522832398918,
+   "d_hat": 1,
+   "profile_min_rise": 0.004071083898689043,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    1.564015399436766,
+    1.814731823473272
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    1.007700028210667,
+    2.631148002306739
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87008",
+   "log_seeds": [
+    32,
+    33,
+    34,
+    35
+   ],
+   "seconds": 53.46,
+   "true": {
+    "tau": 1.5356459061792649,
+    "phi_v": 0.01758666165372348,
+    "phi_c": 0.06280477444772888,
+    "sat": 0.520179713009124,
+    "beta": 26.787334936236793
+   },
+   "true_tau_eff": 1.5091057735403304,
+   "est_tau_eff": 1.413677302064267,
+   "tau_eff_rel_error": -0.06323511124882264,
+   "tau_rel_error": -0.07942493320806732,
+   "r2": 0.5467732552787525,
+   "d_hat": 1,
+   "profile_min_rise": 0.0021839393948464014,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    1.3077539262151945,
+    1.6018358994177715
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.893507083706844,
+    2.332985325520602
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87009",
+   "log_seeds": [
+    28,
+    29,
+    30,
+    31
+   ],
+   "seconds": 69.61,
+   "true": {
+    "tau": 1.515682339250242,
+    "phi_v": 0.10176971104889203,
+    "phi_c": 0.002158946916252979,
+    "sat": 0.38711350397581534,
+    "beta": 42.04497963429763
+   },
+   "true_tau_eff": 1.375679803184372,
+   "est_tau_eff": 1.425353501997302,
+   "tau_eff_rel_error": 0.03610847429608777,
+   "tau_rel_error": 0.005729031075499602,
+   "r2": 0.8399022203971335,
+   "d_hat": 1,
+   "profile_min_rise": 0.010299664329317393,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    1.3686549412147209,
+    1.5765782254074914
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    1.163918303451805,
+    1.544576041438732
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87009",
+   "log_seeds": [
+    32,
+    33,
+    34,
+    35
+   ],
+   "seconds": 72.62,
+   "true": {
+    "tau": 1.515682339250242,
+    "phi_v": 0.10176971104889203,
+    "phi_c": 0.002158946916252979,
+    "sat": 0.38711350397581534,
+    "beta": 42.04497963429763
+   },
+   "true_tau_eff": 1.375679803184372,
+   "est_tau_eff": 1.3566142147888198,
+   "tau_eff_rel_error": -0.013859030532700878,
+   "tau_rel_error": -0.018589541673540766,
+   "r2": 0.8124911764375369,
+   "d_hat": 1,
+   "profile_min_rise": 0.009078128687284082,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    1.281721734211976,
+    1.5684217639430207
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    1.1077870248349062,
+    1.4700871122158965
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87009",
+   "log_seeds": [
+    36,
+    37,
+    38,
+    39
+   ],
+   "seconds": 70.73,
+   "true": {
+    "tau": 1.515682339250242,
+    "phi_v": 0.10176971104889203,
+    "phi_c": 0.002158946916252979,
+    "sat": 0.38711350397581534,
+    "beta": 42.04497963429763
+   },
+   "true_tau_eff": 1.375679803184372,
+   "est_tau_eff": 1.3684627605271873,
+   "tau_eff_rel_error": -0.005246164580216206,
+   "tau_rel_error": -0.005510140092051752,
+   "r2": 0.8454398752133835,
+   "d_hat": 1,
+   "profile_min_rise": 0.010117650981816384,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    1.296641045366373,
+    1.4757187957216917
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    1.1174623364224159,
+    1.4829267199677483
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87010",
+   "log_seeds": [
+    32,
+    33,
+    34,
+    35
+   ],
+   "seconds": 34.98,
+   "true": {
+    "tau": 0.9840656238446958,
+    "phi_v": 0.039230806924635736,
+    "phi_c": 0.04695039420060296,
+    "sat": 0.3975743060163161,
+    "beta": 35.913328913555105
+   },
+   "true_tau_eff": 0.9469172942984739,
+   "est_tau_eff": 0.83448667523001,
+   "tau_eff_rel_error": -0.11873330410736505,
+   "tau_rel_error": -0.15200087854210353,
+   "r2": 0.6815721322924235,
+   "d_hat": 1,
+   "profile_min_rise": 0.005214296890821313,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.7468358661714206,
+    0.9197601005292725
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    0.6814269680649995,
+    0.9042866374229298
+   ],
+   "validated_covers": false
+  },
+  {
+   "truth": "draw_87010",
+   "log_seeds": [
+    36,
+    37,
+    38,
+    39
+   ],
+   "seconds": 34.18,
+   "true": {
+    "tau": 0.9840656238446958,
+    "phi_v": 0.039230806924635736,
+    "phi_c": 0.04695039420060296,
+    "sat": 0.3975743060163161,
+    "beta": 35.913328913555105
+   },
+   "true_tau_eff": 0.9469172942984739,
+   "est_tau_eff": 0.9320594395175011,
+   "tau_eff_rel_error": -0.015690762931920288,
+   "tau_rel_error": 0.011211728069185467,
+   "r2": 0.7453642356278805,
+   "d_hat": 1,
+   "profile_min_rise": 0.0065932475292076465,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.8123666975155067,
+    1.0881211514113909
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.7611031509301359,
+    1.0100207965660648
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87010",
+   "log_seeds": [
+    54,
+    55,
+    56,
+    57
+   ],
+   "seconds": 34.8,
+   "true": {
+    "tau": 0.9840656238446958,
+    "phi_v": 0.039230806924635736,
+    "phi_c": 0.04695039420060296,
+    "sat": 0.3975743060163161,
+    "beta": 35.913328913555105
+   },
+   "true_tau_eff": 0.9469172942984739,
+   "est_tau_eff": 0.8603876713654427,
+   "tau_eff_rel_error": -0.09138033855125327,
+   "tau_rel_error": -0.09605011000329877,
+   "r2": 0.7240825525876913,
+   "d_hat": 1,
+   "profile_min_rise": 0.007629945900561541,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.769001183816324,
+    1.0342137370536735
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.7025772605625596,
+    0.9323541014058135
+   ],
+   "validated_covers": false
+  },
+  {
+   "truth": "draw_87011",
+   "log_seeds": [
+    36,
+    37,
+    38,
+    39
+   ],
+   "seconds": 78.8,
+   "true": {
+    "tau": 1.2942897716496062,
+    "phi_v": 0.14804058873565243,
+    "phi_c": 0.011973309342373712,
+    "sat": 0.4548745865487154,
+    "beta": 29.03963389766414
+   },
+   "true_tau_eff": 1.127390254620718,
+   "est_tau_eff": 1.2064364498204116,
+   "tau_eff_rel_error": 0.070114314786486,
+   "tau_rel_error": 0.07962258475619444,
+   "r2": 0.7307639018529066,
+   "d_hat": 1,
+   "profile_min_rise": 0.006819019479263444,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    1.200522245196306,
+    1.3053135281555115
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    0.985154534597727,
+    1.3073478497087496
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87011",
+   "log_seeds": [
+    54,
+    55,
+    56,
+    57
+   ],
+   "seconds": 79.1,
+   "true": {
+    "tau": 1.2942897716496062,
+    "phi_v": 0.14804058873565243,
+    "phi_c": 0.011973309342373712,
+    "sat": 0.4548745865487154,
+    "beta": 29.03963389766414
+   },
+   "true_tau_eff": 1.127390254620718,
+   "est_tau_eff": 1.367718586719567,
+   "tau_eff_rel_error": 0.21317226321040117,
+   "tau_rel_error": 0.13065063257892828,
+   "r2": 0.7084464428101394,
+   "d_hat": 1,
+   "profile_min_rise": 0.005957090818562438,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    1.407041402640009,
+    1.5938941716803987
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    1.1168546573347895,
+    1.482120300344612
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87011",
+   "log_seeds": [
+    92,
+    93,
+    94,
+    95
+   ],
+   "seconds": 80.0,
+   "true": {
+    "tau": 1.2942897716496062,
+    "phi_v": 0.14804058873565243,
+    "phi_c": 0.011973309342373712,
+    "sat": 0.4548745865487154,
+    "beta": 29.03963389766414
+   },
+   "true_tau_eff": 1.127390254620718,
+   "est_tau_eff": 1.1075599805135692,
+   "tau_eff_rel_error": -0.017589538339428112,
+   "tau_rel_error": -0.019698843552437673,
+   "r2": 0.743592881732768,
+   "d_hat": 1,
+   "profile_min_rise": 0.0052863654652342,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    1.0235320717628134,
+    1.1709175673795742
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.9044137694151523,
+    1.2002009381956433
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87012",
+   "log_seeds": [
+    54,
+    55,
+    56,
+    57
+   ],
+   "seconds": 26.14,
+   "true": {
+    "tau": 0.9120671403369444,
+    "phi_v": 0.011223270863010632,
+    "phi_c": 0.0011721934785826652,
+    "sat": 0.4033132966928249,
+    "beta": 22.74663974997189
+   },
+   "true_tau_eff": 0.9019443743205758,
+   "est_tau_eff": 0.9243176450817918,
+   "tau_eff_rel_error": 0.02480559932320614,
+   "tau_rel_error": 0.013431582222269256,
+   "r2": 0.4704510488811221,
+   "d_hat": 1,
+   "profile_min_rise": 0.005084567228894388,
+   "flat": false,
+   "accepted": false,
+   "why": [
+    "fit R2 0.47 < 0.5"
+   ],
+   "boot_ci95": [
+    0.7812267234968626,
+    1.0475303314284568
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.5842099623937118,
+    1.5253972734419325
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87012",
+   "log_seeds": [
+    92,
+    93,
+    94,
+    95
+   ],
+   "seconds": 26.71,
+   "true": {
+    "tau": 0.9120671403369444,
+    "phi_v": 0.011223270863010632,
+    "phi_c": 0.0011721934785826652,
+    "sat": 0.4033132966928249,
+    "beta": 22.74663974997189
+   },
+   "true_tau_eff": 0.9019443743205758,
+   "est_tau_eff": 0.8271209425573369,
+   "tau_eff_rel_error": -0.08295792278720349,
+   "tau_rel_error": -0.09313590326561694,
+   "r2": 0.5103353965472998,
+   "d_hat": 1,
+   "profile_min_rise": 0.004961942242481365,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    0.7089988169684348,
+    0.8648763076244823
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    0.5227773128832939,
+    1.3649939902121395
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "draw_87012",
+   "log_seeds": [
+    96,
+    97,
+    98,
+    99
+   ],
+   "seconds": 26.62,
+   "true": {
+    "tau": 0.9120671403369444,
+    "phi_v": 0.011223270863010632,
+    "phi_c": 0.0011721934785826652,
+    "sat": 0.4033132966928249,
+    "beta": 22.74663974997189
+   },
+   "true_tau_eff": 0.9019443743205758,
+   "est_tau_eff": 0.9703373630326121,
+   "tau_eff_rel_error": 0.07582838882226617,
+   "tau_rel_error": 0.0638880849108312,
+   "r2": 0.5167694773127406,
+   "d_hat": 1,
+   "profile_min_rise": 0.004833791939788501,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    0.9360183633039592,
+    1.107690100313797
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    0.6132964759277457,
+    1.6013434080421611
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "high_friction",
+   "log_seeds": [
+    24,
+    25,
+    26,
+    27
+   ],
+   "seconds": 35.9,
+   "true": {
+    "tau": 0.7962962962962964,
+    "phi_v": 0.22222222222222227,
+    "phi_c": 0.06666666666666668,
+    "sat": 0.39999999999999997,
+    "beta": 41.04903078677308
+   },
+   "true_tau_eff": 0.6515151515151515,
+   "est_tau_eff": 0.7953423247790244,
+   "tau_eff_rel_error": 0.2207579868701306,
+   "tau_rel_error": 0.22124959242997244,
+   "r2": 0.8052062315177295,
+   "d_hat": 1,
+   "profile_min_rise": 0.013560034928320475,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.6565203891264775,
+    0.8981710215569125
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    0.6494623881184872,
+    0.8618680894770686
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "high_friction",
+   "log_seeds": [
+    28,
+    29,
+    30,
+    31
+   ],
+   "seconds": 33.6,
+   "true": {
+    "tau": 0.7962962962962964,
+    "phi_v": 0.22222222222222227,
+    "phi_c": 0.06666666666666668,
+    "sat": 0.39999999999999997,
+    "beta": 41.04903078677308
+   },
+   "true_tau_eff": 0.6515151515151515,
+   "est_tau_eff": 0.6884178982979163,
+   "tau_eff_rel_error": 0.056641425294476244,
+   "tau_rel_error": 0.09034833702852962,
+   "r2": 0.8003141029415219,
+   "d_hat": 1,
+   "profile_min_rise": 0.007926543155297061,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.6465373021445513,
+    0.8215430145518683
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.5621498043327393,
+    0.7460000559289887
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "high_friction",
+   "log_seeds": [
+    32,
+    33,
+    34,
+    35
+   ],
+   "seconds": 36.1,
+   "true": {
+    "tau": 0.7962962962962964,
+    "phi_v": 0.22222222222222227,
+    "phi_c": 0.06666666666666668,
+    "sat": 0.39999999999999997,
+    "beta": 41.04903078677308
+   },
+   "true_tau_eff": 0.6515151515151515,
+   "est_tau_eff": 0.7461751645545932,
+   "tau_eff_rel_error": 0.14529211303728262,
+   "tau_rel_error": 0.14168153697846564,
+   "r2": 0.7418272081366134,
+   "d_hat": 1,
+   "profile_min_rise": 0.007333197865503793,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.6314726390297455,
+    0.8951263811584652
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.6093133600817418,
+    0.8085883819506058
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "high_friction",
+   "log_seeds": [
+    36,
+    37,
+    38,
+    39
+   ],
+   "seconds": 34.78,
+   "true": {
+    "tau": 0.7962962962962964,
+    "phi_v": 0.22222222222222227,
+    "phi_c": 0.06666666666666668,
+    "sat": 0.39999999999999997,
+    "beta": 41.04903078677308
+   },
+   "true_tau_eff": 0.6515151515151515,
+   "est_tau_eff": 0.7430370054031699,
+   "tau_eff_rel_error": 0.14047540364207478,
+   "tau_rel_error": 0.16760521780132298,
+   "r2": 0.792027602484301,
+   "d_hat": 1,
+   "profile_min_rise": 0.011039409231135888,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.6939087471241694,
+    0.9040559903517887
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    0.606750795166885,
+    0.805187734018203
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "high_friction",
+   "log_seeds": [
+    54,
+    55,
+    56,
+    57
+   ],
+   "seconds": 36.06,
+   "true": {
+    "tau": 0.7962962962962964,
+    "phi_v": 0.22222222222222227,
+    "phi_c": 0.06666666666666668,
+    "sat": 0.39999999999999997,
+    "beta": 41.04903078677308
+   },
+   "true_tau_eff": 0.6515151515151515,
+   "est_tau_eff": 0.72408557426291,
+   "tau_eff_rel_error": 0.1113871604965595,
+   "tau_rel_error": 0.13343867721928926,
+   "r2": 0.7715727335243028,
+   "d_hat": 1,
+   "profile_min_rise": 0.012524576577280344,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.6191632288731231,
+    0.8047317907895999
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.5912753937665686,
+    0.7846511257668439
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "high_friction",
+   "log_seeds": [
+    92,
+    93,
+    94,
+    95
+   ],
+   "seconds": 36.32,
+   "true": {
+    "tau": 0.7962962962962964,
+    "phi_v": 0.22222222222222227,
+    "phi_c": 0.06666666666666668,
+    "sat": 0.39999999999999997,
+    "beta": 41.04903078677308
+   },
+   "true_tau_eff": 0.6515151515151515,
+   "est_tau_eff": 0.6503551110198551,
+   "tau_eff_rel_error": -0.0017805272718502962,
+   "tau_rel_error": -0.01598490125478369,
+   "r2": 0.7892554731564007,
+   "d_hat": 1,
+   "profile_min_rise": 0.011817598686385766,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.6299995386718509,
+    0.7935124369964928
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.5310684096252165,
+    0.7047535376318149
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "high_friction",
+   "log_seeds": [
+    96,
+    97,
+    98,
+    99
+   ],
+   "seconds": 36.3,
+   "true": {
+    "tau": 0.7962962962962964,
+    "phi_v": 0.22222222222222227,
+    "phi_c": 0.06666666666666668,
+    "sat": 0.39999999999999997,
+    "beta": 41.04903078677308
+   },
+   "true_tau_eff": 0.6515151515151515,
+   "est_tau_eff": 0.748616271141461,
+   "tau_eff_rel_error": 0.14903892779852157,
+   "tau_rel_error": 0.21887335799484542,
+   "r2": 0.7960105543113881,
+   "d_hat": 1,
+   "profile_min_rise": 0.008906301365351865,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.6435841068702948,
+    0.8853487229022078
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.6113067242774664,
+    0.811233672921155
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "weak_motor",
+   "log_seeds": [
+    24,
+    25,
+    26,
+    27
+   ],
+   "seconds": 37.44,
+   "true": {
+    "tau": 5.264768901132536,
+    "phi_v": 0.36730945821854905,
+    "phi_c": 0.08080808080808079,
+    "sat": 0.7999999999999999,
+    "beta": 11.288483466362601
+   },
+   "true_tau_eff": 3.850458920976046,
+   "est_tau_eff": 2.9535267551306794,
+   "tau_eff_rel_error": -0.23294162702507282,
+   "tau_rel_error": -0.3741390512454673,
+   "r2": 0.2705164322271847,
+   "d_hat": 1,
+   "profile_min_rise": 0.0003477791449062462,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "fit R2 0.27 < 0.5",
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    2.3283080687143607,
+    3.3259950607690185
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    1.8667605922323707,
+    4.87419198723126
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "weak_motor",
+   "log_seeds": [
+    28,
+    29,
+    30,
+    31
+   ],
+   "seconds": 34.14,
+   "true": {
+    "tau": 5.264768901132536,
+    "phi_v": 0.36730945821854905,
+    "phi_c": 0.08080808080808079,
+    "sat": 0.7999999999999999,
+    "beta": 11.288483466362601
+   },
+   "true_tau_eff": 3.850458920976046,
+   "est_tau_eff": 5.412982953574095,
+   "tau_eff_rel_error": 0.40580202637299334,
+   "tau_rel_error": 0.03587284686739278,
+   "r2": 0.2503551813957614,
+   "d_hat": 1,
+   "profile_min_rise": -0.0005396682463580937,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "fit R2 0.25 < 0.5",
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    1.6727879328164226,
+    3.1670550719173645
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    3.42124656450272,
+    8.93302154568188
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "weak_motor",
+   "log_seeds": [
+    32,
+    33,
+    34,
+    35
+   ],
+   "seconds": 36.35,
+   "true": {
+    "tau": 5.264768901132536,
+    "phi_v": 0.36730945821854905,
+    "phi_c": 0.08080808080808079,
+    "sat": 0.7999999999999999,
+    "beta": 11.288483466362601
+   },
+   "true_tau_eff": 3.850458920976046,
+   "est_tau_eff": 2.378354211805433,
+   "tau_eff_rel_error": -0.3823192869689028,
+   "tau_rel_error": -0.5418713235351915,
+   "r2": 0.15338195880416872,
+   "d_hat": 1,
+   "profile_min_rise": 0.00026733874935014335,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "fit R2 0.15 < 0.5",
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    1.6052358996192062,
+    2.558860105912275
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    1.5032259007830868,
+    3.9249873128258983
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "weak_motor",
+   "log_seeds": [
+    36,
+    37,
+    38,
+    39
+   ],
+   "seconds": 35.54,
+   "true": {
+    "tau": 5.264768901132536,
+    "phi_v": 0.36730945821854905,
+    "phi_c": 0.08080808080808079,
+    "sat": 0.7999999999999999,
+    "beta": 11.288483466362601
+   },
+   "true_tau_eff": 3.850458920976046,
+   "est_tau_eff": 3.2308376607254177,
+   "tau_eff_rel_error": -0.16092140520578813,
+   "tau_rel_error": 0.0335261927304733,
+   "r2": 0.2242913127147893,
+   "d_hat": 1,
+   "profile_min_rise": 0.0002937509844234132,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "fit R2 0.22 < 0.5",
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    2.047536832849286,
+    3.559429513552828
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    2.0420334484749154,
+    5.331836933793429
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "weak_motor",
+   "log_seeds": [
+    54,
+    55,
+    56,
+    57
+   ],
+   "seconds": 36.69,
+   "true": {
+    "tau": 5.264768901132536,
+    "phi_v": 0.36730945821854905,
+    "phi_c": 0.08080808080808079,
+    "sat": 0.7999999999999999,
+    "beta": 11.288483466362601
+   },
+   "true_tau_eff": 3.850458920976046,
+   "est_tau_eff": 3.339199120928318,
+   "tau_eff_rel_error": -0.13277892597751173,
+   "tau_rel_error": -0.3657207699164654,
+   "r2": 0.20433598342676096,
+   "d_hat": 1,
+   "profile_min_rise": 0.00018468764734302923,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "fit R2 0.20 < 0.5",
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    2.3383737979927073,
+    3.853989654673467
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    2.1105227226188292,
+    5.510665366658696
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "weak_motor",
+   "log_seeds": [
+    92,
+    93,
+    94,
+    95
+   ],
+   "seconds": 37.95,
+   "true": {
+    "tau": 5.264768901132536,
+    "phi_v": 0.36730945821854905,
+    "phi_c": 0.08080808080808079,
+    "sat": 0.7999999999999999,
+    "beta": 11.288483466362601
+   },
+   "true_tau_eff": 3.850458920976046,
+   "est_tau_eff": 3.4817706144450797,
+   "tau_eff_rel_error": -0.09575178286475727,
+   "tau_rel_error": -0.33866325442974987,
+   "r2": 0.22090653819071293,
+   "d_hat": 1,
+   "profile_min_rise": -1.2519417758816154e-05,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "fit R2 0.22 < 0.5",
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    2.2236520674442435,
+    3.645191526686078
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    2.2006342630714326,
+    5.745950464415071
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "weak_motor",
+   "log_seeds": [
+    96,
+    97,
+    98,
+    99
+   ],
+   "seconds": 37.72,
+   "true": {
+    "tau": 5.264768901132536,
+    "phi_v": 0.36730945821854905,
+    "phi_c": 0.08080808080808079,
+    "sat": 0.7999999999999999,
+    "beta": 11.288483466362601
+   },
+   "true_tau_eff": 3.850458920976046,
+   "est_tau_eff": 4.0025493932973575,
+   "tau_eff_rel_error": 0.03949931045693611,
+   "tau_rel_error": -0.23973998537473984,
+   "r2": 0.22788360390736773,
+   "d_hat": 1,
+   "profile_min_rise": 1.3512985986618986e-05,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "fit R2 0.23 < 0.5",
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    2.522288073349683,
+    4.3933342520667304
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    2.529789670227822,
+    6.6053893527177925
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "weak_motor_high_friction",
+   "log_seeds": [
+    24,
+    25,
+    26,
+    27
+   ],
+   "seconds": 15.33,
+   "true": {
+    "tau": 5.264768901132536,
+    "phi_v": 1.4692378328741962,
+    "phi_c": 0.24242424242424238,
+    "sat": 0.7999999999999999,
+    "beta": 11.288483466362601
+   },
+   "true_tau_eff": 2.1321432998636416,
+   "est_tau_eff": 2.124997317060999,
+   "tau_eff_rel_error": -0.003351549027262757,
+   "tau_rel_error": -0.4257687845623862,
+   "r2": 0.22682397423296707,
+   "d_hat": 1,
+   "profile_min_rise": 0.001062795054773913,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "fit R2 0.23 < 0.5",
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    1.3028206170029555,
+    2.488709776200685
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    1.3430930473875033,
+    3.5068735631779875
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "weak_motor_high_friction",
+   "log_seeds": [
+    28,
+    29,
+    30,
+    31
+   ],
+   "seconds": 12.27,
+   "true": {
+    "tau": 5.264768901132536,
+    "phi_v": 1.4692378328741962,
+    "phi_c": 0.24242424242424238,
+    "sat": 0.7999999999999999,
+    "beta": 11.288483466362601
+   },
+   "true_tau_eff": 2.1321432998636416,
+   "est_tau_eff": 3.006393765996429,
+   "tau_eff_rel_error": 0.410033634319372,
+   "tau_rel_error": -0.42643019619134426,
+   "r2": 0.18020548137329706,
+   "d_hat": 1,
+   "profile_min_rise": 5.0601713061260156e-05,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "fit R2 0.18 < 0.5",
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    0.9352576883440368,
+    3.258700384325788
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    1.9001749001751933,
+    4.961438178687989
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "weak_motor_high_friction",
+   "log_seeds": [
+    32,
+    33,
+    34,
+    35
+   ],
+   "seconds": 13.4,
+   "true": {
+    "tau": 5.264768901132536,
+    "phi_v": 1.4692378328741962,
+    "phi_c": 0.24242424242424238,
+    "sat": 0.7999999999999999,
+    "beta": 11.288483466362601
+   },
+   "true_tau_eff": 2.1321432998636416,
+   "est_tau_eff": 2.7787229789617514,
+   "tau_eff_rel_error": 0.30325338786537515,
+   "tau_rel_error": -0.4722005547149537,
+   "r2": 0.11254867950911229,
+   "d_hat": 0,
+   "profile_min_rise": -0.002473562807752794,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "fit R2 0.11 < 0.5",
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    0.712861843997794,
+    3.0060315603178394
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    1.756276812067283,
+    4.585714097650517
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "weak_motor_high_friction",
+   "log_seeds": [
+    36,
+    37,
+    38,
+    39
+   ],
+   "seconds": 14.05,
+   "true": {
+    "tau": 5.264768901132536,
+    "phi_v": 1.4692378328741962,
+    "phi_c": 0.24242424242424238,
+    "sat": 0.7999999999999999,
+    "beta": 11.288483466362601
+   },
+   "true_tau_eff": 2.1321432998636416,
+   "est_tau_eff": 2.0237242256153425,
+   "tau_eff_rel_error": -0.050849806509362105,
+   "tau_rel_error": -0.6061488278950922,
+   "r2": 0.23536891029764695,
+   "d_hat": 1,
+   "profile_min_rise": 0.001463638929727118,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "fit R2 0.24 < 0.5",
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    1.5963566653825767,
+    2.5483341905428487
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    1.279083938333087,
+    3.3397430335530016
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "weak_motor_high_friction",
+   "log_seeds": [
+    54,
+    55,
+    56,
+    57
+   ],
+   "seconds": 14.21,
+   "true": {
+    "tau": 5.264768901132536,
+    "phi_v": 1.4692378328741962,
+    "phi_c": 0.24242424242424238,
+    "sat": 0.7999999999999999,
+    "beta": 11.288483466362601
+   },
+   "true_tau_eff": 2.1321432998636416,
+   "est_tau_eff": 1.633432905544084,
+   "tau_eff_rel_error": -0.23390097389394604,
+   "tau_rel_error": -0.6862307141354096,
+   "r2": 0.16946256394205017,
+   "d_hat": 1,
+   "profile_min_rise": 0.0025713292223461526,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "fit R2 0.17 < 0.5",
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    0.9416932560528732,
+    1.7759558468977767
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    1.032402422909625,
+    2.6956470145572062
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "weak_motor_high_friction",
+   "log_seeds": [
+    92,
+    93,
+    94,
+    95
+   ],
+   "seconds": 16.4,
+   "true": {
+    "tau": 5.264768901132536,
+    "phi_v": 1.4692378328741962,
+    "phi_c": 0.24242424242424238,
+    "sat": 0.7999999999999999,
+    "beta": 11.288483466362601
+   },
+   "true_tau_eff": 2.1321432998636416,
+   "est_tau_eff": 1.7252843648928098,
+   "tau_eff_rel_error": -0.19082157141916867,
+   "tau_rel_error": -0.4808561247812615,
+   "r2": 0.205409299316216,
+   "d_hat": 1,
+   "profile_min_rise": 0.0009016356692239658,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "fit R2 0.21 < 0.5",
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    1.50590477218558,
+    2.1484188879456028
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    1.0904566404153162,
+    2.847229066893566
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "weak_motor_high_friction",
+   "log_seeds": [
+    96,
+    97,
+    98,
+    99
+   ],
+   "seconds": 15.42,
+   "true": {
+    "tau": 5.264768901132536,
+    "phi_v": 1.4692378328741962,
+    "phi_c": 0.24242424242424238,
+    "sat": 0.7999999999999999,
+    "beta": 11.288483466362601
+   },
+   "true_tau_eff": 2.1321432998636416,
+   "est_tau_eff": 1.5628509863507778,
+   "tau_eff_rel_error": -0.2670047147155973,
+   "tau_rel_error": -0.6587569631591045,
+   "r2": 0.21573821100370383,
+   "d_hat": 1,
+   "profile_min_rise": 0.001577669743544563,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "fit R2 0.22 < 0.5",
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    1.3756359964964833,
+    1.928938301588448
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    0.9877915030846025,
+    2.5791659891600975
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "intermediate",
+   "log_seeds": [
+    24,
+    25,
+    26,
+    27
+   ],
+   "seconds": 41.72,
+   "true": {
+    "tau": 1.9818930041152267,
+    "phi_v": 0.27654320987654324,
+    "phi_c": 0.062222222222222234,
+    "sat": 0.5599999999999999,
+    "beta": 21.99055220719987
+   },
+   "true_tau_eff": 1.552546744036106,
+   "est_tau_eff": 1.2664102977033356,
+   "tau_eff_rel_error": -0.18430134064041814,
+   "tau_rel_error": -0.21542600252927835,
+   "r2": 0.5755196039041488,
+   "d_hat": 1,
+   "profile_min_rise": 0.006484460032183836,
+   "flat": false,
+   "accepted": true,
+   "why": [],
+   "boot_ci95": [
+    0.9369189631729601,
+    1.3771823875905045
+   ],
+   "boot_covers": false,
+   "validated_interval": [
+    1.0341281114553658,
+    1.3723381615317816
+   ],
+   "validated_covers": false
+  },
+  {
+   "truth": "intermediate",
+   "log_seeds": [
+    28,
+    29,
+    30,
+    31
+   ],
+   "seconds": 39.34,
+   "true": {
+    "tau": 1.9818930041152267,
+    "phi_v": 0.27654320987654324,
+    "phi_c": 0.062222222222222234,
+    "sat": 0.5599999999999999,
+    "beta": 21.99055220719987
+   },
+   "true_tau_eff": 1.552546744036106,
+   "est_tau_eff": 1.5556032781825233,
+   "tau_eff_rel_error": 0.0019687227828459886,
+   "tau_rel_error": 0.19974010864243308,
+   "r2": 0.5559762905268681,
+   "d_hat": 1,
+   "profile_min_rise": 0.002249020300139515,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    1.3962670391417475,
+    1.892087355965292
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.9832106283831985,
+    2.5672051288028555
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "intermediate",
+   "log_seeds": [
+    32,
+    33,
+    34,
+    35
+   ],
+   "seconds": 41.06,
+   "true": {
+    "tau": 1.9818930041152267,
+    "phi_v": 0.27654320987654324,
+    "phi_c": 0.062222222222222234,
+    "sat": 0.5599999999999999,
+    "beta": 21.99055220719987
+   },
+   "true_tau_eff": 1.552546744036106,
+   "est_tau_eff": 1.4610975713952148,
+   "tau_eff_rel_error": -0.058902685534062416,
+   "tau_rel_error": -0.26277676526125615,
+   "r2": 0.40964673318533473,
+   "d_hat": 1,
+   "profile_min_rise": 0.0010282954429836622,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "fit R2 0.41 < 0.5",
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    1.2289537531208743,
+    1.6336508616997039
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.9234788081567015,
+    2.411242783796116
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "intermediate",
+   "log_seeds": [
+    36,
+    37,
+    38,
+    39
+   ],
+   "seconds": 40.35,
+   "true": {
+    "tau": 1.9818930041152267,
+    "phi_v": 0.27654320987654324,
+    "phi_c": 0.062222222222222234,
+    "sat": 0.5599999999999999,
+    "beta": 21.99055220719987
+   },
+   "true_tau_eff": 1.552546744036106,
+   "est_tau_eff": 1.449671265844641,
+   "tau_eff_rel_error": -0.06626240310422027,
+   "tau_rel_error": 0.005832118633710692,
+   "r2": 0.5393930704287435,
+   "d_hat": 1,
+   "profile_min_rise": 0.004899051808895161,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    1.1974775733589273,
+    1.5757728731500829
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.9162568736069081,
+    2.3923860028776716
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "intermediate",
+   "log_seeds": [
+    54,
+    55,
+    56,
+    57
+   ],
+   "seconds": 41.44,
+   "true": {
+    "tau": 1.9818930041152267,
+    "phi_v": 0.27654320987654324,
+    "phi_c": 0.062222222222222234,
+    "sat": 0.5599999999999999,
+    "beta": 21.99055220719987
+   },
+   "true_tau_eff": 1.552546744036106,
+   "est_tau_eff": 1.3598051866835679,
+   "tau_eff_rel_error": -0.12414541339442964,
+   "tau_rel_error": -0.31388567200098283,
+   "r2": 0.5007365484752284,
+   "d_hat": 1,
+   "profile_min_rise": 0.002330571753749844,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    1.3503124547568146,
+    1.7373400146050078
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.8594575048979887,
+    2.2440804145806013
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "intermediate",
+   "log_seeds": [
+    92,
+    93,
+    94,
+    95
+   ],
+   "seconds": 42.79,
+   "true": {
+    "tau": 1.9818930041152267,
+    "phi_v": 0.27654320987654324,
+    "phi_c": 0.062222222222222234,
+    "sat": 0.5599999999999999,
+    "beta": 21.99055220719987
+   },
+   "true_tau_eff": 1.552546744036106,
+   "est_tau_eff": 1.5038307199859384,
+   "tau_eff_rel_error": -0.0313781367532433,
+   "tau_rel_error": -0.1618850590740376,
+   "r2": 0.5350562072988627,
+   "d_hat": 1,
+   "profile_min_rise": 0.00441398807808091,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    1.4109929318250722,
+    1.7897299660473782
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    0.95048806332346,
+    2.481765107688473
+   ],
+   "validated_covers": true
+  },
+  {
+   "truth": "intermediate",
+   "log_seeds": [
+    96,
+    97,
+    98,
+    99
+   ],
+   "seconds": 42.26,
+   "true": {
+    "tau": 1.9818930041152267,
+    "phi_v": 0.27654320987654324,
+    "phi_c": 0.062222222222222234,
+    "sat": 0.5599999999999999,
+    "beta": 21.99055220719987
+   },
+   "true_tau_eff": 1.552546744036106,
+   "est_tau_eff": 1.6405859299616639,
+   "tau_eff_rel_error": 0.056706302894742544,
+   "tau_rel_error": -0.0960039875798484,
+   "r2": 0.5345693808272325,
+   "d_hat": 1,
+   "profile_min_rise": 0.004725601616980102,
+   "flat": true,
+   "accepted": false,
+   "why": [
+    "tau profile is flat: the fit is as good at half and at twice the estimate"
+   ],
+   "boot_ci95": [
+    1.535587540647581,
+    1.8765627006756094
+   ],
+   "boot_covers": true,
+   "validated_interval": [
+    1.0369234532591278,
+    2.707451618744411
+   ],
+   "validated_covers": true
+  }
+ ],
+ "summary": {
+  "rule": "alpha fixed from releases, R2 >= 0.5, tau profile not flat (SSE rise >= 0.5% at tau x0.5 and x2)",
+  "band_from_derivation": {
+   "median": 0.05538895040188252,
+   "min": -0.07718787307511077,
+   "max": 0.22461645097440663,
+   "max_abs": 0.22461645097440663
+  },
+  "groups": {
+   "random draws (training distribution)": {
+    "cases": 36,
+    "failed_identifications": 0,
+    "accepted": 24,
+    "rejected": 12,
+    "accepted_tau_eff_error": {
+     "n": 24,
+     "median": 0.06003255247307204,
+     "min": -0.11873330410736505,
+     "max": 0.23618532539896497,
+     "p05": -0.08031171851947949,
+     "p95": 0.21649257593014493
+    },
+    "rejected_tau_eff_error": {
+     "n": 12,
+     "median": 0.03412609320361293,
+     "min": -0.08295792278720349,
+     "max": 0.1946249626480756,
+     "p05": -0.07211037644109403,
+     "p95": 0.15228729237855324
+    },
+    "accepted_outside_validated_interval": 3,
+    "accepted_gross_error": 0,
+    "rejected_within_10pct": 10,
+    "validated_interval_coverage_accepted": [
+     21,
+     24
+    ],
+    "bootstrap_ci_coverage_accepted": [
+     13,
+     24
+    ],
+    "bootstrap_ci_coverage_all": [
+     21,
+     36
+    ],
+    "reasons_rejected": {
+     "R2 < 0.5": 6,
+     "flat profile": 8
+    }
+   },
+   "high_friction": {
+    "cases": 7,
+    "failed_identifications": 0,
+    "accepted": 7,
+    "rejected": 0,
+    "accepted_tau_eff_error": {
+     "n": 7,
+     "median": 0.14047540364207478,
+     "min": -0.0017805272718502962,
+     "max": 0.2207579868701306,
+     "p05": 0.01574605849804767,
+     "p95": 0.19924226914864784
+    },
+    "rejected_tau_eff_error": null,
+    "accepted_outside_validated_interval": 0,
+    "accepted_gross_error": 0,
+    "rejected_within_10pct": 0,
+    "validated_interval_coverage_accepted": [
+     7,
+     7
+    ],
+    "bootstrap_ci_coverage_accepted": [
+     5,
+     7
+    ],
+    "bootstrap_ci_coverage_all": [
+     5,
+     7
+    ],
+    "reasons_rejected": {}
+   },
+   "weak_motor": {
+    "cases": 7,
+    "failed_identifications": 0,
+    "accepted": 0,
+    "rejected": 7,
+    "accepted_tau_eff_error": null,
+    "rejected_tau_eff_error": {
+     "n": 7,
+     "median": -0.13277892597751173,
+     "min": -0.3823192869689028,
+     "max": 0.40580202637299334,
+     "p05": -0.3375059889857538,
+     "p95": 0.2959112115981759
+    },
+    "accepted_outside_validated_interval": 0,
+    "accepted_gross_error": 0,
+    "rejected_within_10pct": 2,
+    "validated_interval_coverage_accepted": [
+     0,
+     0
+    ],
+    "bootstrap_ci_coverage_accepted": [
+     0,
+     0
+    ],
+    "bootstrap_ci_coverage_all": [
+     2,
+     7
+    ],
+    "reasons_rejected": {
+     "R2 < 0.5": 7,
+     "flat profile": 7
+    }
+   },
+   "weak_motor_high_friction": {
+    "cases": 7,
+    "failed_identifications": 0,
+    "accepted": 0,
+    "rejected": 7,
+    "accepted_tau_eff_error": null,
+    "rejected_tau_eff_error": {
+     "n": 7,
+     "median": -0.050849806509362105,
+     "min": -0.2670047147155973,
+     "max": 0.410033634319372,
+     "p05": -0.2570735924691019,
+     "p95": 0.3779995603831729
+    },
+    "accepted_outside_validated_interval": 0,
+    "accepted_gross_error": 0,
+    "rejected_within_10pct": 2,
+    "validated_interval_coverage_accepted": [
+     0,
+     0
+    ],
+    "bootstrap_ci_coverage_accepted": [
+     0,
+     0
+    ],
+    "bootstrap_ci_coverage_all": [
+     5,
+     7
+    ],
+    "reasons_rejected": {
+     "R2 < 0.5": 7,
+     "flat profile": 7
+    }
+   },
+   "intermediate": {
+    "cases": 7,
+    "failed_identifications": 0,
+    "accepted": 1,
+    "rejected": 6,
+    "accepted_tau_eff_error": {
+     "n": 1,
+     "median": -0.18430134064041814,
+     "min": -0.18430134064041814,
+     "max": -0.18430134064041814,
+     "p05": -0.18430134064041814,
+     "p95": -0.18430134064041814
+    },
+    "rejected_tau_eff_error": {
+     "n": 6,
+     "median": -0.04514041114365286,
+     "min": -0.12414541339442964,
+     "max": 0.056706302894742544,
+     "p05": -0.1096746608218773,
+     "p95": 0.043021907866768405
+    },
+    "accepted_outside_validated_interval": 1,
+    "accepted_gross_error": 0,
+    "rejected_within_10pct": 5,
+    "validated_interval_coverage_accepted": [
+     0,
+     1
+    ],
+    "bootstrap_ci_coverage_accepted": [
+     0,
+     1
+    ],
+    "bootstrap_ci_coverage_all": [
+     6,
+     7
+    ],
+    "reasons_rejected": {
+     "flat profile": 6,
+     "R2 < 0.5": 1
+    }
+   },
+   "all": {
+    "cases": 64,
+    "failed_identifications": 0,
+    "accepted": 32,
+    "rejected": 32,
+    "accepted_tau_eff_error": {
+     "n": 32,
+     "median": 0.08203462975806408,
+     "min": -0.18430134064041814,
+     "max": 0.23618532539896497,
+     "p05": -0.10368917305150357,
+     "p95": 0.21873427649946656
+    },
+    "rejected_tau_eff_error": {
+     "n": 32,
+     "median": -0.030598108196831675,
+     "min": -0.3823192869689028,
+     "max": 0.410033634319372,
+     "p05": -0.2487976572636891,
+     "p95": 0.34940027519380323
+    },
+    "accepted_outside_validated_interval": 4,
+    "accepted_gross_error": 0,
+    "rejected_within_10pct": 19,
+    "validated_interval_coverage_accepted": [
+     28,
+     32
+    ],
+    "bootstrap_ci_coverage_accepted": [
+     18,
+     32
+    ],
+    "bootstrap_ci_coverage_all": [
+     39,
+     64
+    ],
+    "reasons_rejected": {
+     "R2 < 0.5": 21,
+     "flat profile": 28
+    }
+   }
+  }
+ }
+}
