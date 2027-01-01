@@ -1,0 +1,319 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1200" height="368" viewBox="0 0 1200 368" role="img" aria-labelledby="title desc">
+  <title id="title">Simulated release from two degrees with and without a motor pulse</title>
+  <desc id="desc">Both arms start together. Without motor torque, the first reaches the 15 degree limit in 0.307 seconds. A 47 millisecond pulse delays the second until 0.843 seconds. The plots show lean against time. Playback is at one eighth speed.</desc>
+  <!-- Source: reaction_wheel_prototype/run_demo.py, illustrative_v0. The arm
+       uses theta, the rotor uses phi relative to the arm. Plot x = 56 + 260 t / 0.9,
+       y = 298 - 6 theta (degrees). Linear interpolation error below 0.035 deg for
+       theta and 0.22 deg for phi. Replay starts at 8% of a 10 s loop. -->
+  <style>
+    text { font-family: Arial, 'Liberation Sans', sans-serif }
+    .mono { font: bold 20px Consolas, 'Liberation Mono', monospace }
+    .time { font-size: 62px; font-weight: bold; fill: #f0f7ff; letter-spacing: -1px }
+    @keyframes reset {
+      0%,100% { opacity: .35 }
+      5%,94% { opacity: 1 }
+    }
+    @keyframes arm1 {
+      0%, 8.0000% { transform: rotate(2.000deg) }
+      10.0800% { transform: rotate(2.054deg) }
+      12.0800% { transform: rotate(2.208deg) }
+      14.0800% { transform: rotate(2.470deg) }
+      16.0000% { transform: rotate(2.835deg) }
+      17.8400% { transform: rotate(3.302deg) }
+      19.5200% { transform: rotate(3.845deg) }
+      21.1200% { transform: rotate(4.483deg) }
+      22.6400% { transform: rotate(5.217deg) }
+      24.0800% { transform: rotate(6.046deg) }
+      25.5200% { transform: rotate(7.025deg) }
+      26.8000% { transform: rotate(8.041deg) }
+      28.0800% { transform: rotate(9.217deg) }
+      29.2800% { transform: rotate(10.483deg) }
+      30.4000% { transform: rotate(11.828deg) }
+      31.5200% { transform: rotate(13.352deg) }
+      32.5923%, 100% { transform: rotate(15.000deg) }
+    }
+    @keyframes wheel1 {
+      0%, 8.0000% { transform: rotate(0.000deg) }
+      10.0800% { transform: rotate(-0.051deg) }
+      12.0800% { transform: rotate(-0.187deg) }
+      14.0800% { transform: rotate(-0.402deg) }
+      16.0000% { transform: rotate(-0.684deg) }
+      17.8400% { transform: rotate(-1.028deg) }
+      19.5200% { transform: rotate(-1.413deg) }
+      21.1200% { transform: rotate(-1.854deg) }
+      22.6400% { transform: rotate(-2.352deg) }
+      24.0800% { transform: rotate(-2.910deg) }
+      25.5200% { transform: rotate(-3.568deg) }
+      26.8000% { transform: rotate(-4.254deg) }
+      28.0800% { transform: rotate(-5.053deg) }
+      29.2800% { transform: rotate(-5.925deg) }
+      30.4000% { transform: rotate(-6.865deg) }
+      31.5200% { transform: rotate(-7.947deg) }
+      32.5923%, 100% { transform: rotate(-9.136deg) }
+    }
+    @keyframes dot1 {
+      0%, 8.0000% { transform: translate(56.00px,286.00px) }
+      10.0800% { transform: translate(63.51px,285.68px) }
+      12.0800% { transform: translate(70.73px,284.75px) }
+      14.0800% { transform: translate(77.96px,283.18px) }
+      16.0000% { transform: translate(84.89px,280.99px) }
+      17.8400% { transform: translate(91.53px,278.19px) }
+      19.5200% { transform: translate(97.60px,274.93px) }
+      21.1200% { transform: translate(103.38px,271.10px) }
+      22.6400% { transform: translate(108.87px,266.70px) }
+      24.0800% { transform: translate(114.07px,261.73px) }
+      25.5200% { transform: translate(119.27px,255.85px) }
+      26.8000% { transform: translate(123.89px,249.75px) }
+      28.0800% { transform: translate(128.51px,242.70px) }
+      29.2800% { transform: translate(132.84px,235.10px) }
+      30.4000% { transform: translate(136.89px,227.03px) }
+      31.5200% { transform: translate(140.93px,217.89px) }
+      32.5923%, 100% { transform: translate(144.81px,208.00px) }
+    }
+    @keyframes limit1 {
+      0%,32.092% { opacity: 0 }
+      33.092%,100% { opacity: 1 }
+    }
+    @keyframes arm2 {
+      0%, 8.0000% { transform: rotate(2.000deg) }
+      8.8000% { transform: rotate(1.983deg) }
+      9.6000% { transform: rotate(1.934deg) }
+      10.4000% { transform: rotate(1.852deg) }
+      11.2000% { transform: rotate(1.735deg) }
+      15.2800% { transform: rotate(1.061deg) }
+      19.8400% { transform: rotate(0.596deg) }
+      25.6800% { transform: rotate(0.281deg) }
+      31.6800% { transform: rotate(0.156deg) }
+      35.2800% { transform: rotate(0.152deg) }
+      38.8800% { transform: rotate(0.198deg) }
+      42.4000% { transform: rotate(0.297deg) }
+      45.9200% { transform: rotate(0.465deg) }
+      48.8000% { transform: rotate(0.673deg) }
+      51.3600% { transform: rotate(0.927deg) }
+      53.7600% { transform: rotate(1.245deg) }
+      55.9200% { transform: rotate(1.615deg) }
+      57.6800% { transform: rotate(1.990deg) }
+      59.2800% { transform: rotate(2.402deg) }
+      60.8000% { transform: rotate(2.867deg) }
+      62.2400% { transform: rotate(3.387deg) }
+      63.6000% { transform: rotate(3.960deg) }
+      64.9600% { transform: rotate(4.626deg) }
+      66.1600% { transform: rotate(5.304deg) }
+      67.3600% { transform: rotate(6.077deg) }
+      68.4800% { transform: rotate(6.899deg) }
+      69.6000% { transform: rotate(7.828deg) }
+      70.6400% { transform: rotate(8.800deg) }
+      71.6800% { transform: rotate(9.891deg) }
+      72.6400% { transform: rotate(11.015deg) }
+      73.6000% { transform: rotate(12.264deg) }
+      74.4800% { transform: rotate(13.532deg) }
+      75.4032%, 100% { transform: rotate(15.000deg) }
+    }
+    @keyframes wheel2 {
+      0%, 8.0000% { transform: rotate(0.000deg) }
+      8.8000% { transform: rotate(0.414deg) }
+      9.6000% { transform: rotate(1.648deg) }
+      10.4000% { transform: rotate(3.702deg) }
+      11.2000% { transform: rotate(6.576deg) }
+      15.2800% { transform: rotate(25.738deg) }
+      19.8400% { transform: rotate(46.472deg) }
+      25.6800% { transform: rotate(71.798deg) }
+      31.6800% { transform: rotate(96.515deg) }
+      35.2800% { transform: rotate(110.739deg) }
+      38.8800% { transform: rotate(124.512deg) }
+      42.4000% { transform: rotate(137.537deg) }
+      45.9200% { transform: rotate(150.110deg) }
+      48.8000% { transform: rotate(160.045deg) }
+      51.3600% { transform: rotate(168.591deg) }
+      53.7600% { transform: rotate(176.341deg) }
+      55.9200% { transform: rotate(183.081deg) }
+      57.6800% { transform: rotate(188.394deg) }
+      59.2800% { transform: rotate(193.071deg) }
+      60.8000% { transform: rotate(197.367deg) }
+      62.2400% { transform: rotate(201.294deg) }
+      63.6000% { transform: rotate(204.862deg) }
+      64.9600% { transform: rotate(208.281deg) }
+      66.1600% { transform: rotate(211.161deg) }
+      67.3600% { transform: rotate(213.901deg) }
+      68.4800% { transform: rotate(216.321deg) }
+      69.6000% { transform: rotate(218.594deg) }
+      70.6400% { transform: rotate(220.562deg) }
+      71.6800% { transform: rotate(222.378deg) }
+      72.6400% { transform: rotate(223.909deg) }
+      73.6000% { transform: rotate(225.287deg) }
+      74.4800% { transform: rotate(226.404deg) }
+      75.4032%, 100% { transform: rotate(227.412deg) }
+    }
+    @keyframes dot2 {
+      0%, 8.0000% { transform: translate(56.00px,286.00px) }
+      8.8000% { transform: translate(58.89px,286.10px) }
+      9.6000% { transform: translate(61.78px,286.40px) }
+      10.4000% { transform: translate(64.67px,286.89px) }
+      11.2000% { transform: translate(67.56px,287.59px) }
+      15.2800% { transform: translate(82.29px,291.63px) }
+      19.8400% { transform: translate(98.76px,294.43px) }
+      25.6800% { transform: translate(119.84px,296.32px) }
+      31.6800% { transform: translate(141.51px,297.06px) }
+      35.2800% { transform: translate(154.51px,297.09px) }
+      38.8800% { transform: translate(167.51px,296.81px) }
+      42.4000% { transform: translate(180.22px,296.22px) }
+      45.9200% { transform: translate(192.93px,295.21px) }
+      48.8000% { transform: translate(203.33px,293.96px) }
+      51.3600% { transform: translate(212.58px,292.44px) }
+      53.7600% { transform: translate(221.24px,290.53px) }
+      55.9200% { transform: translate(229.04px,288.31px) }
+      57.6800% { transform: translate(235.40px,286.06px) }
+      59.2800% { transform: translate(241.18px,283.59px) }
+      60.8000% { transform: translate(246.67px,280.80px) }
+      62.2400% { transform: translate(251.87px,277.68px) }
+      63.6000% { transform: translate(256.78px,274.24px) }
+      64.9600% { transform: translate(261.69px,270.24px) }
+      66.1600% { transform: translate(266.02px,266.18px) }
+      67.3600% { transform: translate(270.36px,261.54px) }
+      68.4800% { transform: translate(274.40px,256.61px) }
+      69.6000% { transform: translate(278.44px,251.03px) }
+      70.6400% { transform: translate(282.20px,245.20px) }
+      71.6800% { transform: translate(285.96px,238.66px) }
+      72.6400% { transform: translate(289.42px,231.91px) }
+      73.6000% { transform: translate(292.89px,224.41px) }
+      74.4800% { transform: translate(296.07px,216.81px) }
+      75.4032%, 100% { transform: translate(299.40px,208.00px) }
+    }
+    @keyframes limit2 {
+      0%,74.903% { opacity: 0 }
+      75.903%,100% { opacity: 1 }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .cycle { animation: reset 10s linear infinite }
+      .arm1 { animation: arm1 10s linear infinite }
+      .arm2 { animation: arm2 10s linear infinite }
+      .rotor1 { animation: wheel1 10s linear infinite }
+      .rotor2 { animation: wheel2 10s linear infinite }
+      .point1 { animation: dot1 10s linear infinite }
+      .point2 { animation: dot2 10s linear infinite }
+      .limit1 { animation: limit1 10s linear infinite }
+      .limit2 { animation: limit2 10s linear infinite }
+    }
+  </style>
+  <defs>
+    <linearGradient id="base" x2="0" y2="1">
+      <stop stop-color="#0f2a40"/><stop offset="1" stop-color="#091b2b"/>
+    </linearGradient>
+    <pattern id="dot-grid" width="19" height="19" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="1" fill="#35617a" opacity=".48"/>
+    </pattern>
+    <g id="axes">
+      <rect x="339" y="38" width="218" height="272" fill="url(#dot-grid)"/>
+      <path d="M56 208H316M56 238H316M56 268H316M56 298H316M56 208V298M186 208V298M316 208V298" fill="none" stroke="#335267"/>
+      <path d="M56 208H316" stroke="#82aabe" stroke-dasharray="5 6"/>
+      <path d="M425 51V277L484.78 53.9" fill="none" stroke="#85aabd" stroke-width="1.5" stroke-dasharray="4 5"/>
+      <path d="M425 46A231 231 0 0 1 484.79 53.87" fill="none" stroke="#84abba" stroke-width="2"/>
+      <g fill="#aac5d6" font-size="18" text-anchor="middle">
+        <text x="56" y="328">0 s</text>
+        <text x="186" y="328">0.45 s</text>
+        <text x="316" y="328">0.9 s</text>
+        <text x="406" y="51">0°</text>
+        <text x="513" y="58">15°</text>
+      </g>
+    </g>
+    <g id="arm">
+      <rect x="-13" y="-161" width="26" height="164" fill="#3a6179" stroke="#8daec4" stroke-width="2" rx="8"/>
+      <path d="M0-110V-22" stroke="#17364b" stroke-width="9" stroke-linecap="round"/>
+      <path d="M0-78V-40" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <g id="spoke">
+      <path d="M0 0V-34" stroke="currentColor" stroke-width="8"/>
+      <circle cy="-44" r="5" fill="currentColor"/>
+      <circle cy="-44" r="2.4" fill="#122838"/>
+    </g>
+    <g id="rotor">
+      <circle r="35" fill="none" stroke="currentColor" stroke-width="3"/>
+      <use xlink:href="#spoke"/><use xlink:href="#spoke" transform="rotate(60)"/>
+      <use xlink:href="#spoke" transform="rotate(120)"/><use xlink:href="#spoke" transform="rotate(180)"/>
+      <use xlink:href="#spoke" transform="rotate(240)"/><use xlink:href="#spoke" transform="rotate(300)"/>
+      <path d="M-10-53H10" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+    </g>
+    <g id="stand">
+      <path d="M-66 26H66M-40 28V33M40 28V33" stroke="#577387" stroke-width="6"/>
+      <path d="M-36 23L-12-8H12L36 23Z" fill="#45697d" stroke="#95adbd" stroke-width="1.5"/>
+      <circle r="16" fill="#183349" stroke="#a2bece" stroke-width="2"/>
+      <circle r="7" fill="#799eb4"/>
+    </g>
+  </defs>
+  <rect width="1200" height="368" fill="url(#base)" rx="20"/>
+  <path d="M600 36V332" stroke="#305165" stroke-width="2"/>
+
+  <!-- P1_fall_no_control.csv -->
+  <g transform="translate(0 0)" color="#ffc16e">
+    <text x="49" y="58" class="mono" fill="currentColor" letter-spacing="2">P1  /  NO TORQUE</text>
+    <text x="45" y="130" class="time">0.307<tspan font-size="34" fill="currentColor"> s</tspan></text>
+    <text x="49" y="162" font-size="21" fill="#bccee0">to the 15° lean limit</text>
+    <use xlink:href="#axes"/>
+    <path d="M56.00,286.00 63.51,285.68 70.73,284.75 77.96,283.18 84.89,280.99 91.53,278.19 97.60,274.93 103.38,271.10 108.87,266.70 114.07,261.73 119.27,255.85 123.89,249.75 128.51,242.70 132.84,235.10 136.89,227.03 140.93,217.89 144.81,208.00 V298H56Z" fill="currentColor" opacity=".09"/>
+    <path d="M56.00,286.00 63.51,285.68 70.73,284.75 77.96,283.18 84.89,280.99 91.53,278.19 97.60,274.93 103.38,271.10 108.87,266.70 114.07,261.73 119.27,255.85 123.89,249.75 128.51,242.70 132.84,235.10 136.89,227.03 140.93,217.89 144.81,208.00" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+    <g class="cycle">
+      <g class="point1" transform="translate(144.81 208.00)">
+        <circle r="12" fill="currentColor" opacity=".18"/>
+        <circle r="6" fill="#fff0cd" stroke="currentColor" stroke-width="2.5"/>
+      </g>
+      <g transform="translate(425 277)">
+        <g class="arm1" transform="rotate(15)">
+          <path d="M0-227V0" stroke="currentColor" stroke-width="2" stroke-dasharray="3 4"/>
+          <path d="M-6-225L0-232L6-225Z" fill="currentColor"/>
+          <use xlink:href="#arm"/>
+          <g transform="translate(0 -161)">
+            <circle r="59" fill="#0a2032" stroke="#426479" stroke-width="2"/>
+            <circle r="54" stroke="currentColor" stroke-width="3.5" fill="#13334a"/>
+            <g class="rotor1" transform="rotate(-9.1360)">
+              <use xlink:href="#rotor"/>
+            </g>
+            <circle r="13" fill="#0b2233" stroke="currentColor" stroke-width="2"/>
+            <circle r="6" fill="#afcede"/>
+          </g>
+        </g>
+        <g class="limit1" fill="none" stroke="currentColor">
+          <circle cx="41.67" cy="-155.52" r="63.5" stroke-width="1.5" opacity=".7"/>
+          <circle cx="41.67" cy="-155.52" r="68" stroke-width="2" stroke-dasharray="1.5 6" opacity=".45"/>
+        </g>
+      </g>
+    </g>
+    <use xlink:href="#stand" x="425" y="277"/>
+  </g>
+  <!-- P2_pulse_047ms.csv -->
+  <g transform="translate(600 0)" color="#55edd5">
+    <text x="49" y="58" class="mono" fill="currentColor" letter-spacing="2">P2  /  47 ms PULSE</text>
+    <text x="45" y="130" class="time">0.843<tspan font-size="34" fill="currentColor"> s</tspan></text>
+    <text x="49" y="162" font-size="21" fill="#bccee0">to the 15° lean limit</text>
+    <use xlink:href="#axes"/>
+    <path d="M56.00,286.00 58.89,286.10 61.78,286.40 64.67,286.89 67.56,287.59 82.29,291.63 98.76,294.43 119.84,296.32 141.51,297.06 154.51,297.09 167.51,296.81 180.22,296.22 192.93,295.21 203.33,293.96 212.58,292.44 221.24,290.53 229.04,288.31 235.40,286.06 241.18,283.59 246.67,280.80 251.87,277.68 256.78,274.24 261.69,270.24 266.02,266.18 270.36,261.54 274.40,256.61 278.44,251.03 282.20,245.20 285.96,238.66 289.42,231.91 292.89,224.41 296.07,216.81 299.40,208.00 V298H56Z" fill="currentColor" opacity=".09"/>
+    <path d="M56.00,286.00 58.89,286.10 61.78,286.40 64.67,286.89 67.56,287.59 82.29,291.63 98.76,294.43 119.84,296.32 141.51,297.06 154.51,297.09 167.51,296.81 180.22,296.22 192.93,295.21 203.33,293.96 212.58,292.44 221.24,290.53 229.04,288.31 235.40,286.06 241.18,283.59 246.67,280.80 251.87,277.68 256.78,274.24 261.69,270.24 266.02,266.18 270.36,261.54 274.40,256.61 278.44,251.03 282.20,245.20 285.96,238.66 289.42,231.91 292.89,224.41 296.07,216.81 299.40,208.00" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round"/>
+    <g class="cycle">
+      <g class="point2" transform="translate(299.40 208.00)">
+        <circle r="12" fill="currentColor" opacity=".18"/>
+        <circle r="6" fill="#cbfff6" stroke="currentColor" stroke-width="2.5"/>
+      </g>
+      <g transform="translate(425 277)">
+        <g class="arm2" transform="rotate(15)">
+          <path d="M0-227V0" stroke="currentColor" stroke-width="2" stroke-dasharray="3 4"/>
+          <path d="M-6-225L0-232L6-225Z" fill="currentColor"/>
+          <use xlink:href="#arm"/>
+          <g transform="translate(0 -161)">
+            <circle r="59" fill="#0a2032" stroke="#426479" stroke-width="2"/>
+            <circle r="54" stroke="currentColor" stroke-width="3.5" fill="#13334a"/>
+            <g class="rotor2" transform="rotate(227.4121)">
+              <use xlink:href="#rotor"/>
+            </g>
+            <circle r="13" fill="#0b2233" stroke="currentColor" stroke-width="2"/>
+            <circle r="6" fill="#afcede"/>
+          </g>
+        </g>
+        <g class="limit2" fill="none" stroke="currentColor">
+          <circle cx="41.67" cy="-155.52" r="63.5" stroke-width="1.5" opacity=".7"/>
+          <circle cx="41.67" cy="-155.52" r="68" stroke-width="2" stroke-dasharray="1.5 6" opacity=".45"/>
+        </g>
+      </g>
+    </g>
+    <use xlink:href="#stand" x="425" y="277"/>
+  </g>
+</svg>

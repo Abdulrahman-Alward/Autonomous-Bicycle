@@ -1,4 +1,4 @@
-# ![Autonomous Self-Balancing Bicycle](docs/images/p9-overview.svg)
+# ![Autonomous Self-Balancing Bicycle · Animated schematic of the P9 reaction wheel and tilting arm](docs/images/p9-overview.svg)
 
 <p align="center">
   <a href="https://github.com/Abdulrahman-Alward/Autonomous-Bicycle/tree/feature/p9-fit-integration/simulation/reaction_wheel_rl/p9"><strong>P9 source</strong></a> &nbsp; · &nbsp;
@@ -28,7 +28,7 @@ On 10 December 2026, **trial 3 reached the 30-second time limit**. The other fiv
 
 ![Hardware trials lasted 22.2, 22.2, 30.0, 6.7, 4.7 and 3.5 seconds. In trial 1 the lean fell from −0.83° to −18.90° over the final 40 samples.](docs/images/p9-trials.svg)
 
-**What happened in trial 1?** In the [last 40 readings][samples], the motor command stayed at its negative limit (`−1.000`) while the arm kept tipping. The controller had no direct measurement of wheel speed.
+**What happened in trial 1?** The marker replays the [last 40 readings][samples] at one-tenth speed. Over those 0.39 seconds, the motor command stayed at its negative limit (`−1.000`) while the arm kept tipping. The controller had no direct measurement of wheel speed.
 
 The [formal test][evaluation] requires **five continuous seconds within ±5°**. The [console records][records] and two excerpts from trial 1 are insufficient to score these development trials.
 
@@ -57,6 +57,10 @@ Two bench tests checked the data path from the BNO055 to the Pi without driving 
 
 Release the arm from **2°** with and without a short motor pulse. The [physics simulator][simulator] uses illustrative parameters. Both examples run without hardware, feedback or PPO.
 
+![Two simulated arms released together. The arm without torque reaches 15° in 0.307 seconds. The arm given a 47 ms pulse reaches it in 0.843 seconds.](docs/images/p9-simulation.svg)
+
+*Replay at ⅛ speed. The dots track lean over time. Each arm stops when it reaches 15°.*
+
 The simulator lives on `feature/p9-fit-integration`. Start in a fresh directory with Git and Python 3.12 or 3.13 installed. On systems that use `python3`, use that command to create the environment.
 
 ```bash
@@ -73,7 +77,7 @@ python run_demo.py --scenario P1_fall_no_control
 python run_demo.py --scenario P2_pulse_047ms
 ```
 
-Open the plots and CSV files in `results/`. Without motor torque, the arm reaches the simulator’s 15° limit in **0.307 s**. A single 47 ms pulse delays the fall to **0.843 s**. The arm still falls, which is why P9 keeps measuring and correcting its lean.
+Open the plots and CSV files in `results/` to compare the runs. The pulse brings the arm close to upright, but it tips again. That’s why P9 keeps measuring and correcting its lean.
 
 ## Team
 

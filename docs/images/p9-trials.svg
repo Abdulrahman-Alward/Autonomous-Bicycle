@@ -2,7 +2,82 @@
      width="1200" height="392" viewBox="0 0 1200 392" role="img" aria-labelledby="title desc">
   <title id="title">Six hardware trials with P9-fit v0 on 10 December 2026</title>
   <desc id="desc">Elapsed times in order were 22.2, 22.2, 30.0, 6.7, 4.7 and 3.5 seconds. Only trial 3 ended at its time limit. In the last 40 recorded samples of trial 1, lean changed from minus 0.83 to minus 18.90 degrees.</desc>
+  <style>
+    /* One 10 ms sample every 100 ms of playback, then hold the final point. */
+    @keyframes sweep {
+      0% { transform: translateX(728px) }
+      78%,100% { transform: translateX(1133.6px) }
+    }
+    @keyframes tracker {
+      0% { transform: translateY(127.27px) }
+      2% { transform: translateY(129.04px) }
+      4% { transform: translateY(131.38px) }
+      6% { transform: translateY(136.05px) }
+      8% { transform: translateY(141.92px) }
+      10% { transform: translateY(147.17px) }
+      12% { transform: translateY(151.88px) }
+      14% { transform: translateY(156.59px) }
+      16% { transform: translateY(161.24px) }
+      18% { transform: translateY(164.79px) }
+      20% { transform: translateY(168.34px) }
+      22% { transform: translateY(172.41px) }
+      24% { transform: translateY(175.96px) }
+      26% { transform: translateY(178.93px) }
+      28% { transform: translateY(182.41px) }
+      30% { transform: translateY(185.39px) }
+      32% { transform: translateY(188.36px) }
+      34% { transform: translateY(191.34px) }
+      36% { transform: translateY(194.23px) }
+      38% { transform: translateY(197.21px) }
+      40% { transform: translateY(200.19px) }
+      42% { transform: translateY(203.17px) }
+      44% { transform: translateY(206.72px) }
+      46% { transform: translateY(209.70px) }
+      48% { transform: translateY(213.26px) }
+      50% { transform: translateY(216.82px) }
+      52% { transform: translateY(220.94px) }
+      54% { transform: translateY(224.61px) }
+      56% { transform: translateY(228.74px) }
+      58% { transform: translateY(233.56px) }
+      60% { transform: translateY(238.38px) }
+      62% { transform: translateY(243.77px) }
+      64% { transform: translateY(249.16px) }
+      66% { transform: translateY(255.82px) }
+      68% { transform: translateY(263.05px) }
+      70% { transform: translateY(270.44px) }
+      72% { transform: translateY(278.40px) }
+      74% { transform: translateY(287.47px) }
+      76% { transform: translateY(297.45px) }
+      78%,100% { transform: translateY(307.99px) }
+    }
+    @keyframes show {
+      0%,100% { opacity: 0 }
+      5%,88% { opacity: 1 }
+    }
+    @keyframes light {
+      0%,100% { opacity: 1 }
+      10%,78% { opacity: .5 }
+    }
+    @keyframes shine {
+      0% { transform: translateX(0) }
+      35%,100% { transform: translateX(520px) }
+    }
+    .replay, .reflection { display: none }
+    @media (prefers-reduced-motion: no-preference) {
+      .replay { display: inline; animation: show 5s linear infinite }
+      .cursor { animation: sweep 5s linear infinite }
+      .point { animation: tracker 5s linear infinite }
+      .base { animation: light 5s ease-in-out infinite }
+      .reflection { display: inline; animation: shine 5s ease-in-out infinite }
+    }
+  </style>
   <defs>
+    <linearGradient id="gleam">
+      <stop stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".6" stop-color="#fff" stop-opacity=".52"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="played"><rect class="cursor" x="-410" y="112" width="410" height="210"/></clipPath>
     <!-- rl_073543_EXCERPT_last40_rows.csv. x = 728 + 1040 (t_s - 21.78), y = 119 - 10 lean_deg. -->
     <polyline id="lean" points="
       728.0,127.27 738.4,129.04 748.8,131.38 759.2,136.05 769.6,141.92
@@ -31,13 +106,17 @@
     <path d="M728 119H1134M728 169H1134M728 219H1134M728 269H1134M728 319H1134"/>
     <path d="M728 119V319M863.2 119V319M998.4 119V319M1133.6 119V319" stroke-dasharray="3 5"/>
   </g>
-  <g fill="#74a3bf">
+  <g id="bars" fill="#74a3bf">
     <rect x="99" y="119" width="266.4" height="16" rx="4"/>
     <rect x="99" y="155" width="266.4" height="16" rx="4"/>
     <rect x="99" y="191" width="360" height="16" rx="4" fill="#62ecd3"/>
     <rect x="99" y="227" width="80.4" height="16" rx="4"/>
     <rect x="99" y="263" width="56.4" height="16" rx="4"/>
     <rect x="99" y="299" width="42" height="16" rx="4"/>
+  </g>
+  <mask id="highlights"><use xlink:href="#bars"/></mask>
+  <g mask="url(#highlights)">
+    <path class="reflection" fill="url(#gleam)" d="M-40 110H70L30 320H-80Z"/>
   </g>
   <g font-family="Consolas, 'Liberation Mono', monospace" font-size="20" fill="#afc7d7">
     <g text-anchor="end">
@@ -72,7 +151,17 @@
       <text x="155" y="314">3.5 s</text>
     </g>
   </g>
-  <use xlink:href="#lean" stroke="#ffc371" stroke-width="4.5" fill="none" stroke-linejoin="round"/>
+  <use class="base" xlink:href="#lean" stroke="#ffc371" stroke-width="4.5" fill="none" stroke-linejoin="round"/>
+  <g class="replay">
+    <use xlink:href="#lean" clip-path="url(#played)" stroke="#ffca7a" stroke-width="4.5" fill="none" stroke-linejoin="round"/>
+    <g class="cursor">
+      <path d="M0 119V319" stroke="#ffd999" stroke-width="1.5" opacity=".6" stroke-dasharray="4 5"/>
+      <g class="point">
+        <circle r="13" fill="#ffbf60" opacity=".23"/>
+        <circle r="6.5" fill="#fff3ce" stroke="#ffb444" stroke-width="3"/>
+      </g>
+    </g>
+  </g>
   <g fill="#ffc371" stroke="#0b1d2c" stroke-width="2.5">
     <circle cx="728" cy="127.27" r="6.5"/>
     <circle cx="1133.6" cy="307.99" r="6.5"/>
