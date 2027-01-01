@@ -1,7 +1,10 @@
-# ![Autonomous Self-Balancing Bicycle · Animated schematic of the P9 reaction wheel and tilting arm](docs/images/p9-overview.svg)
+# Autonomous Self-Balancing Bicycle
+
+![Animated schematic of the P9 reaction wheel and tilting arm](docs/images/p9-overview.svg)
 
 <p align="center">
   <a href="https://github.com/Abdulrahman-Alward/Autonomous-Bicycle/tree/feature/p9-fit-integration/simulation/reaction_wheel_rl/p9"><strong>P9 source</strong></a> &nbsp; · &nbsp;
+  <a href="#how-p9-balances">Controller architecture</a> &nbsp; · &nbsp;
   <a href="#hardware-trials">Hardware trials</a> &nbsp; · &nbsp;
   <a href="#sensor-tests">Sensor tests</a> &nbsp; · &nbsp;
   <a href="#run-the-simulator">Run the simulator</a> &nbsp; · &nbsp;
@@ -14,13 +17,15 @@ We’re testing that idea on **P9**, a tabletop rig that isolates sideways lean 
 
 ## How P9 balances
 
-Every **10 milliseconds**, the [Raspberry Pi 4][deployment] runs one control cycle with P9-fit v0.
+The December hardware demonstration used **P9-fit v0**. The [Raspberry Pi 4][deployment] targets one control cycle every **10 milliseconds** (100 Hz).
 
 | Step | What happens |
 | --- | --- |
 | **1 · Sense** | A BNO055 on the moving arm sends data over UART. The Pi calculates lean from the gravity vector and reads angular velocity from the Z-axis gyroscope. |
 | **2 · Decide** | A neural network trained with Proximal Policy Optimization (PPO) uses the lean, angular velocity and three previous commands to choose the next motor command. |
 | **3 · Correct** | The Pi sends a PWM signal to a BTS7960 driver. The motor changes the reaction wheel’s speed, applying torque to the arm. |
+
+**PPO model architecture.** The five inputs feed two fully connected hidden layers of 64 units each, both using `tanh`. A single linear output is clipped to [−1, 1] to give a signed motor duty command. During training, a separate critic estimates the value of each state. On the Pi, NumPy runs only the actor, the network that chooses the command. The [model specification][model] lists the input scales, weights and test vectors.
 
 ## Hardware trials
 
@@ -30,14 +35,14 @@ On 10 December 2026, **trial 3 reached the 30-second time limit**. The other fiv
 
 **What happened in trial 1?** The marker replays the [last 40 readings][samples] at one-tenth speed. Over those 0.39 seconds, the motor command stayed at its negative limit (`−1.000`) while the arm kept tipping. The controller had no direct measurement of wheel speed.
 
-The [formal test][evaluation] requires **five continuous seconds within ±5°**. The [console records][records] and two excerpts from trial 1 are insufficient to score these development trials.
+The [physical balancing target][evaluation] is **five continuous seconds within ±5° of upright**. The 4.7 s and 3.5 s runs ended too early to meet it. For the other four runs, the [console records][records] give elapsed time, and the two available excerpts cover only parts of trial 1. A full lean trace is needed to score time in the target band.
 
 > [!WARNING]
-> The team has paused powered tests pending [safety approval][safety]. See the [hardware checklist][checklist] for the remaining checks.
+> Powered trials require physical safety checks and explicit team sign-off. The [hardware checklist][checklist] covers wheel clearance, the motor mount and the emergency stop. The closed [software safety issue][safety] records the software checks only.
 
 ## Tracking wheel speed in simulation
 
-[P9-fit v1][v1] estimates wheel speed from past motor commands. In the [60-second simulation test][comparison], the selected v1 policy roughly doubled the median time before the arm fell. Hardware validation is pending.
+[P9-fit v1][v1] adds a sixth input, an estimate of wheel speed calculated from past motor commands. In the [60-second simulation test][comparison], the selected v1 policy roughly doubled the median time before the arm fell. Hardware validation is pending.
 
 | Policy | Median time | Trials reaching 60 s |
 | --- | ---: | ---: |
@@ -51,7 +56,7 @@ Two bench tests checked the data path from the BNO055 to the Pi without driving 
 | Test | Result | Evidence |
 | --- | --- | --- |
 | **U4 · UART logging** | 72,000 reads in 12 minutes at 100 Hz. One retry recovered each of the 2,178 busy replies. Two samples were flagged. | [Wiring and photos][u4] · [Raw logs][u4-logs] |
-| **A1 · Live input** | 5,985 of 6,000 frames accepted in 60 seconds. The filter rejected 15 frames. Motor output stayed at zero. | [Test report][a1] · [Raw logs][a1-logs] |
+| **A1 · Live input** | All 6,000 scheduled reads completed in 60 seconds. The validator accepted 5,985 frames and flagged the other 15. PPO calls and motor output both stayed at zero. | [Test report][a1] · [Raw logs][a1-logs] |
 
 ## Run the simulator
 
@@ -79,11 +84,20 @@ python run_demo.py --scenario P2_pulse_047ms
 
 Open the plots and CSV files in `results/` to compare the runs. The pulse brings the arm close to upright, but it tips again. That’s why P9 keeps measuring and correcting its lean.
 
+To exercise the controller in simulation, keep the same environment active and run the [PD and PPO comparison][score] from the adjacent project directory. It compares a proportional–derivative (PD) controller with the deployed P9-fit v0 weights under the same starting conditions.
+
+```bash
+cd ../reaction_wheel_rl
+python scripts/p9_score_sprint3.py
+```
+
+The command prints one CSV row per controller and starting angle. In the [reference results][nominal], both controllers held the arm within ±5° for at least five continuous seconds in all ten nominal starts (±1° through ±5°). The longer v1 evaluation above tests a different set of simulated conditions.
+
 ## Team
 
 - [Abdulrahman-Alward](https://github.com/Abdulrahman-Alward) · Mechanical design, prototype assembly and P9 trials
 - [AbdulahAlnofal](https://github.com/AbdulahAlnofal) · Motor control and response testing
-- [malhuwaivi-lab](https://github.com/malhuwaivi-lab) · Physics simulation, policy training and evaluation
+- [malhuwaivi-lab](https://github.com/malhuwaivi-lab) · Physics simulation, PPO model architecture, policy training and evaluation, and prototype assembly
 - [yousefabughale-dev](https://github.com/yousefabughale-dev) · IMU integration, sensor logging and validation
 
 [bike]: https://github.com/Abdulrahman-Alward/Autonomous-Bicycle/issues/75
@@ -100,3 +114,6 @@ Open the plots and CSV files in `results/` to compare the runs. The pulse brings
 [simulator]: https://github.com/Abdulrahman-Alward/Autonomous-Bicycle/tree/feature/p9-fit-integration/simulation/reaction_wheel_prototype
 [safety]: https://github.com/Abdulrahman-Alward/Autonomous-Bicycle/issues/89
 [checklist]: https://github.com/Abdulrahman-Alward/Autonomous-Bicycle/blob/feature/p9-fit-integration/simulation/reaction_wheel_rl/p9/docs/HARDWARE_CHECKLIST_2026-12-13.md
+[model]: https://github.com/Abdulrahman-Alward/Autonomous-Bicycle/blob/feature/p9-fit-integration/simulation/reaction_wheel_rl/runs/ppo/p9_fit_v0/seed_0/export/MODEL_SPEC.md
+[score]: https://github.com/Abdulrahman-Alward/Autonomous-Bicycle/blob/feature/p9-fit-integration/simulation/reaction_wheel_rl/scripts/p9_score_sprint3.py
+[nominal]: https://github.com/Abdulrahman-Alward/Autonomous-Bicycle/blob/feature/p9-fit-integration/simulation/reaction_wheel_rl/p9/evidence/simulation/sprint3_nominal_balance.csv
