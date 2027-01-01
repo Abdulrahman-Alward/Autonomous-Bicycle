@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="1200" height="384" viewBox="0 0 1200 384" role="img" aria-labelledby="title desc">
+  <title id="title">Autonomous Self-Balancing Bicycle</title>
+  <desc id="desc">AI491. Schematic of the P9 test rig. A reaction wheel sits above a pivot on a leaning arm. The BNO055 sensor is fixed to the arm.</desc>
+  <defs>
+    <radialGradient id="sky" cx="76%" cy="34%" r="70%">
+      <stop stop-color="#153b4e"/>
+      <stop offset=".55" stop-color="#0b2032"/>
+      <stop offset="1" stop-color="#081522"/>
+    </radialGradient>
+    <linearGradient id="grid-fade">
+      <stop offset=".4" stop-color="white" stop-opacity="0"/>
+      <stop offset=".75" stop-color="white"/>
+    </linearGradient>
+    <mask id="grid-mask"><rect width="1200" height="384" fill="url(#grid-fade)"/></mask>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M0 32V0H32" stroke="#80b8ca" fill="none" stroke-opacity=".23"/>
+    </pattern>
+    <linearGradient id="steel" x2=".85" y2="1">
+      <stop stop-color="#87b3c8"/>
+      <stop offset=".5" stop-color="#3c667c"/>
+      <stop offset="1" stop-color="#203e54"/>
+    </linearGradient>
+    <linearGradient id="rim" x2=".65" y2="1">
+      <stop stop-color="#9af5eb"/>
+      <stop offset=".42" stop-color="#38dac4"/>
+      <stop offset="1" stop-color="#1ea0a1"/>
+    </linearGradient>
+    <g id="nut">
+      <circle cy="-77" r="10.4" fill="#092234" stroke="#60a6b4"/>
+      <path d="M-8-77l4-7h8l4 7-4 7h-8Z" fill="#f6bf65" stroke="#ffdf9d"/>
+      <circle r="4.3" cy="-77" fill="#472e24"/>
+      <circle r="2.7" cy="-77" fill="#132d41"/>
+    </g>
+    <g id="sector">
+      <use xlink:href="#nut"/>
+      <use xlink:href="#nut" transform="rotate(30)"/>
+      <path d="M-6-17L-14-64H14L6-17Z" fill="#239e9e" stroke="#73e6d7" stroke-width="1.4"/>
+      <path d="M0-30V-56" stroke="#166979" stroke-width="6" stroke-linecap="round"/>
+    </g>
+    <g id="marker" stroke="#82c3ce" stroke-opacity=".55">
+      <path d="M-6 0H6M0-6V6"/>
+    </g>
+  </defs>
+
+  <rect width="1200" height="384" rx="22" fill="url(#sky)"/>
+  <rect width="1200" height="384" rx="22" fill="url(#grid)" mask="url(#grid-mask)"/>
+  <use xlink:href="#marker" x="704" y="64"/>
+  <use xlink:href="#marker" x="704" y="320"/>
+  <use xlink:href="#marker" x="1152" y="64"/>
+  <use xlink:href="#marker" x="1152" y="320"/>
+
+  <!-- Bicycle mark and project title -->
+  <g transform="translate(58 79)" fill="none" stroke="#62ecd3" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="13" cy="4" r="11"/>
+    <circle cx="54" cy="4" r="11"/>
+    <path d="M13 4L25-12H46L33 4H13M33 4L22-18M17-18H27M54 4L43-21H51"/>
+  </g>
+  <g font-family="Consolas, 'Liberation Mono', monospace" font-size="18" letter-spacing="2.6" font-weight="bold">
+    <text x="145" y="85" fill="#9fbecd">AI491 <tspan fill="#437789"> / </tspan> CAPSTONE I</text>
+  </g>
+  <g font-family="Arial, 'Liberation Sans', sans-serif" font-size="57" font-weight="bold" letter-spacing="-1.7" fill="#f4f9ff">
+    <text x="54" y="176">Autonomous</text>
+    <text x="54" y="243">Self-Balancing <tspan fill="#62ecd3">Bicycle</tspan></text>
+  </g>
+  <g font-family="Consolas, 'Liberation Mono', monospace" font-size="19" fill="#bdd3e0">
+    <path d="M58 307H86" stroke="#f6bf65" stroke-width="4"/>
+    <text x="103" y="313">P9 test rig</text>
+    <circle cx="250" cy="307" r="2.7" fill="#508196"/>
+    <text x="275" y="313">100 Hz loop</text>
+    <circle cx="420" cy="307" r="2.7" fill="#508196"/>
+    <text x="445" y="313">PPO controller</text>
+  </g>
+
+  <!-- P9, front elevation. Concept schematic, not a fabrication drawing. -->
+  <path d="M875 12V320" stroke="#83a5b9" stroke-width="1.5" stroke-dasharray="5 6"/>
+  <path d="M749 349H1001" stroke="#668fa6" stroke-width="2"/>
+  <path d="M794 334L811 323H957L971 334V347H794Z" fill="#122f45" stroke="#82a8ba" stroke-width="1.5"/>
+  <path d="M794 334H971M810 340H831M935 340H956" stroke="#548199" stroke-width="2"/>
+  <path d="M836 333L852 302Q875 268 898 302L914 333Z" fill="url(#steel)" stroke="#a1c4d3" stroke-width="1.6"/>
+  <g transform="translate(875 310) rotate(13)">
+    <rect x="-12" y="-191" width="39" height="200" rx="10" fill="#102d40" stroke="#6694ae" stroke-width="1.5"/>
+    <rect x="-19" y="-191" width="38" height="200" rx="10" fill="url(#steel)" stroke="#c4d9e5" stroke-width="1.5"/>
+    <path d="M-12-126V-16M12-126V-16" stroke="#2b4a60" stroke-width="3"/>
+    <!-- IMU breakout -->
+    <g transform="translate(0 -57)">
+      <rect x="-22" y="-19" width="44" height="42" rx="5" fill="#0b2434" stroke="#0c1a26"/>
+      <rect x="-23" y="-22" width="44" height="42" rx="5" fill="#197a78" stroke="#7febdc" stroke-width="1.6"/>
+      <rect x="-11" y="-11" width="20" height="18" rx="2" fill="#0c1d2c" stroke="#64bab5"/>
+      <circle cx="-7" cy="-7" r="1.4" fill="#a7b7bc"/>
+      <path d="M-16 14H14M-16-16H14" stroke="#ffcb73" stroke-width="4" stroke-dasharray="3 3.5"/>
+    </g>
+    <!-- Wheel rim, six ribs and twelve perimeter weights -->
+    <g transform="translate(0 -188)">
+      <circle r="94" cx="6" cy="5" fill="#123b4a" stroke="#2e8791" stroke-width="3"/>
+      <circle r="94" fill="#155462" stroke="url(#rim)" stroke-width="4"/>
+      <circle r="89" fill="#174356" stroke="#278893" stroke-width="1.6"/>
+      <circle r="63" fill="#0b2335" stroke="#319796" stroke-width="7"/>
+      <circle r="55" fill="none" stroke="#27566a" stroke-dasharray="3 5"/>
+      <use xlink:href="#sector"/>
+      <use xlink:href="#sector" transform="rotate(60)"/>
+      <use xlink:href="#sector" transform="rotate(120)"/>
+      <use xlink:href="#sector" transform="rotate(180)"/>
+      <use xlink:href="#sector" transform="rotate(240)"/>
+      <use xlink:href="#sector" transform="rotate(300)"/>
+      <circle r="26" stroke="#90f1df" fill="#228f91" stroke-width="2"/>
+      <circle r="19" fill="#112d41" stroke="#194355" stroke-width="4"/>
+      <circle r="12" fill="url(#steel)" stroke="#a8cfdc" stroke-width="1.8"/>
+      <circle r="6" fill="#0b2032"/>
+      <path d="M-104 26A107 107 0 0 1-55-92" fill="none" stroke="#63efd4" stroke-width="3"/>
+      <path d="M-63-96L-47-96L-56-82Z" fill="#63efd4"/>
+    </g>
+  </g>
+  <circle cx="875" cy="310" r="21" fill="#15354a" stroke="#8dabbf" stroke-width="2"/>
+  <circle cx="875" cy="310" r="13" fill="url(#steel)" stroke="#c4d8e1" stroke-width="2"/>
+  <circle cx="875" cy="310" r="6" fill="#0d2234"/>
+
+  <g stroke="#81b6c3" stroke-width="1.5" fill="none">
+    <path d="M996 67L1023 40H1128"/>
+    <path d="M867 252H819L794 227H711"/>
+    <path d="M899 310H987L1018 279H1095"/>
+  </g>
+  <g fill="#f6bf65">
+    <circle cx="996" cy="67" r="4"/>
+    <circle cx="867" cy="252" r="4"/>
+    <circle cx="899" cy="310" r="4"/>
+  </g>
+  <g font-size="17" font-family="Consolas, 'Liberation Mono', monospace" font-weight="bold" letter-spacing="1.1" fill="#c8e2ea">
+    <text x="1035" y="68">REACTION</text>
+    <text x="1035" y="89">WHEEL</text>
+    <text x="711" y="215">BNO055</text>
+    <text x="1021" y="267">PIVOT</text>
+  </g>
+</svg>
